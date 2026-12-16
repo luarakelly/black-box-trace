@@ -1,26 +1,18 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection } from "astro:content";
 import { AboutHero } from "../../components/about/AboutHero";
 import { TechAndTools } from "../../components/about/TechAndTools";
 import { JourneyAndHobbies } from "../../components/about/JourneyAndHobbies";
 import { WhatIValue } from "../../components/about/WhatIValue";
-
-const allProjects = await getCollection("projects");
-
-const activeProjects = allProjects
-  .filter((p) => p.data.status === "active")
-  .map((p) => ({
-    slug: p.slug,
-    title: p.data.title,
-    description: p.data.description,
-    stack: p.data.stack,
-  }));
 ---
 
-<BaseLayout>
-  <AboutHero client:load />
-  <WhatIValue client:load />
-  <JourneyAndHobbies client:load />
-  <TechAndTools client:load />
+<!-- Static sections (no client-side state), so no client:* directive: they ship no JS. -->
+<BaseLayout
+  title="About"
+  description="Full-stack developer based in Finland, building systems, tools and infrastructure."
+>
+  <AboutHero />
+  <WhatIValue />
+  <JourneyAndHobbies />
+  <TechAndTools />
 </BaseLayout>

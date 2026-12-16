@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Scale } from "../../types/cssTokens";
+import type { Scale } from "../../types/cssTokens";
 import { space } from "../../utils/cssTokensResolver";
 
 type ButtonElement = "button" | "a";
@@ -72,9 +72,15 @@ export function Button(props: ButtonProps) {
     ...style,
   };
 
+  // Strip the component's own props so they never reach the DOM as unknown attributes.
   if (props.as === "a") {
     const {
-      as,
+      as: _as,
+      gap: _gap,
+      fullWidth: _fullWidth,
+      className: _className,
+      style: _style,
+      children: _children,
       ...anchorProps
     } = props;
 
@@ -90,7 +96,12 @@ export function Button(props: ButtonProps) {
   }
 
   const {
-    as,
+    as: _as,
+    gap: _gap,
+    fullWidth: _fullWidth,
+    className: _className,
+    style: _style,
+    children: _children,
     type,
     ...buttonProps
   } = props;

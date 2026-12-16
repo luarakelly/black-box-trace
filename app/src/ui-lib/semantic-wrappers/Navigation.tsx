@@ -1,5 +1,5 @@
 // TODO: add behaviour like active link in the patterns/interactive and reuse it here, aria-current, etc. 
-import { Stack, StackProps } from "../primitives/layout/Stack";
+import { Stack, type StackProps } from "../primitives/layout/Stack";
 
 export type NavigationProps = StackProps;
 

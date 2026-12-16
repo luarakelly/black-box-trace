@@ -1,55 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getCollection } from "astro:content";
 import { LandingHero } from "../components/landing/LandingHero";
 import { LatestPosts } from "../components/landing/LatestPosts";
 import { BuildingInPublic } from "../components/landing/BuildingInPublic";
+import {
+  getProjects,
+  getPublishedPosts,
+  pickFeaturedProject,
+  toPostSummary,
+} from "../lib/content";
+import { isInProgress, projectProgress } from "../lib/content-utils";
 
-const allPosts = await getCollection("blog", ({ data }) => !data.draft);
-const allProjects = await getCollection("projects");
+const posts = await getPublishedPosts();
+const projects = await getProjects();
 
-// featured project for terminal card
-const featuredProject = allProjects.find((p) => p.data.featured);
+// featured project for the terminal card
+const featuredProject = pickFeaturedProject(projects);
 
-// posts that belong to the featured project
-const featuredProjectPosts = allPosts.filter(
-  (p) => p.data.project === featuredProject?.slug
+// a step is done when a published post of this project has that step's id as its stepId
+const { steps, progress } = projectProgress(
+  featuredProject?.data.steps ?? [],
+  posts.filter((p) => p.data.project === featuredProject?.id).map((p) => p.data.stepId),
 );
-
-// step ids completed — a step is done when a post has a matching stepId
-const steps = featuredProject?.data.steps ?? [];
-
-const completedStepIds = featuredProjectPosts
-  .map((p) => p.data.stepId)
-  .filter(Boolean) as string[];
-
-const completedSteps = steps.filter((step) =>
-  completedStepIds.includes(step.id)
-);
-
-const progress =
-  steps.length > 0
-    ? Math.round((completedSteps.length / steps.length) * 100)
-    : 0;
-
-// latest 3 posts sorted newest first
-const latestPosts = allPosts
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
-  .slice(0, 3)
-  .map((p) => ({
-    slug: p.id,
-    title: p.data.title,
-    description: p.data.description,
-    date: p.data.date.toISOString(),
-    tags: p.data.tags,
-    readTime: Math.ceil((p.body?.split(" ").length ?? 0) / 200),
-  }));
-
-// metrics for building in public
-const metrics = {
-  projectsInProgress: allProjects.filter((p) => p.data.status === "active").length,
-  articlesPublished: allPosts.length,
-};
 
 const terminalProject = featuredProject
   ? {
@@ -57,28 +29,25 @@ const terminalProject = featuredProject
       description: featuredProject.data.description,
       status: featuredProject.data.status,
       stack: featuredProject.data.stack,
-      steps: steps.map((s) => ({
-        ...s,
-        done: completedStepIds.includes(s.id),
-      })),
+      steps,
       progress,
-      slug: featuredProject.slug,
+      slug: featuredProject.id,
     }
   : null;
+
+const latestPosts = posts.slice(0, 3).map(toPostSummary);
+
+const metrics = {
+  projectsInProgress: projects.filter((p) => isInProgress(p.data.status)).length,
+  articlesPublished: posts.length,
+};
 ---
 
-<BaseLayout>
-  <LandingHero client:load project={terminalProject} />
-  <LatestPosts client:load posts={latestPosts} />
-  <BuildingInPublic
-    client:load
-    metrics={metrics}
-    projects={allProjects
-      .filter((p) => p.data.status === "active")
-      .map((p) => ({
-        slug: p.slug,
-        title: p.data.title,
-        status: p.data.status,
-      }))}
-  />
+<!-- These sections have no client-side state, so they render to static HTML (no JS shipped). -->
+<BaseLayout
+  description="Mursu Lab: an engineering journal about building systems, backend architecture, infrastructure and developer tools."
+>
+  <LandingHero project={terminalProject} />
+  <LatestPosts posts={latestPosts} />
+  <BuildingInPublic metrics={metrics} />
 </BaseLayout>

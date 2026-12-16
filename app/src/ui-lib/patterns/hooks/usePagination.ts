@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 
 /**
  * Handles pagination logic for any array of items.
@@ -38,9 +38,10 @@ export function usePagination<T>({
     goTo(safePage - 1);
   }
 
-  function reset() {
+  // stable identity, so callers can list it in effect dependencies
+  const reset = useCallback(() => {
     setPage(1);
-  }
+  }, []);
 
   return {
     paginated,

@@ -8,7 +8,9 @@ import { PagesHeader } from "../shell/page-header/PagesHeader";
 import { TerminalCards } from "../shell/terminal-card/TerminalCards";
 
 
-export function TerminalCard() {
+type Stats = { articleCount: number; tagCount: number };
+
+export function TerminalCard({ articleCount, tagCount }: Stats) {
   return (
     <TerminalCards
       title={<Text>status</Text>}
@@ -34,7 +36,7 @@ export function TerminalCard() {
               <Text>Articles Written</Text>
             </Stack>
 
-            <Text>2</Text>
+            <Text>{articleCount}</Text>
           </Stack>
         </Card>
 
@@ -47,10 +49,10 @@ export function TerminalCard() {
           >
             <Stack direction="row" align="center" gap="2">
               <FileText size={16} />
-              <Text>Categories</Text>
+              <Text>Topics</Text>
             </Stack>
 
-            <Text>1</Text>
+            <Text>{tagCount}</Text>
           </Stack>
         </Card>
         </Stack>,
@@ -59,19 +61,16 @@ export function TerminalCard() {
   );
 }
 
-export function BlogHeader() {
+export function BlogHeader({ articleCount, tagCount }: Stats) {
   return (
     <PagesHeader
       title={
-        <Text
-          as="h1"
-          className="font-mono text-sm text-muted"
-        >
+        <Text className="font-mono text-sm text-muted">
           /blog
         </Text>
       }
       subtitle={
-        <Text className="text-4xl">
+        <Text as="h1" className="text-4xl">
           Engineering notes
           <br />
           from the lab
@@ -83,7 +82,7 @@ export function BlogHeader() {
           tools and everything I am learning along the way.
         </Text>
       }
-      media={<TerminalCard />}
+      media={<TerminalCard articleCount={articleCount} tagCount={tagCount} />}
     />
   );
 }

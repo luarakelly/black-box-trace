@@ -1,12 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection } from "astro:content";
 import { ProjectsHeader } from "../../components/projects/ProjectsHeader";
 import { ProjectsSection } from "../../components/projects/ProjectsSection";
+import { getProjects } from "../../lib/content";
+import { isInProgress } from "../../lib/content-utils";
 
-const allProjects = await getCollection("projects");
-
-const projects = allProjects.map((p) => ({
+const projects = (await getProjects()).map((p) => ({
   slug: p.id,
   title: p.data.title,
   description: p.data.description,
@@ -21,20 +20,18 @@ const projects = allProjects.map((p) => ({
 
 const allTags = [...new Set(projects.flatMap((p) => p.stack))].sort();
 
-const statusCounts = projects.reduce((acc, p) => {
-  acc[p.status] = (acc[p.status] ?? 0) + 1;
-  return acc;
-}, {} as Record<string, number>);
-
 const metrics = {
   total: projects.length,
-  inProgress: statusCounts["active"] ?? 0,
-  shipped: statusCounts["completed"] ?? 0,
-  experiments: statusCounts["planning"] ?? 0,
+  inProgress: projects.filter((p) => isInProgress(p.status)).length,
+  shipped: projects.filter((p) => p.status === "completed").length,
+  experiments: projects.filter((p) => p.status === "planning").length,
 };
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="Projects"
+  description="Projects I'm working on, have shipped, or am experimenting with."
+>
   <ProjectsHeader metrics={metrics} />
   <ProjectsSection client:load projects={projects} allTags={allTags} />
 </BaseLayout>

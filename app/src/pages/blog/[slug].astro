@@ -1,14 +1,14 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ArticleLayout } from "../../layouts/ArticleLayout";
 
 import { Article } from "../../ui-lib/semantic-wrappers/Article";
 import { Text } from "../../ui-lib/primitives";
-import { Stack } from "../../ui-lib/primitives";
+import { getPublishedPosts } from "../../lib/content";
 
+// drafts get no page: getPublishedPosts() leaves them out
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
+  const posts = await getPublishedPosts();
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -21,7 +21,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BaseLayout>
+<BaseLayout title={post.data.title} description={post.data.description}>
   <Article gap="8" className="max-w-lg mx-auto px-6 py-12">
     <Text as="h1" className="text-4xl md:text-5xl font-mono leading-tight">
       {post.data.title}
@@ -29,6 +29,3 @@ const { Content } = await render(post);
     <Content />
   </Article>
 </BaseLayout>
-
-
-

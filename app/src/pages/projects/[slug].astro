@@ -1,30 +1,29 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ArticleLayout } from "../../layouts/ArticleLayout";
 
 import { Article } from "../../ui-lib/semantic-wrappers/Article";
 import { Text } from "../../ui-lib/primitives";
-import { Stack } from "../../ui-lib/primitives";
+import { getProjects } from "../../lib/content";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("projects");
+  const projects = await getProjects();
 
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
   }));
 }
 
-const { post } = Astro.props;
+const { project } = Astro.props;
 
-const { Content } = await render(post);
+const { Content } = await render(project);
 ---
 
-<BaseLayout>
+<BaseLayout title={project.data.title} description={project.data.description}>
   <Article gap="8" className="max-w-lg mx-auto px-6 py-12">
     <Text as="h1" className="text-4xl md:text-5xl font-mono leading-tight">
-      {post.data.title}
+      {project.data.title}
     </Text>
     <Content />
   </Article>

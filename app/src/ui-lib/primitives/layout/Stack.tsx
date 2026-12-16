@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { Flex } from "./Flex";
-import { SpaceToken, MinWidthToken } from "../../types/cssTokens";
+import type { SpaceToken, MinWidthToken } from "../../types/cssTokens";
 
 export type StackProps = Omit<
   React.ComponentProps<typeof Flex>,

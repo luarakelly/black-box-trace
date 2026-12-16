@@ -28,9 +28,13 @@ export function useFetch<T>(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  // stable ref so options changes don't retrigger
+  // stable refs: a new options/transform object on every render must not retrigger the fetch
   const transformRef = useRef(transform);
-  transformRef.current = transform;
+  const optionsRef = useRef(options);
+  useEffect(() => {
+    transformRef.current = transform;
+    optionsRef.current = options;
+  });
 
   const [trigger, setTrigger] = useState(0);
 
@@ -40,6 +44,7 @@ export function useFetch<T>(
 
   useEffect(() => {
     if (!url) return;
+    const target = url; // keeps the non-null narrowing inside run()
 
     const controller = new AbortController();
 
@@ -48,8 +53,8 @@ export function useFetch<T>(
       setError(null);
 
       try {
-        const res = await fetch(url, {
-          ...options,
+        const res = await fetch(target, {
+          ...optionsRef.current,
           signal: controller.signal,
         });
 
@@ -64,7 +69,8 @@ export function useFetch<T>(
         if ((err as Error).name === "AbortError") return;
         setError(err instanceof Error ? err : new Error(String(err)));
       } finally {
-        setLoading(false);
+        // an aborted request was superseded by a newer one that is still loading
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
 

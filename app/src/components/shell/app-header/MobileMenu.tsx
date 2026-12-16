@@ -32,12 +32,17 @@ export function MobileMenu({
       }
 
       content={
-        <Stack>
-          <HeaderControls 
+        <Stack
+          className="border rounded-md p-2"
+          style={{ background: "var(--background)" }}
+        >
+          {/* "mobile": these controls are hidden from the header below md, so show them here */}
+          <HeaderControls
             githubUrl={githubUrl}
+            variant="mobile"
           />
 
-          <Navigation direction="column" style={{ background: "var(--background)" }}>
+          <Navigation direction="column" align="flex-start">
             {navLinks.map((link) => (
               <Button
                 key={link.href}

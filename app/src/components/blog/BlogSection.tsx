@@ -46,9 +46,11 @@ export function BlogSection({ posts, allTags }: Props) {
     perPage: POSTS_PER_PAGE,
   });
 
+  // back to page 1 whenever the search or tags change
+  const { reset } = pagination;
   useEffect(() => {
-    pagination.reset();
-  }, [search.query, filter.active]);
+    reset();
+  }, [reset, search.query, filter.active]);
 
   return (
     <Section
@@ -72,11 +74,7 @@ export function BlogSection({ posts, allTags }: Props) {
         allTags={allTags}
         activeTags={filter.active}
         onTagToggle={filter.toggle}
-        onClearTags={
-          filter.active.length > 0
-            ? () => filter.active.forEach((t) => filter.toggle(t))
-            : undefined
-        }
+        onClearTags={filter.hasActive ? filter.clear : undefined}
       />
 
       <Stack gap="4">

@@ -1,53 +1,23 @@
-import React from "react";
+import * as React from "react";
 
-import {
-  colors,
-  borders,
-  transitions,
-} from "../../design-tokens";
-
-export interface LoaderProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export type LoaderProps = React.HTMLAttributes<HTMLDivElement> & {
   size?: string;
-}
+};
 
-export function Loader({
-  size = "16px",
-
-  className,
-  style,
-
-  ...props
-}: LoaderProps) {
+export function Loader({ size = "16px", className, style, ...props }: LoaderProps) {
   return (
     <div
+      role="status"
+      aria-label="Loading"
       {...props}
       className={className}
       style={{
         width: size,
         height: size,
-
-        borderWidth:
-          borders.width.thick,
-
-        borderStyle:
-          borders.style.solid,
-
-        borderColor:
-          colors.border.default,
-
-        borderTopColor:
-          colors.text.primary,
-
+        border: "2px solid var(--border)",
+        borderTopColor: "var(--foreground)",
         borderRadius: "999px",
-
-        animation: `
-          spin
-          ${transitions.duration.slow}
-          linear
-          infinite
-        `,
-
+        animation: "ui-spin var(--duration-slow, 600ms) linear infinite",
         ...style,
       }}
     />

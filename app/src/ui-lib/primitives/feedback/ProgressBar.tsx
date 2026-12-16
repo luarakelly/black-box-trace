@@ -1,47 +1,35 @@
-import React from "react";
+import * as React from "react";
 
-import {
-  colors,
-  radius,
-} from "../../design-tokens";
-
-export interface ProgressBarProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export type ProgressBarProps = React.HTMLAttributes<HTMLDivElement> & {
+  /** 0-100 */
   value?: number;
-}
+};
 
-export function ProgressBar({
-  value = 0,
+export function ProgressBar({ value = 0, className, style, ...props }: ProgressBarProps) {
+  const clamped = Math.min(100, Math.max(0, value));
 
-  className,
-  style,
-
-  ...props
-}: ProgressBarProps) {
   return (
     <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={clamped}
       {...props}
       className={className}
       style={{
         width: "100%",
-
+        height: "0.5rem",
         overflow: "hidden",
-
-        borderRadius:
-          radius.full,
-
-        background:
-          colors.background.muted,
-
+        borderRadius: "var(--radius-full)",
+        background: "var(--surface-hover)",
         ...style,
       }}
     >
       <div
         style={{
-          width: `${value}%`,
-
-          background:
-            colors.action.primary.bg,
+          width: `${clamped}%`,
+          height: "100%",
+          background: "var(--accent)",
         }}
       />
     </div>

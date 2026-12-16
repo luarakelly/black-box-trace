@@ -2,7 +2,7 @@ import * as React from "react";
 
 import {
   FloatingCore,
-  FloatingPlacement,
+  type FloatingPlacement,
 } from "./FloatingCore";
 import type { Scale } from "../../types/cssTokens";
 
