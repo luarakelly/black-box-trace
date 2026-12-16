@@ -1,5 +1,4 @@
-import { Footer } from "../../../ui-lib/semantic-wrappers/Footer";
-import { Text } from "../../../ui-lib/primitives/typography/Text";
+import { Footer, Text } from "@luarakelly/intrinsic-ui";
 
 export function AppFooter() {
   return (    

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
-import { Button } from "../../../ui-lib/primitives/inputs/Button";
+import { Button, Stack } from "@luarakelly/intrinsic-ui";
 
 /**
  * "desktop": controls appear from the md/lg breakpoints up (inline header).

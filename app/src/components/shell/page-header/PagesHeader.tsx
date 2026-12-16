@@ -1,5 +1,4 @@
-import { Hero } from "../../../ui-lib/semantic-wrappers/Hero";
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
+import { Hero, Stack } from "@luarakelly/intrinsic-ui";
 
 export function PagesHeader({
   title,

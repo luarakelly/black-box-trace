@@ -1,8 +1,4 @@
-import { Section } from "../../ui-lib/semantic-wrappers/Section";
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
-import { Button } from "../../ui-lib/primitives/inputs/Button";
-import { List } from "../../ui-lib/semantic-wrappers/List";
+import { Button, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 import { BookOpen, NotebookPen } from "lucide-react";
 import { ContentCard } from "../shell/content-card/ContentCard";
 

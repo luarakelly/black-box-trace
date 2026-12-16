@@ -1,15 +1,7 @@
 import { useMemo, useEffect, useState } from "react";
 
-import { Section } from "../../ui-lib/semantic-wrappers/Section";
-import { List } from "../../ui-lib/semantic-wrappers/List";
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
-import { Button } from "../../ui-lib/primitives/inputs/Button";
-import { Pagination } from "../../ui-lib/patterns/interactive/Pagination";
+import { Button, List, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
 
-import { useSearch } from "../../ui-lib/patterns/hooks/useSearch";
-import { useFilter } from "../../ui-lib/patterns/hooks/useFilter";
-import { usePagination } from "../../ui-lib/patterns/hooks/usePagination";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard } from "./ProjectsCard";

@@ -1,10 +1,7 @@
-import { Dropdown } from "../../../ui-lib/patterns/interactive/Dropdown";
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
-import { Button } from "../../../ui-lib/primitives/inputs/Button";
+import { Button, Dropdown, Navigation, Stack } from "@luarakelly/intrinsic-ui";
 
 import { Menu } from "lucide-react";
 
-import { Navigation } from "../../../ui-lib/semantic-wrappers/Navigation";
 import { HeaderControls } from "./HeaderControls";
 
 type Props = {
