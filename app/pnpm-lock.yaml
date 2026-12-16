@@ -23,6 +23,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.2.7
         version: 5.2.7
+      '@luarakelly/intrinsic-ui':
+        specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz
+        version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@tailwindcss/vite':
         specifier: ^4.3.0
         version: 4.3.0(vite@7.3.3(@types/node@24.12.4)(jiti@2.7.0)(lightningcss@1.32.0)(yaml@2.9.1))
@@ -88,7 +91,7 @@ importers:
         specifier: ^3.8.3
         version: 3.8.3
       typescript:
-        specifier: ^6.0.3
+        specifier: ~6.0.3
         version: 6.0.3
       typescript-eslint:
         specifier: ^8.75.0
@@ -750,6 +753,14 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz':
+    resolution: {integrity: sha512-uCb95pMxvqc6Htz8Kwl5aJeT0V7UhGJqaNOuIYZ+27xF3W0iUs7x4KkYRGHyt+qqF7mO1JMmZbnV4XclxqvgjQ==, tarball: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz}
+    version: 0.1.1
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: ^18.2.0 || ^19.0.0
+      react-dom: ^18.2.0 || ^19.0.0
 
   '@mdx-js/mdx@3.1.1':
     resolution: {integrity: sha512-f6ZO2ifpwAQIpzGWaBQT2TXxPv6z3RBzQKpVftEWN78Vl/YweF1uwussDx8ECAXVtr3Rs89fKyG9YlzUs9DyGQ==}
@@ -3784,6 +3795,11 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
 
   '@mdx-js/mdx@3.1.1':
     dependencies:

@@ -2,6 +2,11 @@
 
 Engineering journal and portfolio, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
 
+Layout components come from [intrinsic-ui](https://github.com/luarakelly/intrinsic-ui)
+([docs](https://luarakelly.github.io/intrinsic-ui/)), installed from its GitHub Releases. To
+upgrade, change the version in the `@luarakelly/intrinsic-ui` URL in `package.json` and run
+`pnpm install`.
+
 ## Requirements
 
 - Node.js **22.12 or newer** (CI uses Node 24)

@@ -1,8 +1,6 @@
 import { NotebookPen } from "lucide-react";
 
-import { Stack } from "../../ui-lib/primitives/layout/Stack"; 
-import { Text } from "../../ui-lib/primitives/typography/Text"; 
-import { Button } from "../../ui-lib/primitives/inputs/Button"; 
+import { Button, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { ContentCard } from "../shell/content-card/ContentCard";
 

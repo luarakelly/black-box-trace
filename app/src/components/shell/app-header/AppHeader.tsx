@@ -1,9 +1,5 @@
-import { Header } from "../../../ui-lib/semantic-wrappers/Header";
-import { Navigation } from "../../../ui-lib/semantic-wrappers/Navigation";
+import { Button, Header, Navigation, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
-import { Button } from "../../../ui-lib/primitives/inputs/Button";
-import { Text } from "../../../ui-lib/primitives/typography/Text";
 
 import { FlaskConical } from "lucide-react";
 

@@ -2,8 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-import { Article } from "../../ui-lib/semantic-wrappers/Article";
-import { Text } from "../../ui-lib/primitives";
+import { Article, Text } from "@luarakelly/intrinsic-ui";
 import { getPublishedPosts } from "../../lib/content";
 
 // drafts get no page: getPublishedPosts() leaves them out

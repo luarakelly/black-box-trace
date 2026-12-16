@@ -1,7 +1,4 @@
-import { Card } from "../../../ui-lib/semantic-wrappers/Card";
-import { List } from "../../../ui-lib/semantic-wrappers/List";
-import { Text } from "../../../ui-lib/primitives/typography/Text";
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
+import { Card, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { Ellipsis } from "lucide-react";
 

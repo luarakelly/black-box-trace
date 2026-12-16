@@ -1,10 +1,6 @@
-import { Section } from "../../ui-lib/semantic-wrappers/Section";
+import { Section, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
 
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
 
-import { Steps } from "../../ui-lib/semantic-wrappers/Steps";
-import { StepItem } from "../../ui-lib/patterns/static/StepItem";
 
 import {
   BarChart2,

@@ -1,8 +1,5 @@
-import { Section } from "../../ui-lib/semantic-wrappers/Section";
-import { Collection } from "../../ui-lib/semantic-wrappers/Collection";
+import { Collection, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
 //import { Box, Terminal2, Users, TrendingUp } from "lucide-react";
 import { Box, Users, TrendingUp } from "lucide-react";
 

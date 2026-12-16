@@ -1,8 +1,6 @@
 import { Code2 } from "lucide-react";
 import { ContentCard } from "../shell/content-card/ContentCard";
-import { Text } from "../../ui-lib/primitives";
-import { Button } from "../../ui-lib/primitives";
-import { Stack } from "../../ui-lib/primitives";
+import { Button, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 type Project = {
   slug: string;
