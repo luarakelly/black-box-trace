@@ -27,10 +27,11 @@ export function useFloatingPosition(
       triggerRef.current;
 
     if (!trigger) return;
+    const el: HTMLElement = trigger;
 
     function update() {
       const rect =
-        trigger.getBoundingClientRect();
+        el.getBoundingClientRect();
 
       const top =
         rect.bottom + window.scrollY;

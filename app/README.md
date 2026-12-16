@@ -1,46 +1,45 @@
-# Astro Starter Kit: Basics
+# Mursu Lab
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+Engineering journal and portfolio, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Requirements
 
-## 🚀 Project Structure 
+- Node.js **22.12 or newer** (CI uses Node 24)
+- pnpm 10 (the exact version is pinned in `package.json` → `packageManager`)
 
-Inside of your Astro project, you'll see the following folders and files:
+## Commands
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Run from `app/`:
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+| Command          | What it does                                             |
+| :--------------- | :------------------------------------------------------- |
+| `pnpm install`   | Install dependencies                                     |
+| `pnpm dev`       | Dev server at `localhost:4321`                           |
+| `pnpm build`     | Build the static site to `dist/`                         |
+| `pnpm preview`   | Preview the built site                                   |
+| `pnpm lint`      | ESLint (TypeScript + React hooks rules)                  |
+| `pnpm typecheck` | `astro check`: types in `.ts`, `.tsx` and `.astro` files |
+| `pnpm test`      | Unit tests (Vitest + Testing Library)                    |
+| `pnpm check`     | All of the above, the same checks CI runs                |
 
-## 🧞 Commands
+## Content
 
-All commands are run from the root of the project, from a terminal:
+- Blog posts: `src/content/blog/*.mdx`. Set `draft: true` to keep a post off the site.
+- Projects: `src/content/projects/*.mdx`. Status `active` or `in-progress` counts as "in progress".
+- Project progress on the landing page: a step is done when a published post has
+  `project: <project file name>` and `stepId: <step id>`.
+- Use `##` for section headings inside a post; the page already has the post title as its `<h1>`.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+## Automation (GitHub Actions)
 
-## 👀 Want to learn more?
+`.github/workflows/ci.yml` (at the repository root):
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- **Every pull request and push to `main`**: lint, typecheck, test, build.
+- **Push to `main`** (or a manual run from the Actions tab): deploys the build that passed
+  the checks to Cloudflare.
+
+The deploy needs two repository secrets (Settings → Secrets and variables → Actions):
+`CLOUDFLARE_API_TOKEN` (permission "Edit Cloudflare Workers") and `CLOUDFLARE_ACCOUNT_ID`.
+
+`.github/dependabot.yml` opens weekly pull requests for dependency and GitHub Action
+updates; CI checks each one before you merge it.

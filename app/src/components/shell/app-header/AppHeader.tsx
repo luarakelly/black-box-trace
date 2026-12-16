@@ -47,11 +47,12 @@ export function AppHeader({ currentPath }: Props) {
           />
 
           <Stack gap="0">
-            <Text as="h1" className="text-sm font-semibold">
+            {/* not an h1: each page has its own h1, a page should have exactly one */}
+            <Text className="text-sm font-semibold">
               MURSU LAB
             </Text>
 
-            <Text as="p" className="text-xs text-muted">
+            <Text className="text-xs text-muted">
               Building in public
             </Text>
           </Stack>

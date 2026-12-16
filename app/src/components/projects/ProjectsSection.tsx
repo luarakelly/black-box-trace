@@ -13,6 +13,7 @@ import { usePagination } from "../../ui-lib/patterns/hooks/usePagination";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard } from "./ProjectsCard";
+import { isInProgress } from "../../lib/content-utils";
 
 type Project = {
   slug: string;
@@ -42,11 +43,13 @@ type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
 export function ProjectsSection({ projects, allTags }: Props) {
   const [activeStatus, setActiveStatus] = useState<StatusValue>("all");
 
+  // "In Progress" covers both "active" and "in-progress" (the same rule as the page metrics);
+  // the old exact match on "in-progress" never matched any project, which use "active".
   const byStatus = useMemo(
     () =>
       activeStatus === "all"
         ? projects
-        : projects.filter((p) => p.status === activeStatus),
+        : projects.filter((p) => isInProgress(p.status)),
     [projects, activeStatus]
   );
 
@@ -66,9 +69,11 @@ export function ProjectsSection({ projects, allTags }: Props) {
     perPage: PROJECTS_PER_PAGE,
   });
 
+  // back to page 1 whenever the search, tags or status change
+  const { reset } = pagination;
   useEffect(() => {
-    pagination.reset();
-  }, [search.query, filter.active, activeStatus]);
+    reset();
+  }, [reset, search.query, filter.active, activeStatus]);
 
   return (
     <Section
@@ -93,11 +98,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
         activeTags={filter.active}
         tagsLabel="TECH &amp; TOOLS"
         onTagToggle={filter.toggle}
-        onClearTags={
-          filter.active.length > 0
-            ? () => filter.active.forEach((t) => filter.toggle(t))
-            : undefined
-        }
+        onClearTags={filter.hasActive ? filter.clear : undefined}
       >
         {/* STATUS — injected via extension slot */}
         <Stack gap="2">

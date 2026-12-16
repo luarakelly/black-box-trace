@@ -1,52 +1,20 @@
-import React from "react";
+import * as React from "react";
 
-import {
-  colors,
-  spacing,
-  radius,
-  borders,
-  typography,
-} from "../../design-tokens";
+export type ErrorProps = React.HTMLAttributes<HTMLDivElement>;
 
-export interface ErrorProps
-  extends React.HTMLAttributes<HTMLDivElement> {}
-
-export function Error({
-  className,
-  style,
-
-  children,
-  ...props
-}: ErrorProps) {
+export function Error({ className, style, children, ...props }: ErrorProps) {
   return (
     <div
+      role="alert"
       {...props}
       className={className}
       style={{
-        padding:
-          spacing.stack.md,
-
-        borderWidth:
-          borders.width.thin,
-
-        borderStyle:
-          borders.style.solid,
-
-        borderColor:
-          colors.feedback.error.border,
-
-        borderRadius:
-          radius.md,
-
-        background:
-          colors.feedback.error.bg,
-
-        color:
-          colors.feedback.error.text,
-
-        fontFamily:
-          typography.fontFamily.sans,
-
+        padding: "var(--space-4)",
+        border: "1px solid var(--danger)",
+        borderRadius: "var(--radius-md)",
+        background: "color-mix(in srgb, var(--danger) 10%, transparent)",
+        color: "var(--danger)",
+        fontFamily: "var(--font-sans)",
         ...style,
       }}
     >

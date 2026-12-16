@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Scale } from "../../types/cssTokens";
+import type { Scale } from "../../types/cssTokens";
 import { space } from "../../utils/cssTokensResolver";
 
 type ContainerSize =

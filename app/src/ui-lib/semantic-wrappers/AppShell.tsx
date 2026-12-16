@@ -1,4 +1,4 @@
-import { Grid, GridProps } from "../primitives/layout/Grid";
+import { Grid, type GridProps } from "../primitives/layout/Grid";
 
 export type AppShellProps = Omit<
   GridProps,

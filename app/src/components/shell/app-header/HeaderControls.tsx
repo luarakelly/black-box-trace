@@ -4,40 +4,54 @@ import { Moon, Sun } from "lucide-react";
 import { Stack } from "../../../ui-lib/primitives/layout/Stack";
 import { Button } from "../../../ui-lib/primitives/inputs/Button";
 
+/**
+ * "desktop": controls appear from the md/lg breakpoints up (inline header).
+ * "mobile": always visible (inside the mobile menu, which itself only shows below md).
+ */
+type Variant = "desktop" | "mobile";
+
+const visibility = (variant: Variant, desktopClass: string) =>
+  variant === "desktop" ? desktopClass : "show-flex";
+
 //
 // THEME TOGGLE
 //
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+type Theme = "dark" | "light";
+const THEME_EVENT = "mursu:theme-change";
 
+function currentTheme(): Theme {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+export function ThemeToggle({ variant = "desktop" }: { variant?: Variant }) {
+  const [theme, setTheme] = useState<Theme>("dark");
+
+  // The inline script in BaseLayout already applied the saved theme before paint;
+  // read it here, and stay in sync with the other toggle (desktop header <-> mobile menu).
   useEffect(() => {
-    const stored = localStorage.getItem("theme") as
-      | "dark"
-      | "light"
-      | null;
-
-    const initial = stored ?? "dark";
-    setTheme(initial);
-    document.documentElement.dataset.theme = initial;
+    setTheme(currentTheme());
+    const onChange = () => setTheme(currentTheme());
+    window.addEventListener(THEME_EVENT, onChange);
+    return () => window.removeEventListener(THEME_EVENT, onChange);
   }, []);
 
   function toggle() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    localStorage.setItem("theme", next);
+    const next: Theme = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // storage unavailable (private mode): the theme still applies for this page
+    }
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
   return (
     <Button
       onClick={toggle}
-      aria-label="Toggle theme"
-      className="
-        hide md:show-block
-        rounded-md
-        text-muted
-      "
+      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      className={`${visibility(variant, "hide md:show-flex")} rounded-md text-muted`}
     >
       {theme === "dark" ? (
         <Moon size={18} strokeWidth={1.75} />
@@ -52,39 +66,28 @@ export function ThemeToggle() {
 // LANGUAGE TOGGLE
 //
 
-export function LangToggle() {
+export function LangToggle({ variant = "desktop" }: { variant?: Variant }) {
   const [lang, setLang] = useState<"en" | "fi">("en");
 
   useEffect(() => {
-    const stored = localStorage.getItem("lang") as
-      | "en"
-      | "fi"
-      | null;
-
-    const initial = stored ?? "en";
-    setLang(initial);
-    document.documentElement.lang = initial;
+    const stored = localStorage.getItem("lang");
+    setLang(stored === "fi" ? "fi" : "en");
   }, []);
 
+  // Only the preference is stored for now. The page's lang attribute is NOT changed:
+  // the content is English, and lang="fi" would make screen readers read it as Finnish.
+  // Wire this to real translations when they exist.
   function toggle() {
     const next = lang === "en" ? "fi" : "en";
     setLang(next);
     localStorage.setItem("lang", next);
-    document.documentElement.lang = next;
   }
 
   return (
     <Button
       onClick={toggle}
       aria-label="Toggle language"
-      className="
-        hide md:show-flex
-        text-xs  
-        font-semibold 
-
-        font-mono
-        text-muted
-      "
+      className={`${visibility(variant, "hide md:show-flex")} text-xs font-semibold font-mono text-muted`}
     >
       {lang === "en" ? "🇬🇧 EN" : "🇫🇮 FI"}
     </Button>
@@ -96,8 +99,10 @@ export function LangToggle() {
 //
 export function GithubLink({
   href,
+  variant = "desktop",
 }: {
   href: string;
+  variant?: Variant;
 }) {
   return (
     <Button
@@ -105,12 +110,7 @@ export function GithubLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="    
-        hide lg:show-flex   
-        rounded-md
-
-        text-muted
-      "
+      className={`${visibility(variant, "hide lg:show-flex")} rounded-md text-muted`}
       aria-label="GitHub"
     >
       <svg
@@ -132,29 +132,26 @@ export function GithubLink({
 
 export function HeaderControls({
   githubUrl,
+  variant = "desktop",
 }: {
   githubUrl: string;
+  variant?: Variant;
 }) {
   return (
     <Stack
       direction="row"
       align="center"
     >
-      <LangToggle />
+      <LangToggle variant={variant} />
 
-      <ThemeToggle />
+      <ThemeToggle variant={variant} />
 
-      <GithubLink href={githubUrl} />
+      <GithubLink href={githubUrl} variant={variant} />
 
       <Button
         as="a"
         href="/#contact"
-        className="
-          hide lg:show-flex
-          px-4
-          rounded-md
-          border
-        "
+        className={`${visibility(variant, "hide lg:show-flex")} px-4 rounded-md border`}
       >
         Get in touch
       </Button>

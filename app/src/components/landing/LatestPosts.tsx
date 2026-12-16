@@ -3,7 +3,7 @@ import { Stack } from "../../ui-lib/primitives/layout/Stack";
 import { Text } from "../../ui-lib/primitives/typography/Text";
 import { Button } from "../../ui-lib/primitives/inputs/Button";
 import { List } from "../../ui-lib/semantic-wrappers/List";
-import { BookOpen, NotebookPen, Clock } from "lucide-react";
+import { BookOpen, NotebookPen } from "lucide-react";
 import { ContentCard } from "../shell/content-card/ContentCard";
 
 type Post = {

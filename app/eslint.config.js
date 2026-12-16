@@ -1,0 +1,30 @@
+// ESLint flat config (ESLint 9+): TypeScript + React hooks rules for src/.
+// .astro files are covered by `pnpm typecheck` (astro check).
+import { defineConfig } from "eslint/config";
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
+import globals from "globals";
+
+export default defineConfig(
+  { ignores: ["dist/", ".astro/", "node_modules/", "local/", "**/*.astro"] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true },
+      ],
+      // the UI library deliberately accepts loosely typed records in its generic hooks
+      "@typescript-eslint/no-explicit-any": "off",
+    },
+  },
+);

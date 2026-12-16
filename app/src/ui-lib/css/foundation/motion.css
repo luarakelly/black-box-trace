@@ -8,3 +8,9 @@
   --ease-out: ease-out;
   --ease-in-out: ease-in-out;
 }
+/* Used by primitives/feedback/Loader */
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,5 +1,6 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 const blog = defineCollection({
   loader: glob({
@@ -38,12 +39,12 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     steps: z.array(               // ← added, drives progress calculation
       z.object({
-        id: z.string(),           // matched against blog post tags
+        id: z.string(),           // a step is done when a published post has this stepId
         label: z.string(),        // displayed in terminal card
       })
     ).default([]),
-    github: z.string().url().optional(),
-    demo: z.string().url().optional(),
+    github: z.url().optional(),
+    demo: z.url().optional(),
     featured: z.boolean().default(false),
     cover: z.string().optional(),
   }),

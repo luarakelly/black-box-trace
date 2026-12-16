@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, NotebookPen } from "lucide-react"; 
+import { NotebookPen } from "lucide-react";
 
 import { Stack } from "../../ui-lib/primitives/layout/Stack"; 
 import { Text } from "../../ui-lib/primitives/typography/Text"; 

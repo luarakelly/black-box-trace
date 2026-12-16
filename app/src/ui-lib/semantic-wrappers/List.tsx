@@ -1,4 +1,4 @@
-import { Stack, StackProps } from "../primitives/layout/Stack";
+import { Stack, type StackProps } from "../primitives/layout/Stack";
 
 export type ListProps = StackProps;
 

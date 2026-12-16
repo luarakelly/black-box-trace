@@ -26,8 +26,8 @@ export function useSort<T extends Record<string, any>>({
 
   const sorted = useMemo(() => {
     return [...items].sort((a, b) => {
-      const aVal = a[sortKey];
-      const bVal = b[sortKey];
+      const aVal: unknown = a[sortKey];
+      const bVal: unknown = b[sortKey];
 
       // dates
       if (aVal instanceof Date && bVal instanceof Date) {
@@ -36,10 +36,15 @@ export function useSort<T extends Record<string, any>>({
           : bVal.getTime() - aVal.getTime();
       }
 
-      // date strings
-      if (typeof aVal === "string" && !isNaN(Date.parse(aVal))) {
-        const aTime = new Date(aVal).getTime();
-        const bTime = new Date(bVal).getTime();
+      // date strings: only when BOTH values parse, otherwise NaN breaks the sort order
+      if (
+        typeof aVal === "string" &&
+        typeof bVal === "string" &&
+        !isNaN(Date.parse(aVal)) &&
+        !isNaN(Date.parse(bVal))
+      ) {
+        const aTime = Date.parse(aVal);
+        const bTime = Date.parse(bVal);
         return direction === "asc" ? aTime - bTime : bTime - aTime;
       }
 

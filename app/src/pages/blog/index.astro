@@ -1,29 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-import { getCollection } from "astro:content";
-
 import { BlogHeader } from "../../components/blog/BlogHeader";
 import { BlogSection } from "../../components/blog/BlogSection";
+import { getPublishedPosts, toPostSummary } from "../../lib/content";
 
-const allPosts = await getCollection("blog", ({ data }) => !data.draft);
-
-const posts = allPosts
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
-  .map((p) => ({
-    slug: p.id.replace(".mdx", ""),
-    title: p.data.title,
-    description: p.data.description,
-    date: p.data.date.toISOString(),
-    tags: p.data.tags ?? [],
-    readTime: Math.ceil((p.body?.split(" ").length ?? 0) / 200),
-  }));
+const posts = (await getPublishedPosts()).map(toPostSummary);
 
 const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
-
 ---
 
-<BaseLayout>
-  <BlogHeader />
+<BaseLayout
+  title="Blog"
+  description="Engineering notes from the lab: building systems, full-stack architecture and tools."
+>
+  <BlogHeader articleCount={posts.length} tagCount={allTags.length} />
   <BlogSection client:load posts={posts} allTags={allTags} />
 </BaseLayout>

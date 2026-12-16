@@ -1,0 +1,25 @@
+# Automated dependency updates: Dependabot opens a pull request per update group,
+# and the CI workflow checks it before you merge.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm projects use the npm ecosystem
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      tooling:
+        dependency-type: development
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1; bump together when it does
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

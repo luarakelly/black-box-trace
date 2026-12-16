@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { SpaceToken } from "../../types/cssTokens";
+import type { SpaceToken } from "../../types/cssTokens";
 import { space } from "../../utils/cssTokensResolver";
 
 type ElementType = React.ElementType;
@@ -12,7 +12,7 @@ type ResponsiveValue<T> = {
   lg?: T;
 };
 
-export type GridProps<C extends ElementType = "div"> = {
+type GridOwnProps<C extends ElementType = "div"> = {
   as?: C;
 
   // legacy (still supported)
@@ -54,13 +54,18 @@ export type GridProps<C extends ElementType = "div"> = {
   children?: React.ReactNode;
 };
 
+// Own props plus the element's normal HTML attributes (id, aria-*, data-*, ...)
+export type GridProps<C extends ElementType = "div"> = GridOwnProps<C> &
+  Omit<React.ComponentPropsWithoutRef<C>, keyof GridOwnProps<C>>;
+
 const breakpoints = {
   sm: 640,
   md: 768,
   lg: 1024,
 };
 
-function useResponsiveGridColumns(
+// Plain function (not a hook): builds the media-query CSS for responsiveColumns.
+function buildResponsiveGridStyles(
   id: string,
   responsive?: ResponsiveValue<string>,
   fallback?: React.CSSProperties["gridTemplateColumns"]
@@ -146,9 +151,11 @@ export function Grid<C extends ElementType = "div">({
 
   ...rest
 }: GridProps<C>) {
-  const Component = as || "div";
+  const Component = (as || "div") as ElementType;
 
-  const id = React.useId().replace(/:/g, "");
+  // React's id format changes between versions (":r0:", "«r0»", "_r_0_"): keep only
+  // characters that are valid in a CSS class selector.
+  const id = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   const fallbackColumns =
     columns ??
@@ -158,7 +165,7 @@ export function Grid<C extends ElementType = "div">({
 
   const responsiveStyleTag =
     responsiveColumns
-      ? useResponsiveGridColumns(id, responsiveColumns, fallbackColumns)
+      ? buildResponsiveGridStyles(id, responsiveColumns, fallbackColumns)
       : null;
 
   return (

@@ -15,10 +15,9 @@ type Project = {
 };
 
 export function LandingTerminalCard({ project }: { project: Project }) {
-  const progressFilled = Math.round(project.progress / 5);
+  // 20-character bar; clamp so a bad value can never make .repeat() throw
+  const progressFilled = Math.min(20, Math.max(0, Math.round(project.progress / 5)));
   const progressEmpty = 20 - progressFilled;
-
-  const pendingSteps = project.steps.filter((s) => !s.done);
 
   return (
     <TerminalCards

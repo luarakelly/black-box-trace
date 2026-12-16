@@ -30,24 +30,24 @@ export function ProjectCard({
         </Text>
       }
       footer={
-              <Stack
-                direction="row"
-                justify="space-between"
-                align="center"
-              >
-               <Text className="text-xs">
-                  0 min read
-                </Text>
-      
-                <Button
-          as="a"
-          href={`/projects/${project.slug}`}
+        <Stack
+          direction="row"
+          justify="space-between"
+          align="center"
         >
-          View project →
-        </Button>
-              </Stack>
-            }
-      
+          {/* status instead of a reading time: project pages are not timed articles */}
+          <Text className="font-mono text-xs text-muted">
+            status: {project.status}
+          </Text>
+
+          <Button
+            as="a"
+            href={`/projects/${project.slug}`}
+          >
+            View project →
+          </Button>
+        </Stack>
+      }
     />
   );
 }

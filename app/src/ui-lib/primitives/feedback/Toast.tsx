@@ -1,46 +1,21 @@
-import React from "react";
+import * as React from "react";
 
-import {
-  colors,
-  spacing,
-  radius,
-  shadows,
-  typography,
-} from "../../design-tokens";
+export type ToastProps = React.HTMLAttributes<HTMLDivElement>;
 
-export interface ToastProps
-  extends React.HTMLAttributes<HTMLDivElement> {}
-
-export function Toast({
-  className,
-  style,
-
-  children,
-  ...props
-}: ToastProps) {
+export function Toast({ className, style, children, ...props }: ToastProps) {
   return (
     <div
+      role="status"
+      aria-live="polite"
       {...props}
       className={className}
       style={{
-        padding:
-          spacing.stack.md,
-
-        borderRadius:
-          radius.md,
-
-        background:
-          colors.background.elevated,
-
-        color:
-          colors.text.primary,
-
-        boxShadow:
-          shadows.md,
-
-        fontFamily:
-          typography.fontFamily.sans,
-
+        padding: "var(--space-4)",
+        borderRadius: "var(--radius-md)",
+        background: "var(--surface-solid)",
+        color: "var(--foreground)",
+        boxShadow: "var(--shadow-card)",
+        fontFamily: "var(--font-sans)",
         ...style,
       }}
     >

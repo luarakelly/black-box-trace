@@ -76,8 +76,9 @@ export function FloatingCore({
     onOpenChange?.(next);
   }
 
+  // only while open: otherwise every click on the page would call onOpenChange(false)
   useClickOutside(rootRef, () => {
-    setOpen(false);
+    if (open) setOpen(false);
   });
 
   useEscapeKey(() => {
