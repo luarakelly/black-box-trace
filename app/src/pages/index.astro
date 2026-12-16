@@ -14,10 +14,10 @@ const projects = await getProjects();
 // repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
 const milestoneRepos = ["mursu-lab", "intrinsic-ui", "twinora-lab"];
 
-const projectCard = (slug: string, tag: string, art: HomeProject["art"], stack: string[]): HomeProject[] => {
+const projectCard = (slug: string, tag: string, imageAlt: string, stack: string[]): HomeProject[] => {
   const p = projects.find((x) => x.id === slug);
   return p
-    ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, art, stack, date: p.data.startedAt.toISOString() }]
+    ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, image: p.data.cover ?? "", imageAlt, stack, date: p.data.startedAt.toISOString() }]
     : [];
 };
 
@@ -29,12 +29,13 @@ const featured: HomeProject[] = [
     tag: "Digital twin",
     href: "https://github.com/luarakelly/twinora-lab",
     external: true,
-    art: "twin",
+    image: "/projects/twinora.webp",
+    imageAlt: "Twinora scene viewer: a pump room with a selected pump and its live readings",
     stack: ["Python", "FastAPI", "React"],
     date: "2026-01-01",
   },
-  ...projectCard("personal-ui-sdk", "UI / SDK", "layout", ["React", "TypeScript"]),
-  ...projectCard("mursu-sushi", "Full-stack", "restaurant", ["React", "Express", "MySQL"]),
+  ...projectCard("personal-ui-sdk", "UI / SDK", "The intrinsic-ui docs site with a resizable layout demo", ["React", "TypeScript"]),
+  ...projectCard("mursu-sushi", "Full-stack", "The Mursu Sushi home page", ["React", "Express", "MySQL"]),
 ];
 
 const latestPosts = posts.slice(0, 3).map(toPostSummary);

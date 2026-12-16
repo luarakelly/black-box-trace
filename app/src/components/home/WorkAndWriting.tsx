@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight, Bot, Boxes, CalendarDays, FileText, Lightbulb
 import { Card, Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../lib/content";
-import { PROJECT_ART } from "./ProjectArt";
 
 export type HomeProject = {
   title: string;
@@ -12,7 +11,9 @@ export type HomeProject = {
   href: string;
   /** true for a GitHub link instead of a project page */
   external?: boolean;
-  art: keyof typeof PROJECT_ART;
+  /** preview image under public/, 2:1 */
+  image: string;
+  imageAlt: string;
   /** a few main technologies, shown as chips */
   stack: string[];
   /** ISO date the project started */
@@ -34,12 +35,11 @@ function SectionTitle({ id, title, href, linkLabel }: { id: string; title: strin
 }
 
 function ProjectCard({ project }: { project: HomeProject }) {
-  const Art = PROJECT_ART[project.art];
   const linkProps = project.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
     <Card className="project-card h-full">
       <div className="project-preview">
-        <Art />
+        <img src={project.image} alt={project.imageAlt} width={960} height={480} loading="lazy" decoding="async" />
         <Text className="tag-badge project-tag">{project.tag}</Text>
       </div>
       <Stack gap="3" className="px-4 pt-4 pb-3 grow">
