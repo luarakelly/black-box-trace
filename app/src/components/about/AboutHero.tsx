@@ -14,7 +14,7 @@ const WHOAMI_ROWS = [
 
 const whoamiTerminal = (
   <TerminalCards
-    title={<Text className="font-mono text-sm">whoami</Text>}
+    title={<Text as="span" className="font-mono text-sm">whoami</Text>}
     contentList={[
       <Stack key="whoami" gap="2">
         {WHOAMI_ROWS.map(({ key, value }) => (
@@ -36,7 +36,7 @@ const whoamiTerminal = (
 );
 
 const heroTitle = (
-  <Text className="font-mono text-sm text-muted">/about</Text>
+  <Text className="font-mono text-sm text-accent">/about</Text>
 );
 
 const heroSubtitle = (

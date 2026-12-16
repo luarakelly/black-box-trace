@@ -11,13 +11,13 @@ type Stats = { articleCount: number; tagCount: number };
 export function TerminalCard({ articleCount, tagCount }: Stats) {
   return (
     <TerminalCards
-      title={<Text>status</Text>}
+      title={<Text as="span">blog_status</Text>}
       contentList={[
         // INTRO BLOCK
         <Stack key="intro" >
-          <Text>&gt; Writing in public</Text>
-          <Text>&gt; Documenting the process</Text>
-          <Text>&gt; Sharing learnings and failures</Text>
+          <Text><span className="text-accent">&gt;</span> writing in public</Text>
+          <Text><span className="text-accent">&gt;</span> documenting the process</Text>
+          <Text><span className="text-accent">&gt;</span> sharing learnings and failures</Text>
         </Stack>,
         <Stack key="summary" minWidth="3" className="pt-4">
           <Text>Summary:</Text>
@@ -63,7 +63,7 @@ export function BlogHeader({ articleCount, tagCount }: Stats) {
   return (
     <PagesHeader
       title={
-        <Text className="font-mono text-sm text-muted">
+        <Text className="font-mono text-sm text-accent">
           /blog
         </Text>
       }
@@ -71,7 +71,7 @@ export function BlogHeader({ articleCount, tagCount }: Stats) {
         <Text as="h1" className="text-4xl">
           Engineering notes
           <br />
-          from the lab
+          from the <span className="text-accent">lab.</span>
         </Text>
       }
       description={

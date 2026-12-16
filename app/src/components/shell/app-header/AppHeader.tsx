@@ -1,16 +1,14 @@
 import { Button, Header, Navigation, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-
 import { FlaskConical } from "lucide-react";
 
+import { SITE } from "../../../lib/site";
 import { HeaderControls } from "./HeaderControls";
 import { MobileMenu } from "./MobileMenu";
 
 type Props = {
   currentPath: string;
 };
-
-const GITHUB_URL = "https://github.com/luarakelly";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -26,72 +24,44 @@ export function AppHeader({ currentPath }: Props) {
   }
 
   return (
-    /* MAIN HEADER ROW */
-    <Header 
-      className="font-mono text-sm border-b p-3 gap-4"
+    <Header
+      id="top"
+      className="site-header font-mono text-sm border-b px-4 py-2 gap-4"
       direction="row"
       align="center"
       justify="space-between"
       wrap="wrap"
     >
-        {/* LEFT / BRAND */}
-        <Button as="a" href="/" className="gap-3">
-          <FlaskConical
-            size={26}
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
+      {/* LEFT / BRAND */}
+      <Button as="a" href="/" className="brand gap-3" aria-label="Mursu Lab, home">
+        <FlaskConical className="text-accent" size={28} strokeWidth={1.75} aria-hidden="true" />
+        {/* not an h1: each page has its own h1, a page should have exactly one */}
+        <Text className="text-lg font-semibold brand-name">MURSU LAB</Text>
+      </Button>
 
-          <Stack gap="0">
-            {/* not an h1: each page has its own h1, a page should have exactly one */}
-            <Text className="text-sm font-semibold">
-              MURSU LAB
-            </Text>
+      {/* CENTER / NAV: the current page is green with an underline */}
+      <Navigation className="hide md:show-flex">
+        {navLinks.map(({ href, label }) => (
+          <Button
+            key={href}
+            as="a"
+            href={href}
+            aria-current={isActive(href) ? "page" : undefined}
+            className="nav-link hide md:show-flex text-sm px-3 py-2 font-mono"
+          >
+            {label}
+          </Button>
+        ))}
+      </Navigation>
 
-            <Text className="text-xs text-muted">
-              Building in public
-            </Text>
-          </Stack>
-        </Button>
+      {/* RIGHT / ACTIONS */}
+      <Stack direction="row" align="center" className="gap-2 shrink-0">
+        <div className="hide md:show-flex">
+          <HeaderControls githubUrl={SITE.github} />
+        </div>
 
-        {/* CENTER / NAV */}
-        <Navigation className="hide md:show-flex">
-          {navLinks.map(({ href, label }) => (
-            <Button
-              key={href}
-              as="a"
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className="
-                hide md:show-flex
-                text-sm
-                px-3
-                py-2
-                font-mono
-              "
-            >
-              {label}
-            </Button>
-          ))}
-        </Navigation>
-
-        {/* RIGHT / ACTIONS */}
-        <Stack
-          direction="row"
-          align="center"
-          className="gap-2 shrink-0"
-        >
-          {/* desktop controls */}
-          <div className="hide md:show-flex">
-            <HeaderControls githubUrl={GITHUB_URL} />
-          </div>
-
-          {/* mobile menu */}
-          <MobileMenu
-            navLinks={navLinks}
-            githubUrl={GITHUB_URL}
-          />
-        </Stack>
+        <MobileMenu navLinks={navLinks} githubUrl={SITE.github} />
+      </Stack>
     </Header>
   );
 }

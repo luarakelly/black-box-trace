@@ -19,7 +19,7 @@ const METRIC_ROWS = (m: Metrics) => [
 export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
   const terminal = (
     <TerminalCards
-      title={<Text className="font-mono text-sm">projects_summary</Text>}
+      title={<Text as="span" className="font-mono text-sm">projects_summary</Text>}
       contentList={[
         <Stack key="metrics" gap="3">
           {METRIC_ROWS(metrics).map(({ key, value, sub }) => (
@@ -40,11 +40,11 @@ export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
 
   return (
     <PagesHeader
-      title={<Text className="font-mono text-xs text-muted">/projects</Text>}
+      title={<Text className="font-mono text-sm text-accent">/projects</Text>}
       subtitle={
         <Text as="h1" className="text-4xl">
           Things I build.<br />
-          Systems I ship._
+          Systems I <span className="text-accent">ship.</span>_
         </Text>
       }
       description={
