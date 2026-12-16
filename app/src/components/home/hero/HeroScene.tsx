@@ -1,7 +1,13 @@
 import { useEffect, useRef } from "react";
-import type { PinnedRepo } from "./pinned";
 
-type Props = { githubUser?: string; pinned?: PinnedRepo[]; accent?: string; greeting?: string; className?: string };
+type Props = {
+  githubUser?: string;
+  /** repos shown as milestones in the terminal, in this order */
+  repos?: string[];
+  accent?: string;
+  greeting?: string;
+  className?: string;
+};
 
 type SceneHandle = { destroy(): void };
 
@@ -9,7 +15,7 @@ type SceneHandle = { destroy(): void };
  * The 3D hero. three.js and the model load only in the browser, after the page is interactive,
  * so the server renders just this square placeholder (no layout shift, no WebGL on the server).
  */
-export default function HeroScene({ githubUser = "", pinned = [], accent = "#10b981", greeting, className }: Props) {
+export default function HeroScene({ githubUser = "", repos = [], accent = "#10b981", greeting, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,7 +37,7 @@ export default function HeroScene({ githubUser = "", pinned = [], accent = "#10b
         THREE,
         { GLTFLoader, MeshoptDecoder, RoomEnvironment, RoundedBoxGeometry },
         el,
-        { githubUser, pinned, accent, ...(greeting ? { greeting } : {}) },
+        { githubUser, repos, accent, ...(greeting ? { greeting } : {}) },
       );
       (el as HTMLDivElement & { __heroScene?: SceneHandle }).__heroScene = handle;
     });
@@ -40,7 +46,9 @@ export default function HeroScene({ githubUser = "", pinned = [], accent = "#10b
       cancelled = true;
       handle?.destroy();
     };
-  }, [githubUser, pinned, accent, greeting]);
+    // repos is compared by content, so a new array with the same names doesn't remount the scene
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [githubUser, repos.join(","), accent, greeting]);
 
   return (
     <div

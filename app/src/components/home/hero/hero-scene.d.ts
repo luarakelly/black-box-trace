@@ -7,7 +7,7 @@ export type HeroSceneOptions = {
   clipsUrl?: string;
   avatarHeight?: number;
   githubUser?: string;
-  pinned?: import("./pinned").PinnedRepo[];
+  repos?: string[];
   reducedMotion?: boolean;
   autoplay?: boolean;
   preserveDrawingBuffer?: boolean;

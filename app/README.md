@@ -57,6 +57,5 @@ from the three.js examples (a Mixamo character), with its animation removed and 
 textures compressed. It is animated in code (walk, wave, sit, type) by aiming its bones, so any
 Mixamo-rigged `.glb` can replace it.
 
-`pinned.ts` lists your pinned GitHub repos in the scene's terminal when `GITHUB_TOKEN` is set at
-build time (a fine-grained token with public read access). Without it, the scene shows your most
-recently pushed public repos instead.
+The scene's terminal lists the repos named in `milestoneRepos` (`src/pages/index.astro`), with
+their description, language and last push fetched live from the GitHub API (no token needed).

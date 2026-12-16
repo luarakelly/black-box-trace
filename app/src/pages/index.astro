@@ -5,16 +5,14 @@ import { FocusAreas } from "../components/home/FocusAreas";
 import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
 import { AboutStrip } from "../components/home/AboutStrip";
 import HeroScene from "../components/home/hero/HeroScene";
-import { getPinnedRepos } from "../components/home/hero/pinned";
 import { getProjects, getPublishedPosts, toPostSummary } from "../lib/content";
 import { SITE } from "../lib/site";
 
 const posts = await getPublishedPosts();
 const projects = await getProjects();
 
-// pinned GitHub repos for the 3D scene's terminal (needs GITHUB_TOKEN at build time; otherwise
-// the scene lists the most recently pushed public repos itself)
-const pinned = await getPinnedRepos(SITE.githubUser);
+// repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
+const milestoneRepos = ["mursu-lab", "intrinsic-ui", "twinora-lab"];
 
 const projectCard = (slug: string, tag: string, icon: HomeProject["icon"]): HomeProject[] => {
   const p = projects.find((x) => x.id === slug);
@@ -42,7 +40,7 @@ const latestPosts = posts.slice(0, 3).map(toPostSummary);
   description="Mursu Lab: Luara Silva's engineering journal and portfolio. Full-stack systems, local AI, industrial digital twins and predictive maintenance."
 >
   <HomeHero>
-    <HeroScene slot="scene" client:visible githubUser={SITE.githubUser} pinned={pinned} />
+    <HeroScene slot="scene" client:visible githubUser={SITE.githubUser} repos={milestoneRepos} />
   </HomeHero>
   <FocusAreas />
   <WorkAndWriting projects={featured} posts={latestPosts} />

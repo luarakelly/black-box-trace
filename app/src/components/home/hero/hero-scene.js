@@ -1,4 +1,4 @@
-/* global matchMedia, getComputedStyle, window, document, fetch, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
+/* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Mursu Lab hero scene: Luara walks in, waves, sits at her desk, codes,
 // and the camera flies into the monitor, which becomes a terminal summary.
 //
@@ -16,10 +16,9 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     avatarUrl: '/hero/avatar.glb',
     avatarHeight: 1.62,
     githubUser: '',
-    // Pinned repos, e.g. fetched at build time with getPinnedRepos() (pinned.ts).
-    // Each: { name, description, url, language, pushedAt }. If empty, the scene
-    // falls back to your most recently pushed public repos (no token needed).
-    pinned: [],
+    // Repos listed as milestones, in this order (names under githubUser). Their description,
+    // language and last push are fetched live. If empty, the most recently pushed repos are shown.
+    repos: [],
     reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   }, opts);
 
@@ -88,7 +87,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       ${row('public repos', '<span data-m="repos">…</span>')}
       ${row('pushes · 30 days', '<span data-m="pushes">…</span>')}
       ${row('last push', '<span data-m="last">…</span>')}
-      <div style="color:${A};margin-top:12px">── milestones <span style="color:${dim}" data-ms-label>(pinned repos)</span></div>
+      <div style="color:${A};margin-top:12px">── milestones <span style="color:${dim}" data-ms-label>(featured repos)</span></div>
       <div data-ms><div style="color:${dim}">loading…</div></div>
       <div style="margin-top:10px"><span style="color:${A}">${esc(o.prompt)}</span> <span style="display:inline-block;width:8px;height:15px;background:${A};vertical-align:-2px;animation:mlblink 1s steps(1) infinite"></span></div>
     </div>`;
@@ -97,7 +96,16 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.appendChild(style);
   container.appendChild(term);
 
-  // live GitHub metrics and milestones (no invented numbers)
+  // live GitHub metrics and milestones (no invented numbers). Responses are cached for 15 minutes,
+  // so reloading the page doesn't use up GitHub's 60 requests/hour limit for visitors.
+  const getJson = (url) => {
+    const key = 'mursu-gh:' + url;
+    try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < 15 * 60e3) return Promise.resolve(c.data); } catch { /* no storage */ }
+    return fetch(url).then((r) => { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }).then((data) => {
+      try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* full or blocked */ }
+      return data;
+    });
+  };
   const setM = (k, v) => { const el = term.querySelector(`[data-m="${k}"]`); if (el) el.textContent = v; };
   const msBox = term.querySelector('[data-ms]');
   const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
@@ -116,19 +124,21 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   }
   if (!o.githubUser) {
     ['repos', 'pushes', 'last'].forEach((k) => setM(k, '— set githubUser'));
-    if (o.pinned.length) renderMilestones(o.pinned); else msBox.innerHTML = `<div style="color:${dim}">— set githubUser</div>`;
+    msBox.innerHTML = `<div style="color:${dim}">— set githubUser</div>`;
   } else {
     const u = encodeURIComponent(o.githubUser), api = 'https://api.github.com/users/' + u;
-    fetch(api).then((r) => r.json()).then((d) => setM('repos', d.public_repos ?? '—')).catch(() => setM('repos', 'offline'));
-    fetch(api + '/events/public?per_page=100').then((r) => r.json()).then((ev) => {
+    getJson(api).then((d) => setM('repos', d.public_repos ?? '—')).catch(() => setM('repos', 'unavailable'));
+    getJson(api + '/events/public?per_page=100').then((ev) => {
       const since = Date.now() - 30 * 864e5;
       const pushes = (Array.isArray(ev) ? ev : []).filter((e) => e.type === 'PushEvent');
       setM('pushes', pushes.filter((e) => Date.parse(e.created_at) > since).length);
       setM('last', pushes[0] ? day(pushes[0].created_at) + ' · ' + pushes[0].repo.name.split('/')[1] : '—');
-    }).catch(() => { setM('pushes', 'offline'); setM('last', 'offline'); });
-    if (o.pinned.length) renderMilestones(o.pinned);
-    else fetch(api + '/repos?sort=pushed&per_page=6&type=owner').then((r) => r.json()).then((repos) => {
-      renderMilestones((Array.isArray(repos) ? repos : []).filter((r) => !r.fork).map((r) => ({ name: r.name, description: r.description, url: r.html_url, language: r.language, pushedAt: r.pushed_at })), '(recent repos · pin repos to choose)');
+    }).catch(() => { setM('pushes', 'unavailable'); setM('last', 'unavailable'); });
+    const toMs = (r) => ({ name: r.name, description: r.description, url: r.html_url, language: r.language, pushedAt: r.pushed_at });
+    if (o.repos.length) Promise.all(o.repos.map((name) => getJson('https://api.github.com/repos/' + u + '/' + encodeURIComponent(name)).catch(() => null)))
+      .then((list) => { if (list.some(Boolean)) renderMilestones(list.filter(Boolean).map(toMs)); else msBox.innerHTML = `<div style="color:${dim}">— github unavailable, try again later</div>`; });
+    else getJson(api + '/repos?sort=pushed&per_page=6&type=owner').then((repos) => {
+      renderMilestones((Array.isArray(repos) ? repos : []).filter((r) => !r.fork).slice(0, 3).map(toMs), '(recent repos)');
     }).catch(() => { msBox.innerHTML = `<div style="color:${dim}">offline</div>`; });
   }
 
@@ -214,7 +224,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   // office chair (seat faces the desk, -z)
   const chairM = mat('#2E3439', { roughness: 0.7 });
-  const chair = new THREE.Group(); chair.position.set(0, 0, 0.06); scene.add(chair);
+  const chair = new THREE.Group(); chair.position.set(0, 0, 0.0); scene.add(chair);
   mesh(box(0.48, 0.07, 0.46, 0.03), chairM, chair, 0, 0.47, 0);
   mesh(box(0.46, 0.52, 0.06, 0.03), chairM, chair, 0, 0.82, 0.25).rotation.x = -0.1;
   mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 16), metal, chair, 0, 0.25, 0);
@@ -305,7 +315,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   }
 
   // ---------- timeline ----------
-  const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, 0.1), SEAT = V(0, 0, 0.1);
+  const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
   const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, end: 11.7 };
   const SEAT_HIPS_Y = 0.6; // hip joint height when seated
   const faceCam = Math.atan2(camStart.x - P1.x, camStart.z - P1.z);
@@ -360,17 +370,22 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
       // posed layers
       if (sitW > 0) {
-        aim('Spine', 'Spine1', 0, 1, 0.1, sitW);
+        aim('Spine', 'Spine1', 0, 1, 0.16, sitW);
         aim('LeftUpLeg', 'LeftLeg', 0.08, -0.06, 1, sitW); aim('RightUpLeg', 'RightLeg', -0.08, -0.06, 1, sitW);
         aim('LeftLeg', 'LeftFoot', 0.02, -1, 0.18, sitW); aim('RightLeg', 'RightFoot', -0.02, -1, 0.18, sitW);
         aim('LeftFoot', 'LeftToeBase', 0, -0.35, 1, sitW); aim('RightFoot', 'RightToeBase', 0, -0.35, 1, sitW);
       }
       if (typeW > 0) {
         const tap = t > T.sit + 0.4 ? 1 : 0;
-        aim('LeftArm', 'LeftForeArm', 0.22, -0.8, 0.5, typeW); aim('RightArm', 'RightForeArm', -0.22, -0.8, 0.5, typeW);
-        aim('LeftForeArm', 'LeftHand', -0.28, -0.05, 1, typeW); aim('RightForeArm', 'RightHand', 0.28, -0.05, 1, typeW);
-        aim('LeftHand', 'LeftHandMiddle1', -0.1, -0.3 + tap * Math.sin(t * 22) * 0.18, 1, typeW);
-        aim('RightHand', 'RightHandMiddle1', 0.1, -0.3 + tap * Math.sin(t * 22 + 1.7) * 0.18, 1, typeW);
+        // elbows forward at desk height, forearms level, fingers down onto the keys
+        aim('LeftArm', 'LeftForeArm', 0.12, -0.6, 1, typeW); aim('RightArm', 'RightForeArm', -0.12, -0.6, 1, typeW);
+        aim('LeftForeArm', 'LeftHand', -0.3, 0.62, 1, typeW); aim('RightForeArm', 'RightHand', 0.3, 0.62, 1, typeW);
+        aim('LeftHand', 'LeftHandMiddle1', -0.05, -0.3 + tap * Math.sin(t * 22) * 0.2, 1, typeW);
+        aim('RightHand', 'RightHandMiddle1', 0.05, -0.3 + tap * Math.sin(t * 22 + 1.7) * 0.2, 1, typeW);
+        for (const side of ['Left', 'Right']) for (const fgr of ['Index', 'Middle', 'Ring', 'Pinky']) {
+          aim(side + 'Hand' + fgr + '1', side + 'Hand' + fgr + '2', 0, -0.3, 1, typeW);
+          aim(side + 'Hand' + fgr + '2', side + 'Hand' + fgr + '3', 0, -0.55, 1, typeW);
+        }
         aim('Neck', 'Head', 0, 1, 0.12, typeW); aim('Head', 'HeadTop_End', 0, 1, 0.22, typeW);
       }
       if (waveW > 0) {
