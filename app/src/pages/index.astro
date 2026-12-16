@@ -14,9 +14,11 @@ const projects = await getProjects();
 // repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
 const milestoneRepos = ["mursu-lab", "intrinsic-ui", "twinora-lab"];
 
-const projectCard = (slug: string, tag: string, icon: HomeProject["icon"]): HomeProject[] => {
+const projectCard = (slug: string, tag: string, art: HomeProject["art"], stack: string[]): HomeProject[] => {
   const p = projects.find((x) => x.id === slug);
-  return p ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, icon }] : [];
+  return p
+    ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, art, stack, date: p.data.startedAt.toISOString() }]
+    : [];
 };
 
 const featured: HomeProject[] = [
@@ -27,10 +29,12 @@ const featured: HomeProject[] = [
     tag: "Digital twin",
     href: "https://github.com/luarakelly/twinora-lab",
     external: true,
-    icon: "twin",
+    art: "twin",
+    stack: ["Python", "FastAPI", "React"],
+    date: "2026-01-01",
   },
-  ...projectCard("personal-ui-sdk", "UI / SDK", "layout"),
-  ...projectCard("mursu-sushi", "Full-stack", "restaurant"),
+  ...projectCard("personal-ui-sdk", "UI / SDK", "layout", ["React", "TypeScript"]),
+  ...projectCard("mursu-sushi", "Full-stack", "restaurant", ["React", "Express", "MySQL"]),
 ];
 
 const latestPosts = posts.slice(0, 3).map(toPostSummary);

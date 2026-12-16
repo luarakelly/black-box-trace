@@ -1,4 +1,4 @@
-import { ArrowRight, BriefcaseBusiness, GraduationCap, Mail, User } from "lucide-react";
+import { ArrowRight, Mail, User } from "lucide-react";
 
 import { Collection, Stack, Text } from "@luarakelly/intrinsic-ui";
 
@@ -16,10 +16,10 @@ function Block({ icon: Icon, title, children }: { icon: typeof User; title: stri
   );
 }
 
-/** Last row of the home page: who I am, where I study, where I've worked, how to reach me. */
+/** Last row of the home page: who I am and how to reach me. */
 export function AboutStrip() {
   return (
-    <Collection id="contact" minColumnWidth="min(100%, 15rem)" gap="0" className="about-strip border-t" aria-label="About me">
+    <Collection id="contact" minColumnWidth="min(100%, 22rem)" gap="0" className="about-strip border-t" aria-label="About me">
       <Block icon={User} title="About Me">
         <Text className="text-sm text-muted leading-relaxed">
           ICT student at Metropolia UAS, specialising in software engineering. Former lab technician and
@@ -28,26 +28,6 @@ export function AboutStrip() {
         <a href="/about" className="arrow-link text-sm">
           Learn more <ArrowRight size={14} aria-hidden="true" />
         </a>
-      </Block>
-
-      <Block icon={GraduationCap} title="Education">
-        <Text className="text-sm text-muted leading-relaxed">
-          Metropolia UAS
-          <br />
-          B.Eng. ICT – Software Engineering
-          <br />
-          2025 – present
-        </Text>
-      </Block>
-
-      <Block icon={BriefcaseBusiness} title="Experience">
-        <Text className="text-sm text-muted leading-relaxed">
-          Codemenders Oy
-          <br />
-          Software Developer Intern
-          <br />
-          03/2024 – 05/2024
-        </Text>
       </Block>
 
       <Block icon={Mail} title="Let's Connect">

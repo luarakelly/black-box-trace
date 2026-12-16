@@ -447,7 +447,7 @@ code {
 .focus-areas > li, .about-strip > li { box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
 .focus-item { height: 100%; }
 
-.section-heading { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 500; }
+.section-heading { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem); font-weight: 500; white-space: nowrap; }
 .arrow-link {
   display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent);
   white-space: nowrap; text-underline-offset: 4px;
@@ -455,33 +455,51 @@ code {
 .arrow-link:hover { text-decoration: underline; }
 
 .project-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden;
   transition: border-color 150ms ease, transform 150ms ease;
 }
 .project-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); transform: translateY(-2px); }
+/* the preview is a dark "screen" in both themes, like the mockup */
 .project-preview {
-  display: grid; place-items: center; aspect-ratio: 16 / 8; color: var(--accent);
-  border-bottom: 1px solid var(--border);
+  position: relative; aspect-ratio: 16 / 8; overflow: hidden;
   background:
-    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 16px 16px,
-    var(--surface-solid);
+    radial-gradient(ellipse at 50% 85%, rgba(16, 185, 129, 0.28), transparent 70%),
+    linear-gradient(rgba(52, 211, 153, 0.06) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, rgba(52, 211, 153, 0.06) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #0f1f1a, #06100d);
 }
-.project-preview svg { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.project-art { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.35)); }
+.project-card:hover .project-art { filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.55)); }
 .tag-badge {
   align-self: flex-start; padding: 0.1rem 0.55rem; border-radius: 999px;
   font-size: 0.72rem; font-family: var(--font-mono);
   color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
+.project-tag {
+  position: absolute; top: 0.6rem; left: 0.6rem; border-radius: 0.35rem;
+  color: #d1fae5; background: rgba(6, 78, 59, 0.85); border-color: rgba(52, 211, 153, 0.55);
+}
+.tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.tech-chips li {
+  padding: 0.1rem 0.5rem; border-radius: 0.35rem; font-size: 0.72rem; font-family: var(--font-mono);
+  color: var(--foreground-muted); background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.project-foot { border-top: 1px solid var(--border); }
+.project-date { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
 
 .article-row + .article-row { border-top: 1px solid var(--border); }
 .article-link { display: block; color: inherit; }
 .article-link:hover .article-title { color: var(--accent); }
 .icon-tile {
-  display: grid; place-items: center; flex-shrink: 0; width: 4rem; height: 4rem;
-  border: 1px solid var(--border); border-radius: 0.6rem; color: var(--accent); background: var(--surface-solid);
+  display: grid; place-items: center; flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
+.impact-note {
+  border-radius: 0.75rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+/* thin divider between the projects and the articles when they sit side by side */
+@media (min-width: 64rem) { .articles-col { border-left: 1px solid var(--border); padding-left: 1.75rem; } }
 
 
