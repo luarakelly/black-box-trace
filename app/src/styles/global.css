@@ -474,6 +474,7 @@ code {
   white-space: nowrap; text-underline-offset: 4px;
 }
 .arrow-link:hover { text-decoration: underline; }
+.section-link { align-self: flex-start; }
 
 .project-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; overflow: hidden;

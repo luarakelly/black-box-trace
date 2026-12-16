@@ -25,11 +25,12 @@ export type HomeProject = {
 
 function SectionTitle({ id, title, href, linkLabel }: { id: string; title: string; href: string; linkLabel: string }) {
   return (
-    <Stack direction="row" align="flex-end" justify="space-between" gap="2">
+    // the link sits on its own row under the heading, aligned left
+    <Stack gap="2">
       <Text as="h2" id={id} className="section-heading">
         {title}
       </Text>
-      <a href={href} className="arrow-link text-sm">
+      <a href={href} className="arrow-link text-sm section-link">
         {linkLabel} <ArrowRight size={14} aria-hidden="true" />
       </a>
     </Stack>
@@ -88,7 +89,9 @@ function ProjectCard({ project }: { project: HomeProject }) {
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
-const tagLabel = (tag: string) => tag.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+// "dev-tools" -> "Dev Tools"; short tags are acronyms: "ai" -> "AI", "llm" -> "LLM"
+const tagLabel = (tag: string) =>
+  tag.length <= 3 ? tag.toUpperCase() : tag.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 /**
  * Featured projects and the latest articles side by side. Each column has a flex basis, so they
