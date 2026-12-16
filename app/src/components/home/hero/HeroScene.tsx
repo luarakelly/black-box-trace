@@ -1,0 +1,53 @@
+import { useEffect, useRef } from "react";
+import type { PinnedRepo } from "./pinned";
+
+type Props = { githubUser?: string; pinned?: PinnedRepo[]; accent?: string; greeting?: string; className?: string };
+
+type SceneHandle = { destroy(): void };
+
+/**
+ * The 3D hero. three.js and the model load only in the browser, after the page is interactive,
+ * so the server renders just this square placeholder (no layout shift, no WebGL on the server).
+ */
+export default function HeroScene({ githubUser = "", pinned = [], accent = "#10b981", greeting, className }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let handle: SceneHandle | undefined;
+    let cancelled = false;
+
+    Promise.all([
+      import("three"),
+      import("three/addons/loaders/GLTFLoader.js"),
+      import("three/addons/libs/meshopt_decoder.module.js"),
+      import("three/addons/environments/RoomEnvironment.js"),
+      import("three/addons/geometries/RoundedBoxGeometry.js"),
+      import("./hero-scene.js"),
+    ]).then(([THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { RoundedBoxGeometry }, { mountHeroScene }]) => {
+      if (cancelled) return;
+      handle = mountHeroScene(
+        THREE,
+        { GLTFLoader, MeshoptDecoder, RoomEnvironment, RoundedBoxGeometry },
+        el,
+        { githubUser, pinned, accent, ...(greeting ? { greeting } : {}) },
+      );
+      (el as HTMLDivElement & { __heroScene?: SceneHandle }).__heroScene = handle;
+    });
+
+    return () => {
+      cancelled = true;
+      handle?.destroy();
+    };
+  }, [githubUser, pinned, accent, greeting]);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      data-hero-scene
+      style={{ width: "100%", maxWidth: 600, aspectRatio: "1 / 1", marginInline: "auto" }}
+    />
+  );
+}

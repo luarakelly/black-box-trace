@@ -1,53 +1,50 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { LandingHero } from "../components/landing/LandingHero";
-import { LatestPosts } from "../components/landing/LatestPosts";
-import { BuildingInPublic } from "../components/landing/BuildingInPublic";
-import {
-  getProjects,
-  getPublishedPosts,
-  pickFeaturedProject,
-  toPostSummary,
-} from "../lib/content";
-import { isInProgress, projectProgress } from "../lib/content-utils";
+import { HomeHero } from "../components/home/HomeHero";
+import { FocusAreas } from "../components/home/FocusAreas";
+import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
+import { AboutStrip } from "../components/home/AboutStrip";
+import HeroScene from "../components/home/hero/HeroScene";
+import { getPinnedRepos } from "../components/home/hero/pinned";
+import { getProjects, getPublishedPosts, toPostSummary } from "../lib/content";
+import { SITE } from "../lib/site";
 
 const posts = await getPublishedPosts();
 const projects = await getProjects();
 
-// featured project for the terminal card
-const featuredProject = pickFeaturedProject(projects);
+// pinned GitHub repos for the 3D scene's terminal (needs GITHUB_TOKEN at build time; otherwise
+// the scene lists the most recently pushed public repos itself)
+const pinned = await getPinnedRepos(SITE.githubUser);
 
-// a step is done when a published post of this project has that step's id as its stepId
-const { steps, progress } = projectProgress(
-  featuredProject?.data.steps ?? [],
-  posts.filter((p) => p.data.project === featuredProject?.id).map((p) => p.data.stepId),
-);
+const projectCard = (slug: string, tag: string, icon: HomeProject["icon"]): HomeProject[] => {
+  const p = projects.find((x) => x.id === slug);
+  return p ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, icon }] : [];
+};
 
-const terminalProject = featuredProject
-  ? {
-      title: featuredProject.data.title,
-      description: featuredProject.data.description,
-      status: featuredProject.data.status,
-      stack: featuredProject.data.stack,
-      steps,
-      progress,
-      slug: featuredProject.id,
-    }
-  : null;
+const featured: HomeProject[] = [
+  {
+    title: "Twinora: Local-First Digital Twin",
+    description:
+      "Scan a plant room, find and name its equipment and explore it in the browser, with AI running locally.",
+    tag: "Digital twin",
+    href: "https://github.com/luarakelly/twinora-lab",
+    external: true,
+    icon: "twin",
+  },
+  ...projectCard("personal-ui-sdk", "UI / SDK", "layout"),
+  ...projectCard("mursu-sushi", "Full-stack", "restaurant"),
+];
 
 const latestPosts = posts.slice(0, 3).map(toPostSummary);
-
-const metrics = {
-  projectsInProgress: projects.filter((p) => isInProgress(p.data.status)).length,
-  articlesPublished: posts.length,
-};
 ---
 
-<!-- These sections have no client-side state, so they render to static HTML (no JS shipped). -->
 <BaseLayout
-  description="Mursu Lab: an engineering journal about building systems, backend architecture, infrastructure and developer tools."
+  description="Mursu Lab: Luara Silva's engineering journal and portfolio. Full-stack systems, local AI, industrial digital twins and predictive maintenance."
 >
-  <LandingHero project={terminalProject} />
-  <LatestPosts posts={latestPosts} />
-  <BuildingInPublic metrics={metrics} />
+  <HomeHero>
+    <HeroScene slot="scene" client:visible githubUser={SITE.githubUser} pinned={pinned} />
+  </HomeHero>
+  <FocusAreas />
+  <WorkAndWriting projects={featured} posts={latestPosts} />
+  <AboutStrip />
 </BaseLayout>

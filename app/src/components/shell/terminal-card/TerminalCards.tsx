@@ -1,49 +1,47 @@
 import { Card, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-import { Ellipsis } from "lucide-react";
-
 type TerminalCardsProps = {
   title: React.ReactNode;
   contentList?: React.ReactNode[];
 };
 
+/** The terminal window shown in every page header, each page with its own command and data. */
 export function TerminalCards({
   title,
   contentList = [],
 }: TerminalCardsProps) {
   return (
-    <Card className="rounded-md border"  maxWidth="26rem">
-      
-      {/* TOP BAR */}
+    <Card className="terminal-card rounded-lg" maxWidth="26rem">
+      {/* TOP BAR: prompt and window dots */}
       <Stack
         direction="row"
         align="center"
         justify="space-between"
-        className="border-b px-3"
+        wrap="nowrap"
+        className="border-b px-4 py-3 gap-3"
       >
-        <Text>
-          mursu@lab:~$ {title}
+        <Text className="font-mono text-sm">
+          <span className="text-accent">mursu@lab</span>:~$ {title}
         </Text>
 
-        <Ellipsis size={42} />
+        <span className="window-dots" aria-hidden="true">
+          <span /><span /><span />
+        </span>
       </Stack>
 
       {/* MAIN CONTENT */}
-        <List className="pb-3 px-3">
-          {contentList.map((item, index) => (
-            <li key={index}>
-              {item}
-            </li>
-          ))}
-        </List>
-
+      <List className="terminal-body py-3 px-4">
+        {contentList.map((item, index) => (
+          <li key={index}>
+            {item}
+          </li>
+        ))}
+      </List>
 
       {/* FOOTER / PROMPT */}
-        <Text className="border-t px-3 py-2">
-          &gt; _
-        </Text>
-
-
+      <Text className="font-mono px-4 pb-3">
+        <span className="text-accent">&gt;</span> <span className="caret">_</span>
+      </Text>
     </Card>
   );
 }
