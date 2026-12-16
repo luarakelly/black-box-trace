@@ -13,7 +13,7 @@ type SceneHandle = { destroy(): void };
 
 /**
  * The 3D hero. three.js and the model load only in the browser, after the page is interactive,
- * so the server renders just this square placeholder (no layout shift, no WebGL on the server).
+ * so the server renders just this terminal-sized placeholder (no layout shift, no WebGL on the server).
  */
 export default function HeroScene({ githubUser = "", repos = [], accent = "#10b981", greeting, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -53,9 +53,9 @@ export default function HeroScene({ githubUser = "", repos = [], accent = "#10b9
   return (
     <div
       ref={ref}
-      className={className}
+      className={["hero-scene", className].filter(Boolean).join(" ")}
       data-hero-scene
-      style={{ width: "100%", maxWidth: 600, aspectRatio: "1 / 1", marginInline: "auto" }}
+      style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}
     />
   );
 }

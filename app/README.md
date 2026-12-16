@@ -1,4 +1,4 @@
-# Mursu Lab
+# Black Box Trace: The Lab
 
 Engineering journal and portfolio, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
 

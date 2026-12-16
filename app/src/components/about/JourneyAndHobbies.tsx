@@ -20,7 +20,7 @@ const JOURNEY = [
   {
     year: "2026",
     title: "Building in public",
-    description: "After realizing I didn't have a place to properly share my projects and ideas, I created MURSU LAB. A space to document my learning journey, share what I'm building, and think out loud about systems and software development.",
+    description: "After realizing I didn't have a place to properly share my projects and ideas, I created Black Box Trace: The Lab. A space to document my learning journey, share what I'm building, and think out loud about systems and software development.",
   },
 ];
 

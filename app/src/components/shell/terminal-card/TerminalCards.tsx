@@ -21,7 +21,7 @@ export function TerminalCards({
         className="border-b px-4 py-3 gap-3"
       >
         <Text className="font-mono text-sm">
-          <span className="text-accent">mursu@lab</span>:~$ {title}
+          <span className="text-accent">luara@lab</span>:~$ {title}
         </Text>
 
         <span className="window-dots" aria-hidden="true">

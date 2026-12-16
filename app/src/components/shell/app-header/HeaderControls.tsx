@@ -20,7 +20,7 @@ const visibility = (variant: Variant, desktopClass: string) =>
 //
 
 type Theme = "dark" | "light";
-const THEME_EVENT = "mursu:theme-change";
+const THEME_EVENT = "bbt:theme-change";
 
 function currentTheme(): Theme {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
