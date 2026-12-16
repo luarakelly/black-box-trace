@@ -1,6 +1,6 @@
 import { Button, Header, Navigation, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-import { FlaskConical } from "lucide-react";
+import { Box } from "lucide-react";
 
 import { SITE } from "../../../lib/site";
 import { HeaderControls } from "./HeaderControls";
@@ -33,10 +33,10 @@ export function AppHeader({ currentPath }: Props) {
       wrap="wrap"
     >
       {/* LEFT / BRAND */}
-      <Button as="a" href="/" className="brand gap-3" aria-label="Mursu Lab, home">
-        <FlaskConical className="text-accent" size={28} strokeWidth={1.75} aria-hidden="true" />
+      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name}, home`}>
+        <Box className="text-accent" size={30} strokeWidth={1.6} aria-hidden="true" />
         {/* not an h1: each page has its own h1, a page should have exactly one */}
-        <Text className="text-lg font-semibold brand-name">MURSU LAB</Text>
+        <Text className="text-md font-semibold brand-name">{SITE.name}</Text>
       </Button>
 
       {/* CENTER / NAV: the current page is green with an underline */}

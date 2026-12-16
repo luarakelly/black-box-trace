@@ -5,44 +5,43 @@ import { FocusAreas } from "../components/home/FocusAreas";
 import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
 import { AboutStrip } from "../components/home/AboutStrip";
 import HeroScene from "../components/home/hero/HeroScene";
-import { getProjects, getPublishedPosts, toPostSummary } from "../lib/content";
+import { getPublishedPosts, toPostSummary } from "../lib/content";
 import { SITE } from "../lib/site";
 
 const posts = await getPublishedPosts();
-const projects = await getProjects();
 
 // repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
-const milestoneRepos = ["mursu-lab", "intrinsic-ui", "twinora-lab"];
-
-const projectCard = (slug: string, tag: string, imageAlt: string, stack: string[]): HomeProject[] => {
-  const p = projects.find((x) => x.id === slug);
-  return p
-    ? [{ title: p.data.title, description: p.data.description, tag, href: `/projects/${p.id}`, image: p.data.cover ?? "", imageAlt, stack, date: p.data.startedAt.toISOString() }]
-    : [];
-};
+const milestoneRepos = ["black-box-trace", "intrinsic-ui", "twinora-lab"];
 
 const featured: HomeProject[] = [
   {
-    title: "Twinora: Local-First Digital Twin",
-    description:
-      "Scan a plant room, find and name its equipment and explore it in the browser, with AI running locally.",
-    tag: "Digital twin",
+    title: "Black Box Trace: The Lab",
+    description: "Engineering journal and portfolio, built in public.",
+    href: "/blog/from-idea-to-system",
+    image: "/projects/black-box-trace.webp",
+    imageAlt: "The Black Box Trace: The Lab home page",
+    stack: ["TypeScript", "Astro", "React"],
+    when: "Ongoing",
+    live: SITE.url,
+    github: SITE.repo,
+  },
+  {
+    title: "Twinora Lab",
+    description: "Local-first industrial digital twin for asset recognition and monitoring.",
     href: "https://github.com/luarakelly/twinora-lab",
-    external: true,
     image: "/projects/twinora.webp",
     imageAlt: "Twinora scene viewer: a pump room with a selected pump and its live readings",
     stack: ["Python", "FastAPI", "React"],
-    date: "2026-01-01",
+    when: "Jan 2026",
+    github: "https://github.com/luarakelly/twinora-lab",
   },
-  ...projectCard("personal-ui-sdk", "UI / SDK", "The intrinsic-ui docs site with a resizable layout demo", ["React", "TypeScript"]),
-  ...projectCard("mursu-sushi", "Full-stack", "The Mursu Sushi home page", ["React", "Express", "MySQL"]),
 ];
 
-const latestPosts = posts.slice(0, 3).map(toPostSummary);
+const latestPosts = posts.slice(0, 4).map(toPostSummary);
 ---
 
 <BaseLayout
-  description="Mursu Lab: Luara Silva's engineering journal and portfolio. Full-stack systems, local AI, industrial digital twins and predictive maintenance."
+  description="Black Box Trace: The Lab, Luara Silva's engineering journal and portfolio. Full-stack systems, local AI, industrial digital twins and predictive maintenance."
 >
   <HomeHero>
     <HeroScene slot="scene" client:visible githubUser={SITE.githubUser} repos={milestoneRepos} />

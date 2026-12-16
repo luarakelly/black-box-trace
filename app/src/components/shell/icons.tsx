@@ -17,7 +17,7 @@ export function LinkedinIcon({ size = 18 }: IconProps) {
   );
 }
 
-/** The ">_" prompt mark used as the Mursu Lab logo. */
+/** The ">_" prompt mark. */
 export function PromptMark({ size = 26 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

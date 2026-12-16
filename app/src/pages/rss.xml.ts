@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ site, url }) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Mursu Lab</title>
+    <title>Black Box Trace: The Lab</title>
     <link>${origin}/</link>
     <description>Engineering notes from the lab: building systems, full-stack architecture and tools.</description>
     <language>en</language>

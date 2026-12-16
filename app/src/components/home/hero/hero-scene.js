@@ -1,5 +1,5 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
-// Mursu Lab hero scene: Luara walks in, waves, sits at her desk, codes,
+// Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
 // and the camera flies into the monitor, which becomes a terminal summary.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
@@ -12,7 +12,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const o = Object.assign({
     accent: '#33FF66',
     greeting: "Hi, I'm Luara Silva",
-    prompt: 'luara@mursu-lab:~$',
+    prompt: 'luara@lab:~$',
     avatarUrl: '/hero/avatar.glb',
     avatarHeight: 1.62,
     githubUser: '',
@@ -78,7 +78,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #1E2226;color:${dim};font-size:12px">
       <span style="width:11px;height:11px;border-radius:50%;background:#3A4047"></span><span style="width:11px;height:11px;border-radius:50%;background:#3A4047"></span><span style="width:11px;height:11px;border-radius:50%;background:${A}"></span>
-      <span style="flex:1;text-align:center">status — mursu-lab</span>
+      <span style="flex:1;text-align:center">status — black-box-trace</span>
       <button type="button" data-replay style="min-height:32px;padding:0 10px;border-radius:6px;background:transparent;border:1px solid #3A4047;color:#C3C8CE;font:12px ${mono};cursor:pointer">↺ replay</button>
     </div>
     <div style="flex:1;overflow:auto;padding:16px 18px">
@@ -99,7 +99,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   // live GitHub metrics and milestones (no invented numbers). Responses are cached for 15 minutes,
   // so reloading the page doesn't use up GitHub's 60 requests/hour limit for visitors.
   const getJson = (url) => {
-    const key = 'mursu-gh:' + url;
+    const key = 'bbt-gh:' + url;
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < 15 * 60e3) return Promise.resolve(c.data); } catch { /* no storage */ }
     return fetch(url).then((r) => { if (!r.ok) throw new Error('github ' + r.status); return r.json(); }).then((data) => {
       try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* full or blocked */ }
