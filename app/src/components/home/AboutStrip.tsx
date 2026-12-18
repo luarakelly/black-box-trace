@@ -14,7 +14,8 @@ export function AboutStrip({ scene, form }: { scene?: React.ReactNode; form?: Re
         {scene}
         <Text className="text-body text-sm text-muted leading-relaxed">
           Before software I was a laboratory technician and a biology teacher. Experiments are still how I
-          learn: I try an idea, write down what happened and keep what holds up.
+          learn, and that is how Black Box Trace was born. These days I divide my time between coding, climbing
+          and sewing.
         </Text>
         <a href="/about" className="arrow-link">
           Learn more <ArrowRight size={16} aria-hidden="true" />
