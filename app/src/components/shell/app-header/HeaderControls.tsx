@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Moon, Rss, Sun } from "lucide-react";
+import { Download, Moon, Sun } from "lucide-react";
 
 import { Button, Stack } from "@luarakelly/intrinsic-ui";
 
@@ -135,19 +135,6 @@ export function LinkedinLink({ variant = "desktop" }: { variant?: Variant }) {
   );
 }
 
-export function RssLink({ variant = "desktop" }: { variant?: Variant }) {
-  return (
-    <Button
-      as="a"
-      href="/rss.xml"
-      className={`${visibility(variant, "hide lg:show-flex")} rounded-md text-muted icon-link`}
-      aria-label="RSS feed"
-    >
-      <Rss size={18} aria-hidden="true" />
-    </Button>
-  );
-}
-
 //
 // CONTROLS COMPOSITION
 //
@@ -172,7 +159,6 @@ export function HeaderControls({
 
       <LinkedinLink variant={variant} />
 
-      <RssLink variant={variant} />
 
       <Button
         as="a"
