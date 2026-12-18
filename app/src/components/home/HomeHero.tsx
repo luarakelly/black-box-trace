@@ -20,8 +20,9 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
         </Text>
 
         <Text className="text-body home-lead leading-relaxed max-w-lg">
-          AI is a black box. Here I trace it: I run experiments with it, dig into the history behind it and
-          collect the curiosities I find along the way.
+          Technology is full of black boxes. Here I trace them: I experiment with them and look for the most
+          cost-effective ways to use them in production software. I also dig into the stories and history behind
+          them, and collect the curiosities I find along the way.
         </Text>
 
         <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
