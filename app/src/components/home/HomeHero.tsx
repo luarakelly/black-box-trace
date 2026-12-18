@@ -26,8 +26,7 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
         </Text>
 
         <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
-          I&apos;m Luara Silva, a Brazilian software engineer based in Finland. I enjoy taking things apart,
-          figuring out how they work, and discovering what can be built with them.
+          I&apos;m Luara Silva, a Brazilian software engineer based in Finland.
         </Text>
 
         <Stack direction="row" gap="3" className="pt-2">
