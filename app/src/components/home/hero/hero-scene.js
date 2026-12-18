@@ -318,15 +318,16 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     b.updateMatrixWorld(true);
   }
 
-  // Roll a forearm around its length until the palm faces down: the line across the knuckles (index to
-  // pinky) is turned level, pointing to her left for the left hand and to her right for the right hand.
-  function palmDown(side, w) {
+  // Roll a forearm around its length to turn the palm: the line across the knuckles (index to pinky) is
+  // turned towards (x, y, z) in her own space. Palms down on the keys: left hand (1, -0.25, 0), right hand
+  // (-1, -0.25, 0); right palm to the viewer while she faces them and waves: (-1, 0, 0).
+  function rollPalm(side, x, y, z, w) {
     const fore = bone(side + 'ForeArm'), hand = bone(side + 'Hand'), index = bone(side + 'HandIndex1'), pinky = bone(side + 'HandPinky1');
     if (!fore || !hand || !index || !pinky || w <= 0) return;
     fore.getWorldPosition(_s); hand.getWorldPosition(_e); _d.subVectors(_e, _s).normalize();
     pinky.getWorldPosition(_h); index.getWorldPosition(_p); _h.sub(_p); _h.addScaledVector(_d, -_h.dot(_d)).normalize();
     root.getWorldQuaternion(_rq);
-    _p.set(side === 'Left' ? 1 : -1, -0.25, 0).applyQuaternion(_rq); _p.addScaledVector(_d, -_p.dot(_d)).normalize();
+    _p.set(x, y, z).applyQuaternion(_rq); _p.addScaledVector(_d, -_p.dot(_d)).normalize();
     _q.setFromUnitVectors(_h, _p);
     fore.getWorldQuaternion(_wq); fore.parent.getWorldQuaternion(_pq);
     _t.copy(_pq).invert().multiply(_q).multiply(_wq);
@@ -463,7 +464,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
         // wrists just behind the keys (her left is the room's -x while she faces the desk), elbows down and out
         reach('Left', tmp.set(-0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22)) * 0.012, KEYS_WRIST_Z), V(0.7, -1, -0.3), typeW);
         reach('Right', tmp.set(0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22 + 1.7)) * 0.012, KEYS_WRIST_Z), V(-0.7, -1, -0.3), typeW);
-        palmDown('Left', typeW); palmDown('Right', typeW);
+        rollPalm('Left', 1, -0.25, 0, typeW); rollPalm('Right', -1, -0.25, 0, typeW);
         aim('LeftHand', 'LeftHandMiddle1', -0.05, -0.3 + tap * Math.sin(t * 22) * 0.2, 1, typeW);
         aim('RightHand', 'RightHandMiddle1', 0.05, -0.3 + tap * Math.sin(t * 22 + 1.7) * 0.2, 1, typeW);
         for (const side of ['Left', 'Right']) for (const fgr of ['Index', 'Middle', 'Ring', 'Pinky']) {
@@ -480,6 +481,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
         const sway = Math.sin((t - T.turn) * 9);
         aim('RightArm', 'RightForeArm', -0.85, 0.35, 0.25, waveW);
         aim('RightForeArm', 'RightHand', -0.12 + sway * 0.35, 1, 0.2, waveW);
+        rollPalm('Right', -1, 0, 0, waveW); // palm to the viewer
         aim('RightHand', 'RightHandMiddle1', -0.08 + sway * 0.25, 1, 0.12, waveW);
         aim('Head', 'HeadTop_End', -0.06, 1, 0.08, waveW);
       }
