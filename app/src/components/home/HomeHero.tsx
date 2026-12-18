@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowRight } from "lucide-react";
 
 import { Button, Hero, Stack, Text } from "@luarakelly/intrinsic-ui";
 
@@ -31,10 +30,10 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
 
         <Stack direction="row" gap="3" className="pt-2">
           <Button as="a" href="/projects" className="btn-accent font-mono gap-2 px-5 rounded-md">
-            Explore my projects <ArrowRight size={16} aria-hidden="true" />
+            Explore my projects
           </Button>
           <Button as="a" href="/blog" className="btn-outline-accent font-mono gap-2 px-5 rounded-md">
-            Read the journal <ArrowDown size={16} aria-hidden="true" />
+            Read the journal
           </Button>
         </Stack>
       </Stack>
