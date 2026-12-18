@@ -1,6 +1,6 @@
 /* global matchMedia, window, document, performance, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame, setInterval, clearInterval */
 // About scene: Luara (the hero's avatar, head and shoulders) looks around while the things she does
-// circle her: a guitar, climbing gear, a sewing machine, a laptop with code, a lab coat, safety goggles
+// circle her: climbing gear, a sewing machine, a laptop with code, a lab coat, safety goggles
 // and lab gloves. Built in code from simple shapes, like the hero's desk.
 //
 // mountAboutScene(THREE, addons, container, opts) -> { destroy }
@@ -39,16 +39,6 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   const add = (parent, geo, m, x = 0, y = 0, z = 0) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); return me; };
   const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 10 }).center();
 
-  function guitar() {
-    const g = new THREE.Group(), wood = mat('#8E3B1F', { roughness: 0.35 }), dark = mat('#2A1D16');
-    const lower = add(g, new THREE.CylinderGeometry(0.07, 0.07, 0.03, 32), wood, 0, -0.06, 0); lower.rotation.x = Math.PI / 2;
-    const upper = add(g, new THREE.CylinderGeometry(0.052, 0.052, 0.03, 32), wood, 0, 0.03, 0); upper.rotation.x = Math.PI / 2;
-    add(g, new THREE.CircleGeometry(0.02, 24), mat('#1A120D'), 0, -0.02, 0.0155);
-    add(g, new THREE.BoxGeometry(0.022, 0.2, 0.014), dark, 0, 0.17, 0);
-    add(g, new THREE.BoxGeometry(0.034, 0.05, 0.016), dark, 0, 0.29, 0);
-    add(g, new THREE.BoxGeometry(0.04, 0.008, 0.008), dark, 0, -0.08, 0.017);
-    return g;
-  }
   function climbing() {
     const g = new THREE.Group();
     const biner = add(g, new THREE.TorusGeometry(0.045, 0.008, 10, 32), mat('#F2B33D', { metalness: 0.7, roughness: 0.3 }), -0.05, 0.03, 0);
@@ -118,7 +108,7 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     return g;
   }
 
-  const items = [guitar(), climbing(), sewingMachine(), laptop(), labCoat(), goggles(), gloves()].map((it, i) => {
+  const items = [climbing(), sewingMachine(), laptop(), labCoat(), goggles(), gloves()].map((it, i) => {
     it.userData.spin = (i % 2 ? 1 : -1) * (0.35 + 0.05 * i);
     it.userData.tilt = (i % 3 - 1) * 0.2;
     it.scale.setScalar(0.72);
