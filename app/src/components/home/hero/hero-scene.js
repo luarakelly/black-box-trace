@@ -77,7 +77,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const row = (k, v) => `<div style="display:flex;flex-wrap:wrap;column-gap:12px"><span style="color:${dim};min-width:136px">${esc(k)}</span><span style="min-width:0">${v}</span></div>`;
   term.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--hs-line, #1E2226);color:${dim};font-size:12px">
-      <span style="width:11px;height:11px;border-radius:50%;background:var(--hs-ctl, #3A4047)"></span><span style="width:11px;height:11px;border-radius:50%;background:var(--hs-ctl, #3A4047)"></span><span style="width:11px;height:11px;border-radius:50%;background:${A}"></span>
+      <span style="width:11px;height:11px;border-radius:50%;background:#ef4444"></span><span style="width:11px;height:11px;border-radius:50%;background:#eab308"></span><span style="width:11px;height:11px;border-radius:50%;background:#22c55e"></span>
       <span style="flex:1;text-align:center">status — black-box-trace</span>
       <button type="button" data-replay style="min-height:32px;padding:0 10px;border-radius:6px;background:transparent;border:1px solid var(--hs-ctl, #3A4047);color:var(--hs-soft, #C3C8CE);font:12px ${mono};cursor:pointer">↺ replay</button>
     </div>

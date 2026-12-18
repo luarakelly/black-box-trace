@@ -13,7 +13,7 @@ const AREAS = [
 export function FocusAreas() {
   return (
     <Section aria-labelledby="focus-now" gap="3">
-      <Text as="h2" id="focus-now" className="text-sm text-muted font-medium">
+      <Text as="h2" id="focus-now" className="font-mono text-xs text-muted">
         What I&apos;m focusing on right now
       </Text>
       <Collection minColumnWidth="min(100%, 13rem)" gap="0" className="focus-areas">
@@ -21,8 +21,8 @@ export function FocusAreas() {
           <Stack key={label} direction="row" align="center" gap="4" wrap="nowrap" className="focus-item px-5 py-5">
             <Icon className="text-accent no-shrink" size={28} strokeWidth={1.5} aria-hidden="true" />
             <Stack gap="1">
-              <Text className="text-sm font-semibold">{label}</Text>
-              <Text className="text-xs text-muted">{sub}</Text>
+              <Text className="font-mono text-sm font-medium">{label}</Text>
+              <Text className="font-mono text-xs text-muted">{sub}</Text>
             </Stack>
           </Stack>
         ))}

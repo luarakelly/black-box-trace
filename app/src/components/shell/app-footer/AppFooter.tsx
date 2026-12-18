@@ -15,7 +15,7 @@ export function AppFooter() {
       justify="space-between"
       wrap="wrap"
       gap="4"
-      className="site-footer px-4 py-4 border-t"
+      className="site-footer font-mono px-4 py-4 border-t"
     >
       <Text className="text-sm text-muted">© {year} {SITE.name}</Text>
 

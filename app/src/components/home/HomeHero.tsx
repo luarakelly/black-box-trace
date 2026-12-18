@@ -11,7 +11,7 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
   return (
     <Hero minColumnWidth="min(100%, 24rem)" gap="7" className="home-hero py-7">
       <Stack gap="5">
-        <Text className="text-sm text-accent font-medium">An engineering journal</Text>
+        <Text className="font-mono text-sm text-accent">An engineering journal</Text>
 
         <Text as="h1" className="home-title">
           Black Box Trace:
@@ -33,7 +33,7 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
           <Button as="a" href="/projects" className="btn-accent gap-2 px-5 rounded-md">
             Explore my projects <ArrowRight size={16} aria-hidden="true" />
           </Button>
-          <Button as="a" href="/blog" className="btn-outline-accent gap-2 px-5 rounded-md">
+          <Button as="a" href="/blog" className="btn-text gap-2 px-3 rounded-md">
             Read the journal <ArrowDown size={16} aria-hidden="true" />
           </Button>
         </Stack>
