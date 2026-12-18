@@ -50,7 +50,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   bubble.textContent = o.greeting;
   Object.assign(bubble.style, {
     position: 'absolute', left: '0', top: '0', padding: '10px 14px', borderRadius: '12px',
-    background: '#14171A', border: `1.5px solid ${o.accent}`, color: o.accent, font: `500 14px ${mono}`,
+    background: 'var(--hs-bubble, #14171A)', border: `1.5px solid var(--hs-accent, ${o.accent})`, color: `var(--hs-accent, ${o.accent})`, font: `500 14px ${mono}`,
     whiteSpace: 'nowrap', pointerEvents: 'none', opacity: '0', transition: 'opacity .25s', zIndex: '2',
   });
   container.appendChild(bubble);
@@ -60,7 +60,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   skipBtn.textContent = 'skip intro →';
   Object.assign(skipBtn.style, {
     position: 'absolute', right: '8px', bottom: '8px', minHeight: '44px', padding: '0 14px', borderRadius: '8px',
-    background: 'transparent', border: '1px solid #3A4047', color: '#9AA1A9', font: `13px ${mono}`, cursor: 'pointer', zIndex: '3',
+    background: 'transparent', border: '1px solid var(--hs-ctl, #3A4047)', color: 'var(--hs-soft, #9AA1A9)', font: `13px ${mono}`, cursor: 'pointer', zIndex: '3',
   });
   container.appendChild(skipBtn);
 
@@ -68,18 +68,18 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.setAttribute('role', 'region');
   term.setAttribute('aria-label', 'Working summary');
   Object.assign(term.style, {
-    position: 'absolute', inset: '0', display: 'flex', flexDirection: 'column', background: '#0A0D0B',
-    border: `1px solid ${o.accent}AA`, borderRadius: '14px', boxShadow: `0 0 50px ${o.accent}22`, overflow: 'hidden',
-    opacity: '0', visibility: 'hidden', transition: 'opacity .5s', zIndex: '4', color: '#D7DCE0', font: `${container.clientWidth < 460 ? 12 : 13}px/1.65 ${mono}`,
+    position: 'absolute', inset: '0', display: 'flex', flexDirection: 'column', background: 'var(--hs-bg, #0A0D0B)',
+    border: `1px solid var(--hs-border, ${o.accent}AA)`, borderRadius: '14px', boxShadow: 'var(--hs-shadow, 0 0 50px rgba(16,185,129,.13))', overflow: 'hidden',
+    opacity: '0', visibility: 'hidden', transition: 'opacity .5s', zIndex: '4', color: 'var(--hs-fg, #D7DCE0)', font: `${container.clientWidth < 460 ? 12 : 13}px/1.65 ${mono}`,
   });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const A = o.accent, dim = '#7C838B';
+  const A = `var(--hs-accent, ${o.accent})`, dim = 'var(--hs-dim, #7C838B)';
   const row = (k, v) => `<div style="display:flex;flex-wrap:wrap;column-gap:12px"><span style="color:${dim};min-width:136px">${esc(k)}</span><span style="min-width:0">${v}</span></div>`;
   term.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #1E2226;color:${dim};font-size:12px">
-      <span style="width:11px;height:11px;border-radius:50%;background:#3A4047"></span><span style="width:11px;height:11px;border-radius:50%;background:#3A4047"></span><span style="width:11px;height:11px;border-radius:50%;background:${A}"></span>
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--hs-line, #1E2226);color:${dim};font-size:12px">
+      <span style="width:11px;height:11px;border-radius:50%;background:var(--hs-ctl, #3A4047)"></span><span style="width:11px;height:11px;border-radius:50%;background:var(--hs-ctl, #3A4047)"></span><span style="width:11px;height:11px;border-radius:50%;background:${A}"></span>
       <span style="flex:1;text-align:center">status — black-box-trace</span>
-      <button type="button" data-replay style="min-height:32px;padding:0 10px;border-radius:6px;background:transparent;border:1px solid #3A4047;color:#C3C8CE;font:12px ${mono};cursor:pointer">↺ replay</button>
+      <button type="button" data-replay style="min-height:32px;padding:0 10px;border-radius:6px;background:transparent;border:1px solid var(--hs-ctl, #3A4047);color:var(--hs-soft, #C3C8CE);font:12px ${mono};cursor:pointer">↺ replay</button>
     </div>
     <div style="flex:1;overflow:auto;padding:16px 18px">
       <div><span style="color:${A}">${esc(o.prompt)}</span> status --summary</div>
@@ -116,10 +116,10 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     const recent = Date.now() - 30 * 864e5;
     msBox.innerHTML = list.map((r) => {
       const active = r.pushedAt && Date.parse(r.pushedAt) > recent;
-      return `<div style="display:flex;gap:10px;padding:2px 0"><span style="color:${active ? '#E8B27D' : A};min-width:34px">${active ? '[~]' : '[✓]'}</span>` +
-        `<span style="min-width:0"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:#ECEEF0;text-decoration:underline;text-decoration-color:#3A4047;text-underline-offset:3px">${esc(r.name)}</a>` +
+      return `<div style="display:flex;gap:10px;padding:2px 0"><span style="color:${active ? 'var(--hs-warn, #E8B27D)' : A};min-width:34px">${active ? '[~]' : '[✓]'}</span>` +
+        `<span style="min-width:0"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--hs-strong, #ECEEF0);text-decoration:underline;text-decoration-color:var(--hs-ctl, #3A4047);text-underline-offset:3px">${esc(r.name)}</a>` +
         `${r.language ? ` <span style="color:${dim}">· ${esc(r.language)}</span>` : ''}${r.pushedAt ? ` <span style="color:${dim}">· ${day(r.pushedAt)}</span>` : ''}` +
-        `${r.description ? `<br><span style="color:#9AA1A9">${esc(r.description)}</span>` : ''}</span></div>`;
+        `${r.description ? `<br><span style="color:var(--hs-soft, #9AA1A9)">${esc(r.description)}</span>` : ''}</span></div>`;
     }).join('') + `<div style="color:${dim};margin-top:6px">[~] pushed in the last 30 days · [✓] stable</div>`;
   }
   if (!o.githubUser) {
