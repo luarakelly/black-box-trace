@@ -11,9 +11,7 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
   return (
     <Hero minColumnWidth="min(100%, 24rem)" gap="7" className="home-hero py-7">
       <Stack gap="5">
-        <Text className="font-mono text-sm text-accent">
-          &gt; building in public<span className="caret">_</span>
-        </Text>
+        <Text className="text-sm text-accent font-medium">An engineering journal</Text>
 
         <Text as="h1" className="home-title">
           Black Box Trace:
@@ -21,11 +19,14 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
           <span className="text-accent">The Lab.</span>
         </Text>
 
-        <Text className="home-tagline font-semibold">Engineering software for a smarter industry.</Text>
+        <Text className="home-lead leading-relaxed max-w-lg">
+          AI is a black box. Here I trace it: I run experiments with it, dig into the history behind it and
+          collect the curiosities I find along the way.
+        </Text>
 
         <Text className="home-lead text-muted leading-relaxed max-w-lg">
-          I&apos;m Luara Silva, an ICT student at Metropolia UAS, specialising in software engineering.
-          I build reliable full-stack systems and explore the intersection of software and industry.
+          I&apos;m Luara Silva, a software engineering student at Metropolia UAS. This is where I share what
+          I build and what I&apos;m learning.
         </Text>
 
         <Stack direction="row" gap="3" className="pt-2">

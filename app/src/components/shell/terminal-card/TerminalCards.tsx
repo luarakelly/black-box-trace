@@ -40,7 +40,7 @@ export function TerminalCards({
 
       {/* FOOTER / PROMPT */}
       <Text className="font-mono px-4 pb-3">
-        <span className="text-accent">&gt;</span> <span className="caret">_</span>
+        <span className="text-accent">&gt;</span>
       </Text>
     </Card>
   );

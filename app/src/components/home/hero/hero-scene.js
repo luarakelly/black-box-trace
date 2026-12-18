@@ -45,7 +45,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   renderer.domElement.setAttribute('aria-hidden', 'true');
   container.appendChild(renderer.domElement);
 
-  const mono = "'Geist Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace";
+  const mono = "'Geist Mono Variable', ui-monospace, Menlo, monospace";
   const bubble = document.createElement('div');
   bubble.textContent = o.greeting;
   Object.assign(bubble.style, {
@@ -89,11 +89,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       ${row('last push', '<span data-m="last">…</span>')}
       <div style="color:${A};margin-top:12px">── milestones <span style="color:${dim}" data-ms-label>(featured repos)</span></div>
       <div data-ms><div style="color:${dim}">loading…</div></div>
-      <div style="margin-top:10px"><span style="color:${A}">${esc(o.prompt)}</span> <span style="display:inline-block;width:8px;height:15px;background:${A};vertical-align:-2px;animation:mlblink 1s steps(1) infinite"></span></div>
+      <div style="margin-top:10px"><span style="color:${A}">${esc(o.prompt)}</span></div>
     </div>`;
-  const style = document.createElement('style');
-  style.textContent = '@keyframes mlblink{50%{opacity:0}}';
-  term.appendChild(style);
   container.appendChild(term);
 
   // live GitHub metrics and milestones (no invented numbers). Responses are cached for 15 minutes,
@@ -119,7 +116,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       return `<div style="display:flex;gap:10px;padding:2px 0"><span style="color:${active ? 'var(--hs-warn, #E8B27D)' : A};min-width:34px">${active ? '[~]' : '[✓]'}</span>` +
         `<span style="min-width:0"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--hs-strong, #ECEEF0);text-decoration:underline;text-decoration-color:var(--hs-ctl, #3A4047);text-underline-offset:3px">${esc(r.name)}</a>` +
         `${r.language ? ` <span style="color:${dim}">· ${esc(r.language)}</span>` : ''}${r.pushedAt ? ` <span style="color:${dim}">· ${day(r.pushedAt)}</span>` : ''}` +
-        `${r.description ? `<br><span style="color:var(--hs-soft, #9AA1A9)">${esc(r.description)}</span>` : ''}</span></div>`;
+        `</span></div>`; // no description: the project cards below already say what each one is
     }).join('') + `<div style="color:${dim};margin-top:6px">[~] pushed in the last 30 days · [✓] stable</div>`;
   }
   if (!o.githubUser) {

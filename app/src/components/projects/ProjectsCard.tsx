@@ -34,7 +34,6 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
   return (
     <div className="project-meta-row">
       <dt>
-        <span className="text-accent" aria-hidden="true">&gt;_ </span>
         {label}
       </dt>
       <dd>{children}</dd>

@@ -8,8 +8,8 @@
 
 :root {
   /* Fonts */
-  --font-sans: "Geist Sans", sans-serif;
-  --font-mono: "Geist Mono", monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
   /* Layout */
   --navbar-height: 4rem;
@@ -81,7 +81,7 @@
 }
 
 html {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 
   background: var(--background);
   color: var(--foreground);
@@ -96,7 +96,6 @@ body {
   color: var(--foreground);
 
 
-  letter-spacing: 0.02em;
 
   overflow-x: hidden;
 }
@@ -371,9 +370,6 @@ code {
 ========================================================= */
 .text-accent { color: var(--accent); }
 
-.caret { color: var(--accent); animation: caret-blink 1s steps(1) infinite; }
-@keyframes caret-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 
 .brand-name { letter-spacing: 0.01em; white-space: nowrap; }
 
@@ -410,7 +406,6 @@ code {
 .terminal-card {
   background: var(--surface-solid);
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .window-dots { display: inline-flex; gap: 0.4rem; flex-shrink: 0; }
 .window-dots span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #22c55e; }
@@ -439,10 +434,9 @@ code {
    HOME
 ========================================================= */
 .home-title {
-  font-family: var(--font-mono); font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem);
-  line-height: 1.1; letter-spacing: -0.02em; font-weight: 500;
+  font-size: clamp(2.6rem, 1.6rem + 3.6vw, 4.6rem);
+  line-height: 1.05; letter-spacing: -0.035em; font-weight: 600;
 }
-.home-tagline { font-family: var(--font-mono); font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
 /* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
@@ -453,7 +447,7 @@ code {
 [data-hero-scene] {
   --hs-bg: #0a0d0b; --hs-fg: #d7dce0; --hs-dim: #7c838b; --hs-soft: #9aa1a9; --hs-strong: #eceef0;
   --hs-line: #1e2226; --hs-ctl: #3a4047; --hs-accent: #10b981; --hs-warn: #e8b27d; --hs-bubble: #14171a;
-  --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 0 50px rgba(16, 185, 129, 0.13);
+  --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 [data-theme="light"] [data-hero-scene] {
   --hs-bg: #ffffff; --hs-fg: #27272a; --hs-dim: #71717a; --hs-soft: #52525b; --hs-strong: #09090b;
@@ -474,7 +468,7 @@ code {
 .focus-item { height: 100%; }
 
 .section-heading {
-  font-family: var(--font-mono); font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.65rem); font-weight: 500;
+  font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem); font-weight: 600; letter-spacing: -0.01em;
   padding-left: 0.9rem; border-left: 4px solid var(--accent); line-height: 1.2;
 }
 .arrow-link {
@@ -494,7 +488,7 @@ code {
 .project-card:hover .project-preview img { transform: scale(1.03); }
 .tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .tech-chips li {
-  padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-family: var(--font-mono);
+  padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem;
   color: var(--foreground-muted); background: color-mix(in srgb, var(--foreground) 7%, transparent);
   border: 1px solid var(--border);
 }
@@ -510,9 +504,9 @@ code {
 .article-row + .article-row { border-top: 1px solid var(--border); }
 .article-link { display: block; color: inherit; }
 .article-link:hover .article-title { color: var(--accent); }
-.article-when { width: 6.5rem; }
+.article-when { width: 6.5rem; font-variant-numeric: tabular-nums; }
 .article-tag {
-  align-self: flex-start; padding: 0.05rem 0.45rem; border-radius: 0.3rem; font-size: 0.7rem; font-family: var(--font-mono);
+  align-self: flex-start; padding: 0.05rem 0.45rem; border-radius: 0.3rem; font-size: 0.72rem;
   color: var(--foreground-muted); border: 1px solid var(--border);
 }
 /* thin divider between the projects and the articles when they sit side by side */

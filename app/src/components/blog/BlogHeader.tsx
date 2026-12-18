@@ -62,11 +62,6 @@ export function TerminalCard({ articleCount, tagCount }: Stats) {
 export function BlogHeader({ articleCount, tagCount }: Stats) {
   return (
     <PagesHeader
-      title={
-        <Text className="font-mono text-sm text-accent">
-          /blog
-        </Text>
-      }
       subtitle={
         <Text as="h1" className="text-4xl">
           Engineering notes

@@ -26,7 +26,7 @@ export function AppHeader({ currentPath }: Props) {
   return (
     <Header
       id="top"
-      className="site-header font-mono text-sm border-b px-4 py-2 gap-4"
+      className="site-header text-sm border-b px-4 py-2 gap-4"
       direction="row"
       align="center"
       justify="space-between"
@@ -47,7 +47,7 @@ export function AppHeader({ currentPath }: Props) {
             as="a"
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className="nav-link hide md:show-flex text-sm px-3 py-2 font-mono"
+            className="nav-link hide md:show-flex text-sm px-3 py-2"
           >
             {label}
           </Button>

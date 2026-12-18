@@ -40,11 +40,10 @@ export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
 
   return (
     <PagesHeader
-      title={<Text className="font-mono text-sm text-accent">/projects</Text>}
       subtitle={
         <Text as="h1" className="text-4xl">
           Things I build.<br />
-          Systems I <span className="text-accent">ship.</span>_
+          Systems I <span className="text-accent">ship.</span>
         </Text>
       }
       description={

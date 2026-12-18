@@ -13,27 +13,28 @@ const posts = await getPublishedPosts();
 // repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
 const milestoneRepos = ["black-box-trace", "intrinsic-ui", "twinora-lab"];
 
+// The Lab itself is not listed: the hero already introduces it
 const featured: HomeProject[] = [
   {
-    title: "Black Box Trace: The Lab",
-    description: "Engineering journal and portfolio, built in public.",
-    href: "/blog/from-idea-to-system",
-    image: "/projects/black-box-trace.webp",
-    imageAlt: "The Black Box Trace: The Lab home page",
-    stack: ["TypeScript", "Astro", "React"],
-    when: "Ongoing",
-    live: SITE.url,
-    github: SITE.repo,
-  },
-  {
     title: "Twinora Lab",
-    description: "Local-first industrial digital twin for asset recognition and monitoring.",
+    description: "Scan a plant room, find and name its equipment and explore it in the browser, with AI running locally.",
     href: "https://github.com/luarakelly/twinora-lab",
     image: "/projects/twinora.webp",
-    imageAlt: "Twinora scene viewer: a pump room with a selected pump and its live readings",
+    imageAlt: "The scanned boiler room in Twinora: pipes, pumps, a tank and shelving",
     stack: ["Python", "FastAPI", "React"],
     when: "Jan 2026",
     github: "https://github.com/luarakelly/twinora-lab",
+  },
+  {
+    title: "intrinsic-ui",
+    description: "A React layout library where components wrap, fit and flow on their own, without breakpoints.",
+    href: "/projects/personal-ui-sdk",
+    image: "/projects/intrinsic-ui.webp",
+    imageAlt: "The intrinsic-ui docs site with a resizable layout demo",
+    stack: ["React", "TypeScript"],
+    when: "May 2026",
+    live: "https://luarakelly.github.io/intrinsic-ui/",
+    github: "https://github.com/luarakelly/intrinsic-ui",
   },
 ];
 

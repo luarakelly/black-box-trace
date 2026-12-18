@@ -78,7 +78,7 @@ function ProjectCard({ project }: { project: HomeProject }) {
           <span className="sr-only">: {project.title}</span>
         </a>
       </Stack>
-      <Text className="text-xs text-muted font-mono project-date px-4 pt-3 pb-4">
+      <Text className="text-xs text-muted project-date px-4 pt-3 pb-4">
         <CalendarDays size={13} aria-hidden="true" />
         {project.when}
       </Text>
@@ -116,7 +116,7 @@ export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; p
             <li key={post.slug} className="article-row">
               <a href={`/blog/${post.slug}`} className="article-link">
                 <Stack direction="row" gap="4" wrap="nowrap" className="py-4">
-                  <Stack gap="1" className="article-when font-mono text-xs no-shrink">
+                  <Stack gap="1" className="article-when text-xs no-shrink">
                     <time dateTime={post.date} className="text-accent">{formatDate(post.date)}</time>
                     <span className="text-muted">{post.readTime} min read</span>
                   </Stack>

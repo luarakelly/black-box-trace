@@ -15,9 +15,9 @@ export function AppFooter() {
       justify="space-between"
       wrap="wrap"
       gap="4"
-      className="site-footer font-mono px-4 py-4 border-t"
+      className="site-footer px-4 py-4 border-t"
     >
-      <Text className="text-sm text-muted">© {year} {SITE.name}. Building in public.</Text>
+      <Text className="text-sm text-muted">© {year} {SITE.name}</Text>
 
       <Stack as="nav" aria-label="Elsewhere" direction="row" align="center" gap="4">
         <a className="footer-link text-sm" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
