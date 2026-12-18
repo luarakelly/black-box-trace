@@ -1,6 +1,7 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
-// and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor.
+// and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
+// then she swivels her chair to the viewer and nods at the screen.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
 // its bones (walk cycle, wave, sitting, typing), so any Mixamo-rigged .glb can replace the model.
@@ -248,7 +249,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   // ---------- avatar (rigged glTF) ----------
   const root = new THREE.Group(); scene.add(root);
   const bones = {};
-  const bone = (n) => bones['mixamorig' + n];
+  // Mixamo rigs name bones mixamorig:Hips etc., Avaturn and others plain Hips: accept both
+  const bone = (n) => bones['mixamorig' + n] || bones[n];
   let standHipsY = 0.9, loaded = false;
 
   function loadAvatar() {
@@ -268,6 +270,13 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       model.position.y = -bb.min.y * s;
       root.add(model);
       root.updateMatrixWorld(true);
+      // rigs without a head-top bone get one, so the head can be aimed
+      if (!bone('HeadTop_End') && bone('Head')) {
+        const head = bone('Head'), end = new THREE.Bone();
+        head.add(end); end.position.copy(head.worldToLocal(head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.2, 0))));
+        end.userData.rest = end.quaternion.clone(); bones.HeadTop_End = end;
+        root.updateMatrixWorld(true);
+      }
       // center the hips over the root, so the root position is where she stands or sits
       const hipsAt = root.worldToLocal(bone('Hips').getWorldPosition(V(0, 0, 0)));
       model.position.x -= hipsAt.x; model.position.z -= hipsAt.z;
@@ -292,6 +301,16 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     b.getWorldQuaternion(_wq); b.parent.getWorldQuaternion(_pq);
     _t.copy(_pq).invert().multiply(_q).multiply(_wq);
     b.quaternion.slerp(_t, w);
+    b.updateMatrixWorld(true);
+  }
+
+  // Turn a bone about its own axes: yaw around the bone (its local y, along the spine), pitch around its local x.
+  const NOD_PITCH = 0.3;
+  function twist(name, yaw, pitch) {
+    const b = bone(name);
+    if (!b) return;
+    if (yaw) b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(0, 1, 0), yaw));
+    if (pitch) b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(1, 0, 0), pitch));
     b.updateMatrixWorld(true);
   }
 
@@ -327,7 +346,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   // ---------- timeline ----------
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
-  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, end: 11.7 };
+  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, look1: 12.1, nod0: 12.5, nod1: 13.4, end: 13.8 };
+  const SWIVEL = 0.9; // how far she turns the chair towards the viewer (radians)
   const SEAT_HIPS_Y = 0.6; // hip joint height when seated
   const faceCam = Math.atan2(camStart.x - P1.x, camStart.z - P1.z);
   const dir1 = Math.atan2(P1.x - P0.x, P1.z - P0.z), dir2 = Math.atan2(P2.x - P1.x, P2.z - P1.z);
@@ -352,7 +372,11 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       sitW = u;
       typeW = ease(seg(t, T.sit - 0.2, T.sit + 0.5));
     }
-    root.position.set(px, 0, pz); root.rotation.y = ry;
+    // at the end she swivels the chair towards the viewer and lets go of the keyboard
+    const lookW = ease(seg(t, T.cam1 - 0.2, T.look1));
+    typeW *= 1 - lookW;
+    root.position.set(px, 0, pz); root.rotation.y = ry - SWIVEL * lookW;
+    chair.rotation.y = -SWIVEL * lookW;
 
     if (loaded) {
       // the model's bind pose is a T-pose: reset to it, then aim the bones layer by layer
@@ -398,6 +422,18 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
           aim(side + 'Hand' + fgr + '2', side + 'Hand' + fgr + '3', 0, -0.55, 1, typeW);
         }
         aim('Neck', 'Head', 0, 1, 0.12, typeW); aim('Head', 'HeadTop_End', 0, 1, 0.22, typeW);
+      }
+      if (lookW > 0) {
+        // hands in her lap
+        aim('LeftArm', 'LeftForeArm', 0.1, -1, 0.35, lookW); aim('RightArm', 'RightForeArm', -0.1, -1, 0.35, lookW);
+        aim('LeftForeArm', 'LeftHand', -0.05, -0.35, 1, lookW); aim('RightForeArm', 'RightHand', 0.05, -0.35, 1, lookW);
+        aim('LeftHand', 'LeftHandMiddle1', 0, -0.6, 1, lookW); aim('RightHand', 'RightHandMiddle1', 0, -0.6, 1, lookW);
+        // torso, neck and head turn to the camera; during the nod she glances back at the screen and dips her head
+        bone('Head').getWorldPosition(_a); _b.copy(camEnd); root.worldToLocal(_a); root.worldToLocal(_b); _b.sub(_a);
+        const nod = Math.sin(Math.PI * seg(t, T.nod0, T.nod1));
+        const yaw = Math.max(-1.6, Math.min(1.6, Math.atan2(_b.x, _b.z))) * lookW * (1 - 0.65 * nod);
+        for (const [n, share] of [['Spine', 0.2], ['Spine1', 0.15], ['Spine2', 0.15], ['Neck', 0.2], ['Head', 0.3]]) twist(n, yaw * share, 0);
+        twist('Head', 0, NOD_PITCH * nod);
       }
       if (waveW > 0) {
         const sway = Math.sin((t - T.turn) * 9);
@@ -487,7 +523,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const ready = o.reducedMotion
     ? Promise.resolve(finish())
     : loadAvatar().then(() => { if (!destroyed && !done && o.autoplay !== false) replay(); })
-      .catch(() => { if (!destroyed) finish(); }); // no model: go straight to the summary
+      .catch((err) => { console.error('hero scene: avatar failed to load', err); if (!destroyed) finish(); }); // no model: go straight to the summary
 
   return {
     replay, skip: finish, ready,
