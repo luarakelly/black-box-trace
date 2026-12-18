@@ -32,7 +32,7 @@ export function AboutStrip() {
 
       <Block icon={Mail} title="Let's Connect">
         <Text className="text-body text-sm text-muted leading-relaxed">
-          Open to internships, collaborations and conversations about AI, software and industry.
+          Open to work, collaborations and conversations about AI, software and industry.
         </Text>
         <a href={`mailto:${SITE.email}`} className="btn-outline-accent chip-button">
           Get in touch <ArrowRight size={16} aria-hidden="true" />
