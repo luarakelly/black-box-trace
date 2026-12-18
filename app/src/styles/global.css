@@ -445,12 +445,20 @@ code {
 .home-tagline { font-family: var(--font-mono); font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
-/* the 3D scene is framed like the terminal it turns into, and takes exactly that space */
-.hero-scene {
-  aspect-ratio: 6 / 5;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 14px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 70%, rgba(16, 185, 129, 0.10), transparent 70%), #0a0d0b;
-  box-shadow: 0 0 50px color-mix(in srgb, var(--accent) 12%, transparent);
+/* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
+   the terminal draws its own green border when it shows */
+.hero-scene { aspect-ratio: 6 / 5; border-radius: 14px; overflow: hidden; }
+
+/* colours of the scene's overlay (terminal card, greeting bubble, buttons), per theme */
+[data-hero-scene] {
+  --hs-bg: #0a0d0b; --hs-fg: #d7dce0; --hs-dim: #7c838b; --hs-soft: #9aa1a9; --hs-strong: #eceef0;
+  --hs-line: #1e2226; --hs-ctl: #3a4047; --hs-accent: #10b981; --hs-warn: #e8b27d; --hs-bubble: #14171a;
+  --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 0 50px rgba(16, 185, 129, 0.13);
+}
+[data-theme="light"] [data-hero-scene] {
+  --hs-bg: #ffffff; --hs-fg: #27272a; --hs-dim: #71717a; --hs-soft: #52525b; --hs-strong: #09090b;
+  --hs-line: #e4e4e7; --hs-ctl: #d4d4d8; --hs-accent: #047857; --hs-warn: #b45309; --hs-bubble: #ffffff;
+  --hs-border: #e4e4e7; --hs-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 /* on a phone the terminal needs more height than width to show its lines */
