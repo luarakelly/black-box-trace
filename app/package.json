@@ -28,7 +28,6 @@
     "@fontsource-variable/geist": "^5.2.8",
     "@fontsource-variable/geist-mono": "^5.2.7",
     "@luarakelly/intrinsic-ui": "https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz",
-    "@tailwindcss/vite": "^4.3.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "astro": "^6.3.1",
@@ -36,8 +35,6 @@
     "lucide-react": "1.91.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "tailwind-merge": "^3.5.0",
-    "tailwindcss": "^4.3.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
