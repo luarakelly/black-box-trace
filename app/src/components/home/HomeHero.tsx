@@ -20,14 +20,14 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
         </Text>
 
         <Text className="text-body home-lead leading-relaxed max-w-lg">
-          Technology is full of black boxes. Here I trace them: I experiment with them and look for the most
-          cost-effective ways to use them in production software. I also dig into the stories and history behind
-          them, and collect the curiosities I find along the way.
+          Technology is full of black boxes. This is where I investigate them through hands-on experiments,
+          real-world applications, and the stories and history behind the technologies shaping our world. I
+          document what I build, what I discover, and everything I learn along the way.
         </Text>
 
         <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
-          I&apos;m Luara Silva, a software engineering student at Metropolia UAS. This is where I share what
-          I build and what I&apos;m learning.
+          I&apos;m Luara Silva, a Brazilian software engineer based in Finland. I enjoy taking things apart,
+          figuring out how they work, and discovering what can be built with them.
         </Text>
 
         <Stack direction="row" gap="3" className="pt-2">
