@@ -1,6 +1,6 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
-// and the camera flies into the monitor, which becomes a terminal summary.
+// and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
 // its bones (walk cycle, wave, sitting, typing), so any Mixamo-rigged .glb can replace the model.
@@ -64,32 +64,34 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   });
   container.appendChild(skipBtn);
 
+  // The summary is real HTML (sharp text, theme colours, working links) laid onto the monitor's screen:
+  // it has the screen's proportions and placeCard() maps its corners onto the screen's projected corners.
+  const CARD_W = 340, CARD_H = 213;
   const term = document.createElement('div');
   term.setAttribute('role', 'region');
   term.setAttribute('aria-label', 'Working summary');
   Object.assign(term.style, {
-    position: 'absolute', inset: '0', display: 'flex', flexDirection: 'column', background: 'var(--hs-bg, #0A0D0B)',
-    border: `1px solid var(--hs-border, ${o.accent}AA)`, borderRadius: '14px', boxShadow: 'var(--hs-shadow, 0 0 50px rgba(16,185,129,.13))', overflow: 'hidden',
-    opacity: '0', visibility: 'hidden', transition: 'opacity .5s', zIndex: '4', color: 'var(--hs-fg, #D7DCE0)', font: `${container.clientWidth < 460 ? 12 : 13}px/1.65 ${mono}`,
+    position: 'absolute', left: '0', top: '0', width: CARD_W + 'px', height: CARD_H + 'px', transformOrigin: '0 0',
+    display: 'flex', flexDirection: 'column', background: 'var(--hs-bg, #0A0D0B)', borderRadius: '3px', overflow: 'hidden',
+    opacity: '0', visibility: 'hidden', transition: 'opacity .5s', zIndex: '4', color: 'var(--hs-fg, #D7DCE0)', font: `12px/1.5 ${mono}`,
   });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const A = `var(--hs-accent, ${o.accent})`, dim = 'var(--hs-dim, #7C838B)';
-  const row = (k, v) => `<div style="display:flex;flex-wrap:wrap;column-gap:12px"><span style="color:${dim};min-width:136px">${esc(k)}</span><span style="min-width:0">${v}</span></div>`;
+  const row = (k, v) => `<div style="display:flex;column-gap:12px;white-space:nowrap"><span style="color:${dim};flex:none;width:96px">${esc(k)}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${v}</span></div>`;
   term.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--hs-line, #1E2226);color:${dim};font-size:12px">
-      <span style="width:11px;height:11px;border-radius:50%;background:#ef4444"></span><span style="width:11px;height:11px;border-radius:50%;background:#eab308"></span><span style="width:11px;height:11px;border-radius:50%;background:#22c55e"></span>
+    <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid var(--hs-line, #1E2226);color:${dim};font-size:10px">
+      <span style="width:8px;height:8px;border-radius:50%;background:#ef4444"></span><span style="width:8px;height:8px;border-radius:50%;background:#eab308"></span><span style="width:8px;height:8px;border-radius:50%;background:#22c55e"></span>
       <span style="flex:1;text-align:center">status — black-box-trace</span>
-      <button type="button" data-replay style="min-height:32px;padding:0 10px;border-radius:6px;background:transparent;border:1px solid var(--hs-ctl, #3A4047);color:var(--hs-soft, #C3C8CE);font:12px ${mono};cursor:pointer">↺ replay</button>
+      <button type="button" data-replay style="min-height:22px;padding:0 8px;border-radius:5px;background:transparent;border:1px solid var(--hs-ctl, #3A4047);color:var(--hs-soft, #C3C8CE);font:10px ${mono};cursor:pointer">↺ replay</button>
     </div>
-    <div style="flex:1;overflow:auto;padding:16px 18px">
+    <div style="flex:1;overflow:hidden;padding:8px 12px">
       <div><span style="color:${A}">${esc(o.prompt)}</span> status --summary</div>
-      <div style="color:${A};margin-top:12px">── metrics <span style="color:${dim}">(live · github${o.githubUser ? ' @' + esc(o.githubUser) : ''})</span></div>
+      <div style="color:${A};margin-top:6px">── metrics <span style="color:${dim}">(live · github${o.githubUser ? ' @' + esc(o.githubUser) : ''})</span></div>
       ${row('public repos', '<span data-m="repos">…</span>')}
-      ${row('pushes · 30 days', '<span data-m="pushes">…</span>')}
+      ${row('pushes · 30d', '<span data-m="pushes">…</span>')}
       ${row('last push', '<span data-m="last">…</span>')}
-      <div style="color:${A};margin-top:12px">── milestones <span style="color:${dim}" data-ms-label>(featured repos)</span></div>
+      <div style="color:${A};margin-top:6px">── milestones <span style="color:${dim}" data-ms-label>(featured repos)</span></div>
       <div data-ms><div style="color:${dim}">loading…</div></div>
-      <div style="margin-top:10px"><span style="color:${A}">${esc(o.prompt)}</span></div>
     </div>`;
   container.appendChild(term);
 
@@ -113,11 +115,11 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     const recent = Date.now() - 30 * 864e5;
     msBox.innerHTML = list.map((r) => {
       const active = r.pushedAt && Date.parse(r.pushedAt) > recent;
-      return `<div style="display:flex;gap:10px;padding:2px 0"><span style="color:${active ? 'var(--hs-warn, #E8B27D)' : A};min-width:34px">${active ? '[~]' : '[✓]'}</span>` +
-        `<span style="min-width:0"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--hs-strong, #ECEEF0);text-decoration:underline;text-decoration-color:var(--hs-ctl, #3A4047);text-underline-offset:3px">${esc(r.name)}</a>` +
-        `${r.language ? ` <span style="color:${dim}">· ${esc(r.language)}</span>` : ''}${r.pushedAt ? ` <span style="color:${dim}">· ${day(r.pushedAt)}</span>` : ''}` +
+      return `<div style="display:flex;gap:8px;white-space:nowrap"><span title="${active ? 'pushed in the last 30 days' : 'stable'}" style="color:${active ? 'var(--hs-warn, #E8B27D)' : A};min-width:26px">${active ? '[~]' : '[✓]'}</span>` +
+        `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--hs-strong, #ECEEF0);text-decoration:underline;text-decoration-color:var(--hs-ctl, #3A4047);text-underline-offset:3px">${esc(r.name)}</a>` +
+        `${r.language ? ` <span style="color:${dim}">· ${esc(r.language)}</span>` : ''}` + // [~] already says it is recent
         `</span></div>`; // no description: the project cards below already say what each one is
-    }).join('') + `<div style="color:${dim};margin-top:6px">[~] pushed in the last 30 days · [✓] stable</div>`;
+    }).join('');
   }
   if (!o.githubUser) {
     ['repos', 'pushes', 'last'].forEach((k) => setM(k, '— set githubUser'));
@@ -144,8 +146,20 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 50);
   const camStart = V(2.55, 1.9, 3.7), lookStart = V(0.3, 0.82, -0.2);
   const screenCenter = V(0, 1.13, -0.835);
-  const camEnd = V(0, 1.13, -0.835 + 0.42);
-  const camPath = new THREE.CatmullRomCurve3([camStart, V(1.6, 2.0, 1.9), V(0.45, 1.85, 0.25), V(0.08, 1.5, -0.3), camEnd]);
+  const SCREEN_W = 0.75, SCREEN_H = 0.47, SCREEN_Z = -0.844;
+  const camEnd = V(0, 0, 0), lookEnd = V(0, 0, 0);
+  let camPath = null;
+  // Behind her, over the right shoulder: the camera sits along endView.dir from the screen, far enough that
+  // the screen spans endView.fill of the view; endView.look shifts the framing so she is in the picture,
+  // seated at the desk. Each pair is [wide view, tall phone view].
+  const endView = { dir: [[0.95, 0.28, 1], [0.5, 0.32, 1]], fill: [0.58, 0.84], look: [[-0.08, -0.21, 0.25], [0.12, -0.26, 0.3]] };
+  function placeEndCamera(aspect) {
+    const wide = aspect >= 1 ? 0 : 1, fill = endView.fill[wide], tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(SCREEN_W / 2 / fill / (tanHalf * aspect), SCREEN_H / 2 / fill / tanHalf);
+    camEnd.copy(V(...endView.dir[wide]).normalize().multiplyScalar(dist)).add(screenCenter);
+    lookEnd.copy(screenCenter).add(V(...endView.look[wide]));
+    camPath = new THREE.CatmullRomCurve3([camStart, V(1.6, 2.0, 1.9), camStart.clone().lerp(camEnd, 0.7).add(V(0.2, 0.1, 0)), camEnd]);
+  }
 
   // image-based lighting gives the skin, wood and metal real reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,12 +201,12 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   // monitor
   mesh(box(0.24, 0.015, 0.16), metal, scene, 0, 0.778, -0.92);
   mesh(box(0.05, 0.3, 0.025), metal, scene, 0, 0.93, -0.93);
-  mesh(box(0.78, 0.48, 0.03, 0.012), mat('#0E1013', { roughness: 0.25, metalness: 0.3 }), scene, 0, 1.13, -0.86);
-  const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 614;
+  mesh(box(0.78, 0.5, 0.03, 0.012), mat('#0E1013', { roughness: 0.25, metalness: 0.3 }), scene, 0, 1.13, -0.86);
+  const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 642;
   const sctx = sc.getContext('2d');
   const screenTex = new THREE.CanvasTexture(sc); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 4;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.45), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
-  screen.position.set(0, 1.13, -0.844); scene.add(screen);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN_W, SCREEN_H), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+  screen.position.set(0, 1.13, SCREEN_Z); scene.add(screen);
   // keyboard with key caps, mouse, mug, plant, lamp
   const kbM = mat('#2A2F35', { roughness: 0.5 }), capM = mat('#3A4047', { roughness: 0.45 });
   mesh(box(0.44, 0.018, 0.14, 0.006), kbM, scene, 0, 0.779, -0.5);
@@ -397,8 +411,9 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     drawScreen(seg(t, T.sit + 0.3, T.type));
     const cu = ease(seg(t, T.cam0, T.cam1));
     camera.position.copy(camPath.getPointAt(cu));
-    look.copy(lookStart).lerp(screenCenter, ease(seg(t, T.cam0, T.cam0 + 1.4)));
+    look.copy(lookStart).lerp(lookEnd, ease(seg(t, T.cam0, T.cam1)));
     camera.lookAt(look);
+    if (t >= T.cam1 - 0.6) placeCard();
 
     // bubble near the head while waving
     const showBubble = loaded && t > T.turn + 0.1 && t < T.waveEnd + 0.4;
@@ -411,13 +426,38 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     }
   }
 
+  // Map the card's corners onto the screen's corners as seen by the camera (a CSS homography), so the
+  // card sits on the monitor at any size and angle.
+  const corners = [V(-SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, -SCREEN_H / 2, 0), V(-SCREEN_W / 2, -SCREEN_H / 2, 0)];
+  function placeCard() {
+    camera.updateMatrixWorld(); screen.updateMatrixWorld();
+    const w = container.clientWidth, h = container.clientHeight;
+    const p = corners.map((c) => { tmp.copy(c).applyMatrix4(screen.matrixWorld).project(camera); return [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h]; });
+    const src = [[0, 0], [CARD_W, 0], [CARD_W, CARD_H], [0, CARD_H]];
+    // solve for the 8 unknowns of x' = (a x + b y + c) / (g x + h y + 1), y' = (d x + e y + f) / (g x + h y + 1)
+    const M = [], r = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [X, Y] = p[i];
+      M.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); r.push(X);
+      M.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); r.push(Y);
+    }
+    for (let c = 0; c < 8; c++) {
+      let piv = c; for (let k = c + 1; k < 8; k++) if (Math.abs(M[k][c]) > Math.abs(M[piv][c])) piv = k;
+      [M[c], M[piv]] = [M[piv], M[c]]; [r[c], r[piv]] = [r[piv], r[c]];
+      for (let k = 0; k < 8; k++) if (k !== c) { const q = M[k][c] / M[c][c]; for (let j = c; j < 8; j++) M[k][j] -= q * M[c][j]; r[k] -= q * r[c]; }
+    }
+    const [a, b, c, d, e, f, g, hh] = r.map((v, i) => v / M[i][i]);
+    term.style.transform = `matrix3d(${a},${d},0,${g},${b},${e},0,${hh},0,0,1,0,${c},${f},0,1)`;
+  }
+
   // ---------- loop ----------
   let start = 0, raf = 0, done = false, offset = 0;
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    placeEndCamera(camera.aspect);
   }
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); if (done || !loaded) renderer.render(scene, camera); }) : null;
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); if (done) pose(T.end); if (done || !loaded) renderer.render(scene, camera); }) : null;
   if (ro) ro.observe(container);
   resize();
   function finish() {
@@ -451,6 +491,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   return {
     replay, skip: finish, ready,
+    tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : 0); renderer.render(scene, camera); }, // for testing
     renderAt(t, cam, at) { pose(t); if (cam) { camera.position.set(...cam); camera.lookAt(...at); } renderer.render(scene, camera); }, // for testing
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); if (ro) ro.disconnect();
