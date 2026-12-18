@@ -69,7 +69,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.setAttribute('aria-label', 'Working summary');
   Object.assign(term.style, {
     position: 'absolute', inset: '0', display: 'flex', flexDirection: 'column', background: '#0A0D0B',
-    border: `1px solid ${o.accent}55`, borderRadius: '14px', boxShadow: `0 0 60px ${o.accent}22`, overflow: 'hidden',
+    border: `1px solid ${o.accent}AA`, borderRadius: '14px', boxShadow: `0 0 50px ${o.accent}22`, overflow: 'hidden',
     opacity: '0', visibility: 'hidden', transition: 'opacity .5s', zIndex: '4', color: '#D7DCE0', font: `${container.clientWidth < 460 ? 12 : 13}px/1.65 ${mono}`,
   });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

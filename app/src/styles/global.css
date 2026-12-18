@@ -445,13 +445,9 @@ code {
 .home-tagline { font-family: var(--font-mono); font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
-/* the 3D scene is framed like the terminal it turns into, and takes exactly that space */
-.hero-scene {
-  aspect-ratio: 6 / 5;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 14px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 70%, rgba(16, 185, 129, 0.10), transparent 70%), #0a0d0b;
-  box-shadow: 0 0 50px color-mix(in srgb, var(--accent) 12%, transparent);
-}
+/* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
+   the terminal draws its own green border when it shows */
+.hero-scene { aspect-ratio: 6 / 5; border-radius: 14px; overflow: hidden; }
 
 /* on a phone the terminal needs more height than width to show its lines */
 @media (max-width: 32rem) { .hero-scene { aspect-ratio: 2 / 3; } }
