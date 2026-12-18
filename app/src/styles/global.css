@@ -370,6 +370,7 @@ code {
    SHELL: header, footer, terminal cards (all pages)
 ========================================================= */
 .text-accent { color: var(--accent); }
+.nowrap { white-space: nowrap; }
 
 
 .brand-name { letter-spacing: 0.01em; white-space: nowrap; }
@@ -415,7 +416,8 @@ code {
 .window-dots span:nth-child(2) { background: #eab308; }
 .window-dots span:nth-child(3) { background: #ef4444; }
 
-.site-footer { color: var(--foreground-muted); }
+.site-header { border-bottom: 1px solid var(--border); }
+.site-footer { color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 .footer-link {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.5rem; border-radius: 0.4rem;
@@ -437,9 +439,12 @@ code {
    HOME
 ========================================================= */
 .home-title {
-  font-family: var(--font-mono); font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.3rem);
+  /* "Black Box Trace:" stays on one line: 16 monospace characters, so the size never exceeds what
+     fits in the text column (.home-copy is a size container) */
+  font-family: var(--font-mono); font-size: min(clamp(2.4rem, 1.5rem + 3.4vw, 4.3rem), 100cqi / 9.9);
   line-height: 1.1; letter-spacing: -0.03em; font-weight: 500;
 }
+.home-copy { container-type: inline-size; }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
 /* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
@@ -486,6 +491,8 @@ code {
 .project-preview { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface-solid); border-bottom: 1px solid var(--border); }
 .project-preview img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
 .project-card:hover .project-preview img { transform: scale(1.03); }
+/* card descriptions: two lines at most */
+.clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .tech-chips li {
   padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem;

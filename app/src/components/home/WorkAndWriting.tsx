@@ -46,7 +46,7 @@ function ProjectCard({ project }: { project: HomeProject }) {
       </div>
       <Stack gap="3" className="px-4 pt-4 grow">
         <Text as="h3" className="font-mono text-lg font-medium">{project.title}</Text>
-        <Text className="text-sm text-muted leading-relaxed grow">{project.description}</Text>
+        <Text className="text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
         <ul className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
             <li key={t}>{t}</li>

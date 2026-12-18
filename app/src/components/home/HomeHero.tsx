@@ -10,11 +10,11 @@ import { Button, Hero, Stack, Text } from "@luarakelly/intrinsic-ui";
 export function HomeHero({ scene }: { scene?: React.ReactNode }) {
   return (
     <Hero minColumnWidth="min(100%, 24rem)" gap="7" className="home-hero py-7">
-      <Stack gap="5">
+      <Stack gap="5" className="home-copy">
         <Text className="font-mono text-sm text-accent">An engineering journal</Text>
 
         <Text as="h1" className="home-title">
-          Black Box Trace:
+          <span className="nowrap">Black Box Trace:</span>
           <br />
           <span className="text-accent">The Lab.</span>
         </Text>
