@@ -465,10 +465,11 @@ code {
 /* on a phone the terminal needs more height than width to show its lines */
 @media (max-width: 32rem) { .hero-scene { aspect-ratio: 2 / 3; } }
 
-.focus-areas { margin: 0; padding: 0; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-/* dividers between cells: each cell draws a line on its left and top, and the box clips the lines
-   on its outer edge, so the dividers follow however many columns fit */
-.focus-areas > li { box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
+/* the focus strip: a line above and below, short dividers between items. Each item draws its divider just
+   outside its left edge and the list clips what falls outside it, so the first item of every row has none */
+.focus-areas { margin: 0; padding-left: 0; list-style: none; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.focus-areas > li { position: relative; }
+.focus-areas > li::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
 .focus-item { height: 100%; }
 
 .section-heading {
