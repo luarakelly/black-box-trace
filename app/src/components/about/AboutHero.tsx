@@ -1,5 +1,4 @@
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
+import { Stack, Text } from "@luarakelly/intrinsic-ui";
 import { PagesHeader } from "../shell/page-header/PagesHeader";
 import { TerminalCards } from "../shell/terminal-card/TerminalCards";
 
@@ -15,7 +14,7 @@ const WHOAMI_ROWS = [
 
 const whoamiTerminal = (
   <TerminalCards
-    title={<Text className="font-mono text-sm">whoami</Text>}
+    title={<Text as="span" className="font-mono text-sm">whoami</Text>}
     contentList={[
       <Stack key="whoami" gap="2">
         {WHOAMI_ROWS.map(({ key, value }) => (
@@ -36,20 +35,16 @@ const whoamiTerminal = (
   />
 );
 
-const heroTitle = (
-  <Text className="font-mono text-sm text-muted">/about</Text>
-);
-
 const heroSubtitle = (
   <Text as="h1" className="text-4xl">
     Full-Stack Developer <br />
-    based in <span className="text-accent">Finland._</span>
+    based in <span className="text-accent">Finland.</span>
   </Text>
 );
 
 const heroDescription = (
   <Stack gap="4">
-    <Text className="text-base text-muted  max-w-sm">
+    <Text className="text-body text-base text-muted max-w-sm">
       I build systems, tools, and infrastructure that optimize my workflow and solve real problems. 
       I enjoy clean architecture and code that's easy to maintain.
     </Text>
@@ -59,7 +54,6 @@ const heroDescription = (
 export function AboutHero() {
   return (
     <PagesHeader
-      title={heroTitle}
       subtitle={heroSubtitle}
       description={heroDescription}
       media={whoamiTerminal}

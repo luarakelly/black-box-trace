@@ -1,9 +1,4 @@
-import { Section } from "../../ui-lib/semantic-wrappers/Section";
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
-import { Card } from "../../ui-lib/semantic-wrappers/Card";
-import { Steps } from "../../ui-lib/semantic-wrappers/Steps";
-import { StepItem } from "../../ui-lib/patterns/static/StepItem";
+import { Card, Section, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
 import { Scissors, Mountain } from "lucide-react";
 
 const JOURNEY = [
@@ -25,7 +20,7 @@ const JOURNEY = [
   {
     year: "2026",
     title: "Building in public",
-    description: "After realizing I didn't have a place to properly share my projects and ideas, I created MURSU LAB. A space to document my learning journey, share what I'm building, and think out loud about systems and software development.",
+    description: "After realizing I didn't have a place to properly share my projects and ideas, I created Black Box Trace: The Lab. A space to document my learning journey, share what I'm building, and think out loud about systems and software development.",
   },
 ];
 
@@ -88,7 +83,7 @@ export function JourneyAndHobbies() {
                   <Text>{item.year}</Text> — {item.title}
                 </Text>
 
-                <Text className="font-mono text-xs text-muted">
+                <Text className="text-body text-xs text-muted">
                   {item.description}
                 </Text>
               </Stack>
@@ -123,7 +118,7 @@ export function JourneyAndHobbies() {
                     </Text>
                   </Stack>
 
-                  <Text className="text-sm text-muted">
+                  <Text className="text-body text-sm text-muted">
                     {description}
                   </Text>
                 </Stack>

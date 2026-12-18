@@ -9,6 +9,8 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://engineering-journal.lua-kellly.workers.dev',
+
   integrations: [react(), mdx()],
 
   vite: {

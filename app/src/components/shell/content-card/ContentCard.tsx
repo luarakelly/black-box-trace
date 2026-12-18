@@ -1,6 +1,4 @@
-import { Card } from "../../../ui-lib/semantic-wrappers/Card";
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../../ui-lib/primitives/typography/Text";
+import { Card, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 export type ContentCardProps = {
   media?: React.ReactNode;
@@ -52,7 +50,7 @@ export function ContentCard({
           </Text>
 
           {description && (
-            <Text className="text-sm text-muted leading-relaxed">
+            <Text className="text-body text-sm text-muted leading-relaxed">
               {description}
             </Text>
           )}
