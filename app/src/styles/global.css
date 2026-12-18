@@ -424,7 +424,20 @@ code {
 .window-dots span:nth-child(2) { background: #eab308; }
 .window-dots span:nth-child(3) { background: #ef4444; }
 
-.site-header { border-bottom: 1px solid var(--border); }
+.site-header {
+  border-bottom: 1px solid var(--border);
+  /* stays at the top; hidden while scrolling down, back on any scroll up (script in BaseLayout) */
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform 250ms ease;
+}
+/* never hide it while something in it has focus (keyboard users, the open mobile menu) */
+.site-header.is-hidden:not(:focus-within) { transform: translateY(-100%); }
+/* in-page jumps (back to top, #contact) glide instead of jumping */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 .site-footer { color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 .footer-link {
   display: inline-flex; align-items: center; justify-content: center;
