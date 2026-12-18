@@ -1,7 +1,7 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
 // and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
-// then she swivels her chair to the viewer and the camera glides into the screen until the summary fills the view.
+// then she glances aside, gets up and walks off, and the camera settles in front of the monitor to read it.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
 // its bones (walk cycle, wave, sitting, typing), so any Mixamo-rigged .glb can replace the model.
@@ -148,21 +148,25 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const camStart = V(2.55, 1.9, 3.7), lookStart = V(0.3, 0.82, -0.2);
   const screenCenter = V(0, 1.13, -0.835);
   const SCREEN_W = 0.75, SCREEN_H = 0.47, SCREEN_Z = -0.844;
-  const camEnd = V(0, 0, 0), lookEnd = V(0, 0, 0);
+  const camEnd = V(0, 0, 0), lookEnd = V(0, 0, 0), camRead = V(0, 0, 0), lookRead = V(0, 0, 0);
   let camPath = null;
-  // Behind her, over the right shoulder: the camera sits along endView.dir from the screen, far enough that
-  // the screen spans endView.fill of the view; endView.look shifts the framing so she is in the picture,
-  // seated at the desk. Each pair is [wide view, tall phone view].
+  // A view of the screen: the camera sits along view.dir from the screen, far enough that the screen spans
+  // view.fill of the picture; view.look shifts the framing. Each pair is [wide view, tall phone view].
+  // endView: behind her, over the right shoulder, with her seated in the picture.
+  // readView: after she has left, more in front of the monitor so the summary is easy to read, desk in view.
   const endView = { dir: [[0.95, 0.28, 1], [0.5, 0.32, 1]], fill: [0.58, 0.84], look: [[-0.08, -0.21, 0.25], [0.12, -0.26, 0.3]] };
-  function placeEndCamera(aspect) {
-    const wide = aspect >= 1 ? 0 : 1, fill = endView.fill[wide], tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const readView = { dir: [[0.32, 0.22, 1], [0.12, 0.22, 1]], fill: [0.68, 0.9], look: [[0, -0.1, 0.1], [0, -0.22, 0.15]] };
+  function viewOf(view, aspect, pos, at) {
+    const wide = aspect >= 1 ? 0 : 1, fill = view.fill[wide], tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dist = Math.max(SCREEN_W / 2 / fill / (tanHalf * aspect), SCREEN_H / 2 / fill / tanHalf);
-    camEnd.copy(V(...endView.dir[wide]).normalize().multiplyScalar(dist)).add(screenCenter);
-    lookEnd.copy(screenCenter).add(V(...endView.look[wide]));
-    camPath = new THREE.CatmullRomCurve3([camStart, V(1.6, 2.0, 1.9), camStart.clone().lerp(camEnd, 0.7).add(V(0.2, 0.1, 0)), camEnd]);
-    zoomPath = new THREE.CatmullRomCurve3([camEnd.clone(), V(0.42, 1.3, 0.05), screenCenter.clone().add(V(0, 0, 0.75))]);
+    pos.copy(V(...view.dir[wide]).normalize().multiplyScalar(dist)).add(screenCenter);
+    at.copy(screenCenter).add(V(...view.look[wide]));
   }
-  let zoomPath = null;
+  function placeEndCamera(aspect) {
+    viewOf(endView, aspect, camEnd, lookEnd);
+    viewOf(readView, aspect, camRead, lookRead);
+    camPath = new THREE.CatmullRomCurve3([camStart, V(1.6, 2.0, 1.9), camStart.clone().lerp(camEnd, 0.7).add(V(0.2, 0.1, 0)), camEnd]);
+  }
 
   // image-based lighting gives the skin, wood and metal real reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -314,6 +318,22 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     b.updateMatrixWorld(true);
   }
 
+  // Roll a forearm around its length until the palm faces down: the line across the knuckles (index to
+  // pinky) is turned level, pointing to her left for the left hand and to her right for the right hand.
+  function palmDown(side, w) {
+    const fore = bone(side + 'ForeArm'), hand = bone(side + 'Hand'), index = bone(side + 'HandIndex1'), pinky = bone(side + 'HandPinky1');
+    if (!fore || !hand || !index || !pinky || w <= 0) return;
+    fore.getWorldPosition(_s); hand.getWorldPosition(_e); _d.subVectors(_e, _s).normalize();
+    pinky.getWorldPosition(_h); index.getWorldPosition(_p); _h.sub(_p); _h.addScaledVector(_d, -_h.dot(_d)).normalize();
+    root.getWorldQuaternion(_rq);
+    _p.set(side === 'Left' ? 1 : -1, -0.25, 0).applyQuaternion(_rq); _p.addScaledVector(_d, -_p.dot(_d)).normalize();
+    _q.setFromUnitVectors(_h, _p);
+    fore.getWorldQuaternion(_wq); fore.parent.getWorldQuaternion(_pq);
+    _t.copy(_pq).invert().multiply(_q).multiply(_wq);
+    fore.quaternion.slerp(_t, w);
+    fore.updateMatrixWorld(true);
+  }
+
   // Put a wrist on a point in the room (two-bone IK), whatever the arm lengths of the model. pole is the
   // direction the elbow bends to, in the character's own space.
   const _s = V(0, 0, 0), _e = V(0, 0, 0), _h = V(0, 0, 0), _p = V(0, 0, 0), _d = V(0, 0, 0), _iq = new THREE.Quaternion();
@@ -366,9 +386,12 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   // ---------- timeline ----------
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
-  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, look1: 12.1, zoom0: 12.5, zoom1: 14.1, end: 14.3 };
+  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2,
+    glance0: 11.4, glance1: 12.0, rise0: 12.7, leave0: 13.6, leave1: 15.6, read0: 13.4, read1: 15.4, end: 15.8 };
   const KEYS_WRIST_Y = 0.83, KEYS_WRIST_Z = -0.42; // where her wrists rest while typing
-  const SWIVEL = 0.9; // how far she turns the chair towards the viewer (radians)
+  // getting up she steps to the left of the chair, then walks off to the left, away from the camera
+  const ASIDE = V(-0.45, 0, 0.02), OUT = V(-2.9, 0, 0.6);
+  const dirOut = Math.atan2(OUT.x - ASIDE.x, OUT.z - ASIDE.z);
   const SEAT_HIPS_Y = 0.6; // hip joint height when seated
   const faceCam = Math.atan2(camStart.x - P1.x, camStart.z - P1.z);
   const dir1 = Math.atan2(P1.x - P0.x, P1.z - P0.z), dir2 = Math.atan2(P2.x - P1.x, P2.z - P1.z);
@@ -387,17 +410,21 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     } else if (t < T.walk2) {
       const u = seg(t, T.waveEnd, T.walk2); walk(T.waveEnd, T.walk2, P1, P2, dir2);
       ry = lerpAngle(faceCam, dir2, ease(u * 3));
-    } else {
+    } else if (t < T.rise0) {
       const u = ease(seg(t, T.walk2, T.sit));
       px = lerp(P2.x, SEAT.x, u); pz = lerp(P2.z, SEAT.z, u); ry = lerpAngle(dir2, -Math.PI, u);
       sitW = u;
-      typeW = ease(seg(t, T.sit - 0.2, T.sit + 0.5));
-    }
-    // at the end she swivels the chair towards the viewer and lets go of the keyboard
-    const lookW = ease(seg(t, T.cam1 - 0.2, T.look1));
-    typeW *= 1 - lookW;
-    root.position.set(px, 0, pz); root.rotation.y = ry - SWIVEL * lookW;
-    chair.rotation.y = -SWIVEL * lookW;
+      typeW = ease(seg(t, T.sit - 0.2, T.sit + 0.5)) * (1 - ease(seg(t, T.rise0 - 0.5, T.rise0)));
+    } else if (t < T.leave0) {
+      // gets up, stepping to the side of the chair and turning to leave
+      const u = ease(seg(t, T.rise0, T.leave0));
+      px = lerp(SEAT.x, ASIDE.x, u); pz = lerp(SEAT.z, ASIDE.z, u); ry = lerpAngle(-Math.PI, dirOut, u);
+      sitW = 1 - u;
+    } else walk(T.leave0, T.leave1, ASIDE, OUT, dirOut);
+    root.position.set(px, 0, pz); root.rotation.y = ry;
+    root.visible = t < T.leave1;
+    // a glance aside while the summary comes up, until she gets up
+    const glanceW = ease(seg(t, T.glance0, T.glance1)) * (1 - ease(seg(t, T.rise0, T.rise0 + 0.5)));
 
     if (loaded) {
       // the model's bind pose is a T-pose: reset to it, then aim the bones layer by layer
@@ -436,6 +463,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
         // wrists just behind the keys (her left is the room's -x while she faces the desk), elbows down and out
         reach('Left', tmp.set(-0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22)) * 0.012, KEYS_WRIST_Z), V(0.7, -1, -0.3), typeW);
         reach('Right', tmp.set(0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22 + 1.7)) * 0.012, KEYS_WRIST_Z), V(-0.7, -1, -0.3), typeW);
+        palmDown('Left', typeW); palmDown('Right', typeW);
         aim('LeftHand', 'LeftHandMiddle1', -0.05, -0.3 + tap * Math.sin(t * 22) * 0.2, 1, typeW);
         aim('RightHand', 'RightHandMiddle1', 0.05, -0.3 + tap * Math.sin(t * 22 + 1.7) * 0.2, 1, typeW);
         for (const side of ['Left', 'Right']) for (const fgr of ['Index', 'Middle', 'Ring', 'Pinky']) {
@@ -444,15 +472,9 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
         }
         aim('Neck', 'Head', 0, 1, 0.12, typeW); aim('Head', 'HeadTop_End', 0, 1, 0.22, typeW);
       }
-      if (lookW > 0) {
-        // hands in her lap
-        aim('LeftArm', 'LeftForeArm', 0.1, -1, 0.35, lookW); aim('RightArm', 'RightForeArm', -0.1, -1, 0.35, lookW);
-        aim('LeftForeArm', 'LeftHand', -0.05, -0.35, 1, lookW); aim('RightForeArm', 'RightHand', 0.05, -0.35, 1, lookW);
-        aim('LeftHand', 'LeftHandMiddle1', 0, -0.6, 1, lookW); aim('RightHand', 'RightHandMiddle1', 0, -0.6, 1, lookW);
-        // torso, neck and head turn to the camera
-        bone('Head').getWorldPosition(_a); _b.copy(camEnd); root.worldToLocal(_a); root.worldToLocal(_b); _b.sub(_a);
-        const yaw = Math.max(-1.6, Math.min(1.6, Math.atan2(_b.x, _b.z))) * lookW;
-        for (const [n, share] of [['Spine', 0.2], ['Spine1', 0.15], ['Spine2', 0.15], ['Neck', 0.2], ['Head', 0.3]]) twist(n, yaw * share);
+      if (glanceW > 0) {
+        // she turns her head a little to her right, towards the camera side
+        for (const [n, yaw] of [['Spine2', -0.12], ['Neck', -0.3], ['Head', -0.4]]) twist(n, yaw * glanceW);
       }
       if (waveW > 0) {
         const sway = Math.sin((t - T.turn) * 9);
@@ -467,11 +489,11 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     const cu = ease(seg(t, T.cam0, T.cam1));
     camera.position.copy(camPath.getPointAt(cu));
     look.copy(lookStart).lerp(lookEnd, ease(seg(t, T.cam0, T.cam1)));
-    // then glide into the screen (around her, not through her) while the card grows to fill the view
-    const zu = ease(seg(t, T.zoom0, T.zoom1));
-    if (zu > 0) { camera.position.copy(zoomPath.getPointAt(zu)); look.lerp(screenCenter, zu); }
+    // once she is up and leaving, settle in front of the monitor to read
+    const ru = ease(seg(t, T.read0, T.read1));
+    if (ru > 0) { camera.position.lerp(camRead, ru); look.lerp(lookRead, ru); }
     camera.lookAt(look);
-    if (t >= T.cam1 - 0.6) placeCard(ease(seg(t, T.zoom0 + 0.2, T.zoom1)));
+    if (t >= T.cam1 - 0.6) placeCard();
 
     // bubble near the head while waving
     const showBubble = loaded && t > T.turn + 0.1 && t < T.waveEnd + 0.4;
@@ -485,23 +507,13 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   }
 
   // Map the card's corners onto the screen's corners as seen by the camera (a CSS homography), so the
-  // card sits on the monitor at any size and angle. As u goes 0 -> 1 the corners move out to the corners of
-  // the view and the card's own layout grows with them, so it ends as a normal full-size card, text unscaled.
+  // card sits on the monitor at any size and angle.
   const corners = [V(-SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, -SCREEN_H / 2, 0), V(-SCREEN_W / 2, -SCREEN_H / 2, 0)];
-  let cardScale0 = 0.75;
-  function placeCard(u = 0) {
+  function placeCard() {
     camera.updateMatrixWorld(); screen.updateMatrixWorld();
-    const w = container.clientWidth, h = container.clientHeight, full = [[0, 0], [w, 0], [w, h], [0, h]];
-    const onScreen = corners.map((c) => { tmp.copy(c).applyMatrix4(screen.matrixWorld).project(camera); return [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h]; });
-    const p = onScreen.map((q, i) => [lerp(q[0], full[i][0], u), lerp(q[1], full[i][1], u)]);
-    const len = (m, n) => Math.hypot(m[0] - n[0], m[1] - n[1]);
-    const width = (q) => (len(q[0], q[1]) + len(q[3], q[2])) / 2, height = (q) => (len(q[0], q[3]) + len(q[1], q[2])) / 2;
-    // the text scale goes steadily from its size on the monitor to 1, and the layout takes up the rest
-    if (u === 0) cardScale0 = width(onScreen) / CARD_W; // its size on the monitor when the growing starts
-    const qw = width(p), scale = lerp(cardScale0, 1, u);
-    const cw = qw / scale, ch = lerp(CARD_H, (cw * height(p)) / qw, u);
-    Object.assign(term.style, { width: cw + 'px', height: ch + 'px', borderRadius: lerp(3, 14, u) + 'px', fontSize: 12 + u + 'px' });
-    const src = [[0, 0], [cw, 0], [cw, ch], [0, ch]];
+    const w = container.clientWidth, h = container.clientHeight;
+    const p = corners.map((c) => { tmp.copy(c).applyMatrix4(screen.matrixWorld).project(camera); return [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h]; });
+    const src = [[0, 0], [CARD_W, 0], [CARD_W, CARD_H], [0, CARD_H]];
     // solve for the 8 unknowns of x' = (a x + b y + c) / (g x + h y + 1), y' = (d x + e y + f) / (g x + h y + 1)
     const M = [], r = [];
     for (let i = 0; i < 4; i++) {
