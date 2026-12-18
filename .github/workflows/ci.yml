@@ -46,6 +46,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+        env:
+          # contact form key (Web3Forms); without it the form says it is not connected yet
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.WEB3FORMS_KEY }}
 
       - uses: actions/upload-artifact@v7
         with:

@@ -556,6 +556,27 @@ code {
   .about-strip > li + li { border-left: 1px solid var(--border); padding-left: 2rem; }
 }
 .about-block .arrow-link { font-size: 1rem; }
+.about-scene { width: 100%; aspect-ratio: 16 / 10; max-height: 26rem; }
+
+/* contact form */
+.contact-form { display: flex; flex-direction: column; gap: 0.9rem; }
+.contact-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.9rem; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.field-label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--foreground-muted); }
+.field-optional { opacity: 0.75; }
+.field input, .field select, .field textarea {
+  font: inherit; font-family: var(--font-sans); font-size: 0.95rem; color: var(--foreground);
+  background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.7rem; width: 100%;
+}
+.field select { appearance: auto; }
+.field select option { background: var(--surface-solid); color: var(--foreground); }
+.field textarea { resize: vertical; min-height: 7rem; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.contact-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.contact-send { min-height: 2.6rem; }
+.contact-send:disabled { opacity: 0.6; cursor: progress; }
+.contact-status { margin: 0; color: var(--foreground-muted); }
+.contact-status.is-error { color: var(--danger); }
 
 /* =========================================================
    PROJECTS PAGE CARDS
