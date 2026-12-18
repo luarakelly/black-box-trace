@@ -47,7 +47,7 @@ export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
         </Text>
       }
       description={
-        <Text className="text-base text-muted leading-relaxed max-w-sm">
+        <Text className="text-body text-base text-muted leading-relaxed max-w-sm">
           A collection of projects I'm working on, have shipped, or am
           experimenting with. Backend, infrastructure, and tools that
           solve real problems.

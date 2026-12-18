@@ -70,7 +70,7 @@ export function BlogHeader({ articleCount, tagCount }: Stats) {
         </Text>
       }
       description={
-        <Text className="text-base text-muted max-w-sm">
+        <Text className="text-body text-base text-muted max-w-sm">
           Thoughts on building systems, full-stack architecture,
           tools and everything I am learning along the way.
         </Text>

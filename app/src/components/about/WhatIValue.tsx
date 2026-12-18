@@ -66,7 +66,7 @@ export function WhatIValue() {
                     {title}
                   </Text>
 
-                  <Text className="font-mono text-xs text-muted">
+                  <Text className="text-body text-xs text-muted">
                     {description}
                   </Text>
                 </Stack>

@@ -21,7 +21,7 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <Article gap="8" className="max-w-lg mx-auto px-6 py-12">
+  <Article gap="8" className="post-body max-w-lg mx-auto px-6 py-12">
     <Text as="h1" className="text-4xl md:text-5xl font-mono leading-tight">
       {post.data.title}
     </Text>

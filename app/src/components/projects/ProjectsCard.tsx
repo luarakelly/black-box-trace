@@ -68,7 +68,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
           <Text as="h3" className="text-lg font-semibold">
             <a href={`/projects/${project.slug}`} className="project-row-title">{project.title}</a>
           </Text>
-          <Text className="text-sm text-muted leading-relaxed">{project.description}</Text>
+          <Text className="text-body text-sm text-muted leading-relaxed">{project.description}</Text>
           <ul className="tech-chips" aria-label="Technologies">
             {project.stack.map((t) => (
               <li key={t}>{t}</li>

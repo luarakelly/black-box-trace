@@ -44,7 +44,7 @@ const heroSubtitle = (
 
 const heroDescription = (
   <Stack gap="4">
-    <Text className="text-base text-muted  max-w-sm">
+    <Text className="text-body text-base text-muted max-w-sm">
       I build systems, tools, and infrastructure that optimize my workflow and solve real problems. 
       I enjoy clean architecture and code that's easy to maintain.
     </Text>

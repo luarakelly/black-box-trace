@@ -19,12 +19,12 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
           <span className="text-accent">The Lab.</span>
         </Text>
 
-        <Text className="home-lead leading-relaxed max-w-lg">
+        <Text className="text-body home-lead leading-relaxed max-w-lg">
           AI is a black box. Here I trace it: I run experiments with it, dig into the history behind it and
           collect the curiosities I find along the way.
         </Text>
 
-        <Text className="home-lead text-muted leading-relaxed max-w-lg">
+        <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
           I&apos;m Luara Silva, a software engineering student at Metropolia UAS. This is where I share what
           I build and what I&apos;m learning.
         </Text>

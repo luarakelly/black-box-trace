@@ -9,7 +9,7 @@ function Block({ icon: Icon, title, children }: { icon: typeof User; title: stri
     <Stack gap="3" className="about-block py-6 h-full">
       <Stack direction="row" align="center" gap="4" wrap="nowrap">
         <Icon className="text-accent no-shrink" size={30} strokeWidth={1.5} aria-hidden="true" />
-        <Text as="h2" className="font-mono text-xl font-medium">{title}</Text>
+        <Text as="h2" className="home-h2">{title}</Text>
       </Stack>
       {children}
     </Stack>
@@ -21,7 +21,7 @@ export function AboutStrip() {
   return (
     <Collection id="contact" minColumnWidth="min(100%, 22rem)" gap="0" className="about-strip mt-7" aria-label="About me">
       <Block icon={User} title="About Me">
-        <Text className="text-sm text-muted leading-relaxed">
+        <Text className="text-body text-sm text-muted leading-relaxed">
           Before software I was a laboratory technician and a biology teacher. Experiments are still how I
           learn: I try an idea, write down what happened and keep what holds up.
         </Text>
@@ -31,7 +31,7 @@ export function AboutStrip() {
       </Block>
 
       <Block icon={Mail} title="Let's Connect">
-        <Text className="text-sm text-muted leading-relaxed">
+        <Text className="text-body text-sm text-muted leading-relaxed">
           Open to internships, collaborations and conversations about AI, software and industry.
         </Text>
         <a href={`mailto:${SITE.email}`} className="btn-outline-accent chip-button">

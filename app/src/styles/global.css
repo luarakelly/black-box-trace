@@ -1,4 +1,5 @@
 
+@import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
 /* =========================================================
@@ -7,9 +8,10 @@
 
 :root {
   /* Fonts */
-  /* one typeface for the whole site: Geist Mono */
+  /* Geist Mono for headings, navigation, labels, dates and terminals (the default);
+     Geist Sans for anything read as a sentence or more: .text-body and article text */
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-sans: var(--font-mono);
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 
   /* Layout */
   --navbar-height: 4rem;
@@ -165,6 +167,14 @@ body::after {
 .mono,
 .font-mono {
   font-family: var(--font-mono);
+}
+
+.text-body,
+.post-body p,
+.post-body li,
+.post-body blockquote,
+.post-body td {
+  font-family: var(--font-sans);
 }
 
 /* =========================================================
@@ -472,8 +482,9 @@ code {
 .focus-areas > li::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
 .focus-item { height: 100%; }
 
+/* every section title on the home page has the same size */
+.section-heading, .home-h2 { font-family: var(--font-mono); font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem); font-weight: 500; line-height: 1.2; }
 .section-heading {
-  font-family: var(--font-mono); font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem); font-weight: 500;
   padding-left: 0.9rem; border-left: 4px solid var(--accent); line-height: 1.2;
 }
 .arrow-link {

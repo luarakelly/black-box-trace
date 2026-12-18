@@ -83,7 +83,7 @@ export function JourneyAndHobbies() {
                   <Text>{item.year}</Text> — {item.title}
                 </Text>
 
-                <Text className="font-mono text-xs text-muted">
+                <Text className="text-body text-xs text-muted">
                   {item.description}
                 </Text>
               </Stack>
@@ -118,7 +118,7 @@ export function JourneyAndHobbies() {
                     </Text>
                   </Stack>
 
-                  <Text className="text-sm text-muted">
+                  <Text className="text-body text-sm text-muted">
                     {description}
                   </Text>
                 </Stack>
