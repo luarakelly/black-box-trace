@@ -1,7 +1,7 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
 // and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
-// then she swivels her chair to the viewer and nods at the screen.
+// then she swivels her chair to the viewer and the camera glides into the screen until the summary fills the view.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
 // its bones (walk cycle, wave, sitting, typing), so any Mixamo-rigged .glb can replace the model.
@@ -160,7 +160,9 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     camEnd.copy(V(...endView.dir[wide]).normalize().multiplyScalar(dist)).add(screenCenter);
     lookEnd.copy(screenCenter).add(V(...endView.look[wide]));
     camPath = new THREE.CatmullRomCurve3([camStart, V(1.6, 2.0, 1.9), camStart.clone().lerp(camEnd, 0.7).add(V(0.2, 0.1, 0)), camEnd]);
+    zoomPath = new THREE.CatmullRomCurve3([camEnd.clone(), V(0.42, 1.3, 0.05), screenCenter.clone().add(V(0, 0, 0.75))]);
   }
+  let zoomPath = null;
 
   // image-based lighting gives the skin, wood and metal real reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -304,14 +306,32 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     b.updateMatrixWorld(true);
   }
 
-  // Turn a bone about its own axes: yaw around the bone (its local y, along the spine), pitch around its local x.
-  const NOD_PITCH = 0.3;
-  function twist(name, yaw, pitch) {
+  // Turn a bone around its own length (local y): how the spine, neck and head turn sideways.
+  function twist(name, yaw) {
     const b = bone(name);
-    if (!b) return;
-    if (yaw) b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(0, 1, 0), yaw));
-    if (pitch) b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(1, 0, 0), pitch));
+    if (!b || !yaw) return;
+    b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(0, 1, 0), yaw));
     b.updateMatrixWorld(true);
+  }
+
+  // Put a wrist on a point in the room (two-bone IK), whatever the arm lengths of the model. pole is the
+  // direction the elbow bends to, in the character's own space.
+  const _s = V(0, 0, 0), _e = V(0, 0, 0), _h = V(0, 0, 0), _p = V(0, 0, 0), _d = V(0, 0, 0), _iq = new THREE.Quaternion();
+  function reach(side, target, pole, w) {
+    const arm = bone(side + 'Arm'), fore = bone(side + 'ForeArm'), hand = bone(side + 'Hand');
+    if (!arm || !fore || !hand || w <= 0) return;
+    arm.getWorldPosition(_s); fore.getWorldPosition(_e); hand.getWorldPosition(_h);
+    const l1 = _s.distanceTo(_e), l2 = _e.distanceTo(_h);
+    const dist = Math.max(Math.abs(l1 - l2) + 1e-3, Math.min(_s.distanceTo(target), (l1 + l2) * 0.999));
+    _d.subVectors(target, _s).normalize();
+    const along = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist), up = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+    root.getWorldQuaternion(_rq); _iq.copy(_rq).invert();
+    _p.copy(pole).applyQuaternion(_rq); _p.addScaledVector(_d, -_p.dot(_d)).normalize();
+    const elbow = _e.copy(_s).addScaledVector(_d, along).addScaledVector(_p, up).sub(_s).applyQuaternion(_iq);
+    aim(side + 'Arm', side + 'ForeArm', elbow.x, elbow.y, elbow.z, w);
+    fore.getWorldPosition(_e);
+    const wrist = _h.copy(_s).addScaledVector(_d, dist).sub(_e).applyQuaternion(_iq);
+    aim(side + 'ForeArm', side + 'Hand', wrist.x, wrist.y, wrist.z, w);
   }
 
   // ---------- monitor content ----------
@@ -346,7 +366,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   // ---------- timeline ----------
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
-  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, look1: 12.1, nod0: 12.5, nod1: 13.4, end: 13.8 };
+  const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2, look1: 12.1, zoom0: 12.5, zoom1: 14.1, end: 14.3 };
+  const KEYS_WRIST_Y = 0.83, KEYS_WRIST_Z = -0.42; // where her wrists rest while typing
   const SWIVEL = 0.9; // how far she turns the chair towards the viewer (radians)
   const SEAT_HIPS_Y = 0.6; // hip joint height when seated
   const faceCam = Math.atan2(camStart.x - P1.x, camStart.z - P1.z);
@@ -412,9 +433,9 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       }
       if (typeW > 0) {
         const tap = t > T.sit + 0.4 ? 1 : 0;
-        // elbows forward at desk height, forearms level, fingers down onto the keys
-        aim('LeftArm', 'LeftForeArm', 0.12, -0.6, 1, typeW); aim('RightArm', 'RightForeArm', -0.12, -0.6, 1, typeW);
-        aim('LeftForeArm', 'LeftHand', -0.3, 0.62, 1, typeW); aim('RightForeArm', 'RightHand', 0.3, 0.62, 1, typeW);
+        // wrists just behind the keys (her left is the room's -x while she faces the desk), elbows down and out
+        reach('Left', tmp.set(-0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22)) * 0.012, KEYS_WRIST_Z), V(0.7, -1, -0.3), typeW);
+        reach('Right', tmp.set(0.1, KEYS_WRIST_Y + tap * Math.max(0, Math.sin(t * 22 + 1.7)) * 0.012, KEYS_WRIST_Z), V(-0.7, -1, -0.3), typeW);
         aim('LeftHand', 'LeftHandMiddle1', -0.05, -0.3 + tap * Math.sin(t * 22) * 0.2, 1, typeW);
         aim('RightHand', 'RightHandMiddle1', 0.05, -0.3 + tap * Math.sin(t * 22 + 1.7) * 0.2, 1, typeW);
         for (const side of ['Left', 'Right']) for (const fgr of ['Index', 'Middle', 'Ring', 'Pinky']) {
@@ -428,12 +449,10 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
         aim('LeftArm', 'LeftForeArm', 0.1, -1, 0.35, lookW); aim('RightArm', 'RightForeArm', -0.1, -1, 0.35, lookW);
         aim('LeftForeArm', 'LeftHand', -0.05, -0.35, 1, lookW); aim('RightForeArm', 'RightHand', 0.05, -0.35, 1, lookW);
         aim('LeftHand', 'LeftHandMiddle1', 0, -0.6, 1, lookW); aim('RightHand', 'RightHandMiddle1', 0, -0.6, 1, lookW);
-        // torso, neck and head turn to the camera; during the nod she glances back at the screen and dips her head
+        // torso, neck and head turn to the camera
         bone('Head').getWorldPosition(_a); _b.copy(camEnd); root.worldToLocal(_a); root.worldToLocal(_b); _b.sub(_a);
-        const nod = Math.sin(Math.PI * seg(t, T.nod0, T.nod1));
-        const yaw = Math.max(-1.6, Math.min(1.6, Math.atan2(_b.x, _b.z))) * lookW * (1 - 0.65 * nod);
-        for (const [n, share] of [['Spine', 0.2], ['Spine1', 0.15], ['Spine2', 0.15], ['Neck', 0.2], ['Head', 0.3]]) twist(n, yaw * share, 0);
-        twist('Head', 0, NOD_PITCH * nod);
+        const yaw = Math.max(-1.6, Math.min(1.6, Math.atan2(_b.x, _b.z))) * lookW;
+        for (const [n, share] of [['Spine', 0.2], ['Spine1', 0.15], ['Spine2', 0.15], ['Neck', 0.2], ['Head', 0.3]]) twist(n, yaw * share);
       }
       if (waveW > 0) {
         const sway = Math.sin((t - T.turn) * 9);
@@ -448,8 +467,11 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     const cu = ease(seg(t, T.cam0, T.cam1));
     camera.position.copy(camPath.getPointAt(cu));
     look.copy(lookStart).lerp(lookEnd, ease(seg(t, T.cam0, T.cam1)));
+    // then glide into the screen (around her, not through her) while the card grows to fill the view
+    const zu = ease(seg(t, T.zoom0, T.zoom1));
+    if (zu > 0) { camera.position.copy(zoomPath.getPointAt(zu)); look.lerp(screenCenter, zu); }
     camera.lookAt(look);
-    if (t >= T.cam1 - 0.6) placeCard();
+    if (t >= T.cam1 - 0.6) placeCard(ease(seg(t, T.zoom0 + 0.2, T.zoom1)));
 
     // bubble near the head while waving
     const showBubble = loaded && t > T.turn + 0.1 && t < T.waveEnd + 0.4;
@@ -463,13 +485,23 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   }
 
   // Map the card's corners onto the screen's corners as seen by the camera (a CSS homography), so the
-  // card sits on the monitor at any size and angle.
+  // card sits on the monitor at any size and angle. As u goes 0 -> 1 the corners move out to the corners of
+  // the view and the card's own layout grows with them, so it ends as a normal full-size card, text unscaled.
   const corners = [V(-SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, SCREEN_H / 2, 0), V(SCREEN_W / 2, -SCREEN_H / 2, 0), V(-SCREEN_W / 2, -SCREEN_H / 2, 0)];
-  function placeCard() {
+  let cardScale0 = 0.75;
+  function placeCard(u = 0) {
     camera.updateMatrixWorld(); screen.updateMatrixWorld();
-    const w = container.clientWidth, h = container.clientHeight;
-    const p = corners.map((c) => { tmp.copy(c).applyMatrix4(screen.matrixWorld).project(camera); return [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h]; });
-    const src = [[0, 0], [CARD_W, 0], [CARD_W, CARD_H], [0, CARD_H]];
+    const w = container.clientWidth, h = container.clientHeight, full = [[0, 0], [w, 0], [w, h], [0, h]];
+    const onScreen = corners.map((c) => { tmp.copy(c).applyMatrix4(screen.matrixWorld).project(camera); return [((tmp.x + 1) / 2) * w, ((1 - tmp.y) / 2) * h]; });
+    const p = onScreen.map((q, i) => [lerp(q[0], full[i][0], u), lerp(q[1], full[i][1], u)]);
+    const len = (m, n) => Math.hypot(m[0] - n[0], m[1] - n[1]);
+    const width = (q) => (len(q[0], q[1]) + len(q[3], q[2])) / 2, height = (q) => (len(q[0], q[3]) + len(q[1], q[2])) / 2;
+    // the text scale goes steadily from its size on the monitor to 1, and the layout takes up the rest
+    if (u === 0) cardScale0 = width(onScreen) / CARD_W; // its size on the monitor when the growing starts
+    const qw = width(p), scale = lerp(cardScale0, 1, u);
+    const cw = qw / scale, ch = lerp(CARD_H, (cw * height(p)) / qw, u);
+    Object.assign(term.style, { width: cw + 'px', height: ch + 'px', borderRadius: lerp(3, 14, u) + 'px', fontSize: 12 + u + 'px' });
+    const src = [[0, 0], [cw, 0], [cw, ch], [0, ch]];
     // solve for the 8 unknowns of x' = (a x + b y + c) / (g x + h y + 1), y' = (d x + e y + f) / (g x + h y + 1)
     const M = [], r = [];
     for (let i = 0; i < 4; i++) {
