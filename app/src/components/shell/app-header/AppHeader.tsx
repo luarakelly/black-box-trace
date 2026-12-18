@@ -47,7 +47,7 @@ export function AppHeader({ currentPath }: Props) {
             as="a"
             href={href}
             aria-current={isActive(href) ? "page" : undefined}
-            className="nav-link hide md:show-flex text-sm px-3 py-2 font-mono"
+            className="nav-link hide md:show-flex text-sm px-3 py-2"
           >
             {label}
           </Button>

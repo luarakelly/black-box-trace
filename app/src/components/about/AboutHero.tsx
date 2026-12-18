@@ -35,20 +35,16 @@ const whoamiTerminal = (
   />
 );
 
-const heroTitle = (
-  <Text className="font-mono text-sm text-accent">/about</Text>
-);
-
 const heroSubtitle = (
   <Text as="h1" className="text-4xl">
     Full-Stack Developer <br />
-    based in <span className="text-accent">Finland._</span>
+    based in <span className="text-accent">Finland.</span>
   </Text>
 );
 
 const heroDescription = (
   <Stack gap="4">
-    <Text className="text-base text-muted  max-w-sm">
+    <Text className="text-body text-base text-muted max-w-sm">
       I build systems, tools, and infrastructure that optimize my workflow and solve real problems. 
       I enjoy clean architecture and code that's easy to maintain.
     </Text>
@@ -58,7 +54,6 @@ const heroDescription = (
 export function AboutHero() {
   return (
     <PagesHeader
-      title={heroTitle}
       subtitle={heroSubtitle}
       description={heroDescription}
       media={whoamiTerminal}

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, CirclePlay, SquareArrowOutUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CirclePlay, SquareArrowOutUpRight } from "lucide-react";
 
 import { Card, Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
@@ -15,8 +15,6 @@ export type HomeProject = {
   imageAlt: string;
   /** a few main technologies, shown as chips */
   stack: string[];
-  /** shown next to the calendar icon, e.g. "Ongoing" or "Jan 2026" */
-  when: string;
   /** the live project, a demo video and the source; each icon shows only when the link exists */
   live?: string;
   video?: string;
@@ -47,15 +45,15 @@ function ProjectCard({ project }: { project: HomeProject }) {
         <img src={project.image} alt={project.imageAlt} width={960} height={480} loading="lazy" decoding="async" />
       </div>
       <Stack gap="3" className="px-4 pt-4 grow">
-        <Text as="h3" className="text-lg font-semibold">{project.title}</Text>
-        <Text className="text-sm text-muted leading-relaxed grow">{project.description}</Text>
+        <Text as="h3" className="font-mono text-lg font-medium">{project.title}</Text>
+        <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
         <ul className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>
       </Stack>
-      <Stack direction="row" align="center" justify="space-between" gap="3" className="px-4 pt-4">
+      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2 mt-4">
         <Stack direction="row" align="center" gap="1" className="project-links">
           {project.live && (
             <a href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
@@ -78,20 +76,12 @@ function ProjectCard({ project }: { project: HomeProject }) {
           <span className="sr-only">: {project.title}</span>
         </a>
       </Stack>
-      <Text className="text-xs text-muted font-mono project-date px-4 pt-3 pb-4">
-        <CalendarDays size={13} aria-hidden="true" />
-        {project.when}
-      </Text>
     </Card>
   );
 }
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-
-// "dev-tools" -> "Dev Tools"; short tags are acronyms: "ai" -> "AI", "llm" -> "LLM"
-const tagLabel = (tag: string) =>
-  tag.length <= 3 ? tag.toUpperCase() : tag.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 /**
  * Featured projects and the latest articles side by side. Each column has a flex basis, so they
@@ -120,10 +110,7 @@ export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; p
                     <time dateTime={post.date} className="text-accent">{formatDate(post.date)}</time>
                     <span className="text-muted">{post.readTime} min read</span>
                   </Stack>
-                  <Stack gap="2" className="min-w-0 grow">
-                    <Text as="h3" className="text-sm font-semibold article-title">{post.title}</Text>
-                    {post.tags[0] && <Text className="article-tag">{tagLabel(post.tags[0])}</Text>}
-                  </Stack>
+                  <Text as="h3" className="font-mono text-sm article-title min-w-0 grow">{post.title}</Text>
                   <ArrowUpRight className="text-accent no-shrink" size={18} aria-hidden="true" />
                 </Stack>
               </a>

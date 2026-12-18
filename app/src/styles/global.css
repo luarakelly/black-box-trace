@@ -8,8 +8,10 @@
 
 :root {
   /* Fonts */
-  --font-sans: "Geist Sans", sans-serif;
-  --font-mono: "Geist Mono", monospace;
+  /* Geist Mono for headings, navigation, labels, dates and terminals (the default);
+     Geist Sans for anything read as a sentence or more: .text-body and article text */
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
 
   /* Layout */
   --navbar-height: 4rem;
@@ -96,7 +98,6 @@ body {
   color: var(--foreground);
 
 
-  letter-spacing: 0.02em;
 
   overflow-x: hidden;
 }
@@ -163,8 +164,17 @@ body::after {
   color: var(--foreground-muted);
 }
 
-.mono {
+.mono,
+.font-mono {
   font-family: var(--font-mono);
+}
+
+.text-body,
+.post-body p,
+.post-body li,
+.post-body blockquote,
+.post-body td {
+  font-family: var(--font-sans);
 }
 
 /* =========================================================
@@ -370,10 +380,8 @@ code {
    SHELL: header, footer, terminal cards (all pages)
 ========================================================= */
 .text-accent { color: var(--accent); }
+.nowrap { white-space: nowrap; }
 
-.caret { color: var(--accent); animation: caret-blink 1s steps(1) infinite; }
-@keyframes caret-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 
 .brand-name { letter-spacing: 0.01em; white-space: nowrap; }
 
@@ -410,14 +418,14 @@ code {
 .terminal-card {
   background: var(--surface-solid);
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .window-dots { display: inline-flex; gap: 0.4rem; flex-shrink: 0; }
 .window-dots span { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #22c55e; }
 .window-dots span:nth-child(2) { background: #eab308; }
 .window-dots span:nth-child(3) { background: #ef4444; }
 
-.site-footer { color: var(--foreground-muted); }
+.site-header { border-bottom: 1px solid var(--border); }
+.site-footer { color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
 .footer-link {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.5rem; border-radius: 0.4rem;
@@ -439,10 +447,13 @@ code {
    HOME
 ========================================================= */
 .home-title {
-  font-family: var(--font-mono); font-size: clamp(2.4rem, 1.5rem + 3.4vw, 4.2rem);
-  line-height: 1.1; letter-spacing: -0.02em; font-weight: 500;
+  /* "Black Box Trace:" stays on one line: 16 monospace characters, so the size never exceeds what
+     fits in the text column (.home-copy is a size container) */
+  font-family: var(--font-mono); font-size: min(clamp(2.4rem, 1.5rem + 3.4vw, 4.3rem), 100cqi / 9.9);
+  line-height: 1.1; letter-spacing: -0.03em; font-weight: 500;
 }
-.home-tagline { font-family: var(--font-mono); font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); }
+.home-copy { container-type: inline-size; }
+[data-theme="light"] .home-copy .btn-outline-accent { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
 /* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
@@ -453,7 +464,7 @@ code {
 [data-hero-scene] {
   --hs-bg: #0a0d0b; --hs-fg: #d7dce0; --hs-dim: #7c838b; --hs-soft: #9aa1a9; --hs-strong: #eceef0;
   --hs-line: #1e2226; --hs-ctl: #3a4047; --hs-accent: #10b981; --hs-warn: #e8b27d; --hs-bubble: #14171a;
-  --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 0 50px rgba(16, 185, 129, 0.13);
+  --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 [data-theme="light"] [data-hero-scene] {
   --hs-bg: #ffffff; --hs-fg: #27272a; --hs-dim: #71717a; --hs-soft: #52525b; --hs-strong: #09090b;
@@ -464,17 +475,34 @@ code {
 /* on a phone the terminal needs more height than width to show its lines */
 @media (max-width: 32rem) { .hero-scene { aspect-ratio: 2 / 3; } }
 
-.focus-areas {
-  margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 0.75rem;
-  background: var(--surface);
-}
-/* dividers between cells: each cell draws a line on its left and top, and the box clips the lines
-   on its outer edge, so the dividers follow however many columns fit */
-.focus-areas > li { box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
+/* the focus strip: a line above and below, short dividers between items. Each item draws its divider just
+   outside its left edge and the list clips what falls outside it, so the first item of every row has none */
+.focus-areas { margin: 0; padding-left: 0; list-style: none; overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.focus-areas > li { position: relative; }
+.focus-areas > li::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
 .focus-item { height: 100%; }
+.focus-label, .focus-sub { white-space: nowrap; }
+/* always one row of four; as the strip narrows the items change shape instead of wrapping:
+   one line each -> one keyword per line -> label only */
+.focus-areas { container-type: inline-size; }
+@container (width < 66rem) {
+  .focus-sep { display: none; }
+  .focus-part { display: block; }
+  /* long labels (Predictive Maintenance) may break between words, never inside one */
+  .focus-label { white-space: normal; text-wrap: balance; }
+}
+@container (width < 40rem) {
+  .focus-item { align-items: center; text-align: center; padding-inline: 0.25rem; }
+  .focus-label { font-size: 0.7rem; hyphens: auto; }
+  .focus-sub { display: none; }
+}
+@container (width < 19rem) {
+  .focus-label { font-size: 0.6rem; }
+}
 
+/* every section title on the home page has the same size */
+.section-heading, .home-h2 { font-family: var(--font-mono); font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem); font-weight: 500; line-height: 1.2; }
 .section-heading {
-  font-family: var(--font-mono); font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.65rem); font-weight: 500;
   padding-left: 0.9rem; border-left: 4px solid var(--accent); line-height: 1.2;
 }
 .arrow-link {
@@ -492,12 +520,15 @@ code {
 .project-preview { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface-solid); border-bottom: 1px solid var(--border); }
 .project-preview img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
 .project-card:hover .project-preview img { transform: scale(1.03); }
+/* card descriptions: two lines at most */
+.clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .tech-chips li {
-  padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.72rem; font-family: var(--font-mono);
+  padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem;
   color: var(--foreground-muted); background: color-mix(in srgb, var(--foreground) 7%, transparent);
   border: 1px solid var(--border);
 }
+.project-foot { border-top: 1px solid var(--border); }
 .project-links { padding-right: 0.75rem; border-right: 1px solid var(--border); }
 .icon-action {
   display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.4rem; color: var(--accent);
@@ -510,18 +541,19 @@ code {
 .article-row + .article-row { border-top: 1px solid var(--border); }
 .article-link { display: block; color: inherit; }
 .article-link:hover .article-title { color: var(--accent); }
-.article-when { width: 6.5rem; }
+.article-when { width: 6.5rem; font-variant-numeric: tabular-nums; }
 .article-tag {
-  align-self: flex-start; padding: 0.05rem 0.45rem; border-radius: 0.3rem; font-size: 0.7rem; font-family: var(--font-mono);
+  align-self: flex-start; padding: 0.05rem 0.45rem; border-radius: 0.3rem; font-size: 0.72rem;
   color: var(--foreground-muted); border: 1px solid var(--border);
 }
 /* thin divider between the projects and the articles when they sit side by side */
 @media (min-width: 64rem) { .articles-col { border-left: 1px solid var(--border); padding-left: 2rem; } }
 
-.about-strip { margin: 0; padding-left: 0; list-style: none; }
-.about-block {
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+/* two columns divided by a line, only when they sit side by side (the strip is a size container) */
+.about-strip { margin: 0; padding-left: 0; list-style: none; border-top: 1px solid var(--border); container-type: inline-size; }
+@container (min-width: 44rem) {
+  .about-strip > li:first-child { padding-right: 2rem; }
+  .about-strip > li + li { border-left: 1px solid var(--border); padding-left: 2rem; }
 }
 .about-block .arrow-link { font-size: 1rem; }
 

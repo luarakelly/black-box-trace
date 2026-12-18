@@ -50,7 +50,7 @@ export function ContentCard({
           </Text>
 
           {description && (
-            <Text className="text-sm text-muted leading-relaxed">
+            <Text className="text-body text-sm text-muted leading-relaxed">
               {description}
             </Text>
           )}

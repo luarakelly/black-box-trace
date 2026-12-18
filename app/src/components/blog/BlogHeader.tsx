@@ -62,11 +62,6 @@ export function TerminalCard({ articleCount, tagCount }: Stats) {
 export function BlogHeader({ articleCount, tagCount }: Stats) {
   return (
     <PagesHeader
-      title={
-        <Text className="font-mono text-sm text-accent">
-          /blog
-        </Text>
-      }
       subtitle={
         <Text as="h1" className="text-4xl">
           Engineering notes
@@ -75,7 +70,7 @@ export function BlogHeader({ articleCount, tagCount }: Stats) {
         </Text>
       }
       description={
-        <Text className="text-base text-muted max-w-sm">
+        <Text className="text-body text-base text-muted max-w-sm">
           Thoughts on building systems, full-stack architecture,
           tools and everything I am learning along the way.
         </Text>
