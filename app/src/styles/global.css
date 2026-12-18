@@ -481,6 +481,14 @@ code {
 .focus-areas > li { position: relative; }
 .focus-areas > li::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
 .focus-item { height: 100%; }
+.focus-sub { white-space: nowrap; }
+/* phone: two narrow columns, so icon on top and one keyword per line (the strip is a size container) */
+.focus-areas { container-type: inline-size; }
+@container (max-width: 39rem) {
+  .focus-item { flex-direction: column !important; align-items: flex-start !important; padding-inline: 0.75rem; }
+  .focus-sep { display: none; }
+  .focus-part { display: block; }
+}
 
 /* every section title on the home page has the same size */
 .section-heading, .home-h2 { font-family: var(--font-mono); font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.7rem); font-weight: 500; line-height: 1.2; }
