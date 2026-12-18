@@ -523,7 +523,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const ready = o.reducedMotion
     ? Promise.resolve(finish())
     : loadAvatar().then(() => { if (!destroyed && !done && o.autoplay !== false) replay(); })
-      .catch((err) => { console.error('hero scene: avatar failed to load', err); if (!destroyed) finish(); }); // no model: go straight to the summary
+      .catch((err) => { globalThis.console?.error('hero scene: avatar failed to load', err); if (!destroyed) finish(); }); // no model: go straight to the summary
 
   return {
     replay, skip: finish, ready,
