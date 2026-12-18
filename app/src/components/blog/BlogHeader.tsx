@@ -1,8 +1,6 @@
 import { FileText } from "lucide-react";
 
-import { Card } from "../../ui-lib/semantic-wrappers/Card";
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
+import { Card, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { PagesHeader } from "../shell/page-header/PagesHeader";
 import { TerminalCards } from "../shell/terminal-card/TerminalCards";
@@ -13,13 +11,13 @@ type Stats = { articleCount: number; tagCount: number };
 export function TerminalCard({ articleCount, tagCount }: Stats) {
   return (
     <TerminalCards
-      title={<Text>status</Text>}
+      title={<Text as="span">blog_status</Text>}
       contentList={[
         // INTRO BLOCK
         <Stack key="intro" >
-          <Text>&gt; Writing in public</Text>
-          <Text>&gt; Documenting the process</Text>
-          <Text>&gt; Sharing learnings and failures</Text>
+          <Text><span className="text-accent">&gt;</span> writing in public</Text>
+          <Text><span className="text-accent">&gt;</span> documenting the process</Text>
+          <Text><span className="text-accent">&gt;</span> sharing learnings and failures</Text>
         </Stack>,
         <Stack key="summary" minWidth="3" className="pt-4">
           <Text>Summary:</Text>
@@ -64,20 +62,15 @@ export function TerminalCard({ articleCount, tagCount }: Stats) {
 export function BlogHeader({ articleCount, tagCount }: Stats) {
   return (
     <PagesHeader
-      title={
-        <Text className="font-mono text-sm text-muted">
-          /blog
-        </Text>
-      }
       subtitle={
         <Text as="h1" className="text-4xl">
           Engineering notes
           <br />
-          from the lab
+          from the <span className="text-accent">lab.</span>
         </Text>
       }
       description={
-        <Text className="text-base text-muted max-w-sm">
+        <Text className="text-body text-base text-muted max-w-sm">
           Thoughts on building systems, full-stack architecture,
           tools and everything I am learning along the way.
         </Text>

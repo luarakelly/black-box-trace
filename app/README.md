@@ -1,6 +1,11 @@
-# Mursu Lab
+# Black Box Trace: The Lab
 
 Engineering journal and portfolio, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
+
+Layout components come from [intrinsic-ui](https://github.com/luarakelly/intrinsic-ui)
+([docs](https://luarakelly.github.io/intrinsic-ui/)), installed from its GitHub Releases. To
+upgrade, change the version in the `@luarakelly/intrinsic-ui` URL in `package.json` and run
+`pnpm install`.
 
 ## Requirements
 
@@ -43,3 +48,14 @@ The deploy needs two repository secrets (Settings → Secrets and variables → 
 
 `.github/dependabot.yml` opens weekly pull requests for dependency and GitHub Action
 updates; CI checks each one before you merge it.
+
+## Home page 3D scene
+
+The animated intro on the home page (`src/components/home/hero/`) uses three.js, loaded only on the
+home page and only in the browser. The character is `public/hero/avatar.glb`: the "Michelle" model
+from the three.js examples (a Mixamo character), with its animation removed and its geometry and
+textures compressed. It is animated in code (walk, wave, sit, type) by aiming its bones, so any
+Mixamo-rigged `.glb` can replace it.
+
+The scene's terminal lists the repos named in `milestoneRepos` (`src/pages/index.astro`), with
+their description, language and last push fetched live from the GitHub API (no token needed).

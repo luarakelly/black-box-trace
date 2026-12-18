@@ -1,10 +1,9 @@
 ---
-import "../ui-lib/css/index.css";
+import "@luarakelly/intrinsic-ui/styles.css";
 import "../styles/global.css";
 
 import { AppHeader } from "../components/shell/app-header/AppHeader";
 import { AppFooter } from "../components/shell/app-footer/AppFooter";
-import { FindMe } from "../components/shell/find-me/FindMe";
 
 type Props = {
   /** Page title; the site name is appended. Omit on the home page. */
@@ -14,11 +13,11 @@ type Props = {
 
 const {
   title,
-  description = "Mursu Lab: an engineering journal about building systems and sharing the process.",
+  description = "Black Box Trace: The Lab, an engineering journal about building systems and sharing the process.",
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
-const fullTitle = title ? `${title} | Mursu Lab` : "Mursu Lab";
+const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Trace: The Lab";
 ---
 
 <html lang="en">
@@ -28,6 +27,7 @@ const fullTitle = title ? `${title} | Mursu Lab` : "Mursu Lab";
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Black Box Trace: The Lab" href="/rss.xml" />
 
     <title>{fullTitle}</title>
 
@@ -50,7 +50,6 @@ const fullTitle = title ? `${title} | Mursu Lab` : "Mursu Lab";
     </main>
 
     <!-- static: no client-side state -->
-    <FindMe />
     <AppFooter />
   </body>
 </html>

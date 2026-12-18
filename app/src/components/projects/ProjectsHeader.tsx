@@ -1,5 +1,4 @@
-import { Stack } from "../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../ui-lib/primitives/typography/Text";
+import { Stack, Text } from "@luarakelly/intrinsic-ui";
 import { PagesHeader } from "../shell/page-header/PagesHeader";
 import { TerminalCards } from "../shell/terminal-card/TerminalCards";
 
@@ -20,7 +19,7 @@ const METRIC_ROWS = (m: Metrics) => [
 export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
   const terminal = (
     <TerminalCards
-      title={<Text className="font-mono text-sm">projects_summary</Text>}
+      title={<Text as="span" className="font-mono text-sm">projects_summary</Text>}
       contentList={[
         <Stack key="metrics" gap="3">
           {METRIC_ROWS(metrics).map(({ key, value, sub }) => (
@@ -41,15 +40,14 @@ export function ProjectsHeader({ metrics }: { metrics: Metrics }) {
 
   return (
     <PagesHeader
-      title={<Text className="font-mono text-xs text-muted">/projects</Text>}
       subtitle={
         <Text as="h1" className="text-4xl">
           Things I build.<br />
-          Systems I ship._
+          Systems I <span className="text-accent">ship.</span>
         </Text>
       }
       description={
-        <Text className="text-base text-muted leading-relaxed max-w-sm">
+        <Text className="text-body text-base text-muted leading-relaxed max-w-sm">
           A collection of projects I'm working on, have shipped, or am
           experimenting with. Backend, infrastructure, and tools that
           solve real problems.

@@ -2,8 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-import { Article } from "../../ui-lib/semantic-wrappers/Article";
-import { Text } from "../../ui-lib/primitives";
+import { Article, Text } from "@luarakelly/intrinsic-ui";
 import { getPublishedPosts } from "../../lib/content";
 
 // drafts get no page: getPublishedPosts() leaves them out
@@ -22,7 +21,7 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <Article gap="8" className="max-w-lg mx-auto px-6 py-12">
+  <Article gap="8" className="post-body max-w-lg mx-auto px-6 py-12">
     <Text as="h1" className="text-4xl md:text-5xl font-mono leading-tight">
       {post.data.title}
     </Text>

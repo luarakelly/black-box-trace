@@ -1,8 +1,4 @@
-import { Aside } from "../../../ui-lib/semantic-wrappers/Aside";
-import { Stack } from "../../../ui-lib/primitives/layout/Stack";
-import { Text } from "../../../ui-lib/primitives/typography/Text";
-import { Button } from "../../../ui-lib/primitives/inputs/Button";
-import { Input } from "../../../ui-lib/primitives/inputs/Input";
+import { Aside, Button, Input, Stack, Text } from "@luarakelly/intrinsic-ui";
 import { Search } from "lucide-react";
 
 export type SearchController = {
