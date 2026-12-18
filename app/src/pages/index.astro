@@ -4,6 +4,8 @@ import { HomeHero } from "../components/home/HomeHero";
 import { FocusAreas } from "../components/home/FocusAreas";
 import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
 import { AboutStrip } from "../components/home/AboutStrip";
+import AboutScene from "../components/home/about/AboutScene";
+import ContactForm from "../components/home/ContactForm";
 import HeroScene from "../components/home/hero/HeroScene";
 import { getPublishedPosts, toPostSummary } from "../lib/content";
 import { SITE } from "../lib/site";
@@ -47,5 +49,8 @@ const latestPosts = posts.slice(0, 4).map(toPostSummary);
   </HomeHero>
   <FocusAreas />
   <WorkAndWriting projects={featured} posts={latestPosts} />
-  <AboutStrip />
+  <AboutStrip>
+    <AboutScene slot="scene" client:visible />
+    <ContactForm slot="form" client:visible />
+  </AboutStrip>
 </BaseLayout>
