@@ -1,7 +1,7 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
 // and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
-// then she glances aside, gets up and walks off, and the camera settles in front of the monitor to read it.
+// then she gets up and walks off, and the camera settles in front of the monitor to read it.
 //
 // The character is a rigged glTF model (public/hero/avatar.glb). It is animated in code by aiming
 // its bones (walk cycle, wave, sitting, typing), so any Mixamo-rigged .glb can replace the model.
@@ -310,14 +310,6 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     b.updateMatrixWorld(true);
   }
 
-  // Turn a bone around its own length (local y): how the spine, neck and head turn sideways.
-  function twist(name, yaw) {
-    const b = bone(name);
-    if (!b || !yaw) return;
-    b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(0, 1, 0), yaw));
-    b.updateMatrixWorld(true);
-  }
-
   // Roll a forearm around its length to turn the palm: the line across the knuckles (index to pinky) is
   // turned towards (x, y, z) in her own space. Palms down on the keys: left hand (1, -0.25, 0), right hand
   // (-1, -0.25, 0); right palm to the viewer while she faces them and waves: (-1, 0, 0).
@@ -388,7 +380,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   // ---------- timeline ----------
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
   const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2,
-    glance0: 11.4, glance1: 12.0, rise0: 12.7, leave0: 13.6, leave1: 15.6, read0: 13.4, read1: 15.4, end: 15.8 };
+    rise0: 12.7, leave0: 13.6, leave1: 15.6, read0: 13.4, read1: 15.4, end: 15.8 };
   const KEYS_WRIST_Y = 0.83, KEYS_WRIST_Z = -0.42; // where her wrists rest while typing
   // getting up she steps to the left of the chair, then walks off to the left, away from the camera
   const ASIDE = V(-0.45, 0, 0.02), OUT = V(-2.9, 0, 0.6);
@@ -424,8 +416,6 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     } else walk(T.leave0, T.leave1, ASIDE, OUT, dirOut);
     root.position.set(px, 0, pz); root.rotation.y = ry;
     root.visible = t < T.leave1;
-    // a glance aside while the summary comes up, until she gets up
-    const glanceW = ease(seg(t, T.glance0, T.glance1)) * (1 - ease(seg(t, T.rise0, T.rise0 + 0.5)));
 
     if (loaded) {
       // the model's bind pose is a T-pose: reset to it, then aim the bones layer by layer
@@ -472,10 +462,6 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
           aim(side + 'Hand' + fgr + '2', side + 'Hand' + fgr + '3', 0, -0.55, 1, typeW);
         }
         aim('Neck', 'Head', 0, 1, 0.12, typeW); aim('Head', 'HeadTop_End', 0, 1, 0.22, typeW);
-      }
-      if (glanceW > 0) {
-        // she turns her head a little to her right, towards the camera side
-        for (const [n, yaw] of [['Spine2', -0.12], ['Neck', -0.3], ['Head', -0.4]]) twist(n, yaw * glanceW);
       }
       if (waveW > 0) {
         const sway = Math.sin((t - T.turn) * 9);
