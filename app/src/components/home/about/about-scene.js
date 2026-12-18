@@ -1,7 +1,7 @@
 /* global matchMedia, window, document, performance, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame, setInterval, clearInterval */
 // About scene: Luara (the hero's avatar, head and shoulders) looks around while the things she does
-// circle her: climbing gear, a sewing machine, a laptop with code, a lab coat, safety goggles
-// and lab gloves. Built in code from simple shapes, like the hero's desk.
+// circle her: a climbing set (rope, carabiner, shoes), a sewing machine, a laptop with code and a lab kit
+// (white coat, safety goggles, gloves). Built in code from simple shapes, like the hero's desk.
 //
 // mountAboutScene(THREE, addons, container, opts) -> { destroy }
 // addons: { GLTFLoader, MeshoptDecoder, RoomEnvironment }
@@ -39,8 +39,26 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   const add = (parent, geo, m, x = 0, y = 0, z = 0) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); return me; };
   const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 10 }).center();
 
+  // a downturned climbing shoe, side profile extruded to its width, with a rubber toe and a strap
+  function climbingShoe() {
+    const p = new THREE.Shape();
+    p.moveTo(-0.085, 0.0); p.quadraticCurveTo(-0.09, -0.025, -0.06, -0.028);
+    p.quadraticCurveTo(0.03, -0.02, 0.085, -0.032);
+    p.quadraticCurveTo(0.1, -0.02, 0.075, 0.0);
+    p.quadraticCurveTo(0.03, 0.03, -0.04, 0.045); p.lineTo(-0.075, 0.045); p.quadraticCurveTo(-0.09, 0.03, -0.085, 0.0);
+    const g = new THREE.Group();
+    add(g, extrude(p, 0.03), mat('#3D7FD9', { roughness: 0.5 }));
+    const rubber = mat('#1E2226', { roughness: 0.9 });
+    add(g, new THREE.BoxGeometry(0.15, 0.008, 0.042), rubber, 0.005, -0.03, 0).rotation.z = -0.06;
+    add(g, new THREE.SphereGeometry(0.024, 14, 10), rubber, 0.077, -0.018, 0).scale.set(1.1, 0.75, 0.95);
+    add(g, new THREE.BoxGeometry(0.018, 0.05, 0.046), mat(o.accent), -0.01, 0.022, 0).rotation.z = -0.35;
+    return g;
+  }
   function climbing() {
     const g = new THREE.Group();
+    for (const [x, z, ry] of [[0.07, 0.03, 0.2], [0.1, -0.035, -0.15]]) {
+      const shoe = climbingShoe(); shoe.position.set(x, -0.075, z); shoe.rotation.y = ry; g.add(shoe);
+    }
     const biner = add(g, new THREE.TorusGeometry(0.045, 0.008, 10, 32), mat('#F2B33D', { metalness: 0.7, roughness: 0.3 }), -0.05, 0.03, 0);
     biner.scale.set(0.75, 1.3, 1);
     const rope = mat('#E4572E', { roughness: 0.8 });
@@ -70,6 +88,14 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     add(lid, new THREE.PlaneGeometry(0.2, 0.125), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0.07, 0.0045);
+    return g;
+  }
+  // the lab kit: the white coat with the goggles at its collar and the gloves in front
+  function labKit() {
+    const g = new THREE.Group();
+    g.add(labCoat());
+    const gg = goggles(); gg.scale.setScalar(0.75); gg.position.set(0.0, 0.1, 0.03); g.add(gg);
+    const gl = gloves(); gl.scale.setScalar(0.8); gl.position.set(0.075, -0.075, 0.035); gl.rotation.z = -0.3; g.add(gl);
     return g;
   }
   function labCoat() {
@@ -108,10 +134,10 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     return g;
   }
 
-  const items = [climbing(), sewingMachine(), laptop(), labCoat(), goggles(), gloves()].map((it, i) => {
+  const items = [climbing(), sewingMachine(), laptop(), labKit()].map((it, i) => {
     it.userData.spin = (i % 2 ? 1 : -1) * (0.35 + 0.05 * i);
     it.userData.tilt = (i % 3 - 1) * 0.2;
-    it.scale.setScalar(0.72);
+    it.scale.setScalar(0.9);
     scene.add(it); return it;
   });
   // a tilted ring: low in front of her (below the face), high behind her

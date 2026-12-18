@@ -81,7 +81,13 @@ export default function ContactForm() {
       </label>
       <label className="field">
         <span className="field-label">Message</span>
-        <textarea name="message" required rows={5} maxLength={5000} />
+        <textarea
+          name="message"
+          required
+          rows={5}
+          maxLength={5000}
+          placeholder="Open to work, collaborations and conversations about AI, software and industry."
+        />
       </label>
       <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="contact-foot">
