@@ -9,17 +9,15 @@ const AREAS = [
   { icon: Gauge, label: "Cost Efficiency", sub: ["Cloud vs local", "Production"] },
 ];
 
-// Four columns when the strip is at least 78rem wide (each item needs about 19.3rem on one line), else two:
-// never more than two rows. The clamp() is a switch: (78rem - 100%) * 1000 is huge below 78rem, negative above.
-const FOUR_OR_TWO = "clamp(24.9%, (78rem - 100%) * 1000, 49.9%)";
+// Always one row of four; the items reshape to fit (see .focus-areas in global.css).
+const FOUR = "24.9%";
 
 /**
- * What I'm focusing on right now. In a narrow strip (two columns on a phone) each item puts its icon on top
- * and its keywords on separate lines, so nothing wraps in the middle of a phrase.
+ * What I'm focusing on right now, in one row at every width.
  */
 export function FocusAreas() {
   return (
-    <Collection minColumnWidth={FOUR_OR_TWO} gap="0" className="focus-areas py-4" aria-label="What I'm focusing on right now">
+    <Collection minColumnWidth={FOUR} gap="0" className="focus-areas py-4" aria-label="What I'm focusing on right now">
       {AREAS.map(({ icon: Icon, label, sub }) => (
         <Stack key={label} direction="row" align="center" gap="3" wrap="nowrap" className="focus-item px-4 py-3">
           <Icon className="text-accent no-shrink" size={30} strokeWidth={1.75} aria-hidden="true" />
