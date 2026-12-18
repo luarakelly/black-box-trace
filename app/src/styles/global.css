@@ -402,8 +402,6 @@ code {
   border: 1px solid var(--accent); color: var(--accent); border-radius: var(--radius-md, 0.5rem);
   transition: background 150ms ease;
 }
-.btn-text { display: inline-flex; align-items: center; min-height: 2.9rem; color: var(--foreground); }
-.btn-text:hover { color: var(--accent); }
 .btn-outline-accent:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .chip-button { gap: 0.4rem; padding: 0.35rem 0.75rem; min-height: 2.25rem; align-self: flex-start; }
 
@@ -445,6 +443,7 @@ code {
   line-height: 1.1; letter-spacing: -0.03em; font-weight: 500;
 }
 .home-copy { container-type: inline-size; }
+[data-theme="light"] .home-copy .btn-outline-accent { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
 /* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,

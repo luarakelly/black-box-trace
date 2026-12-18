@@ -30,10 +30,10 @@ export function HomeHero({ scene }: { scene?: React.ReactNode }) {
         </Text>
 
         <Stack direction="row" gap="3" className="pt-2">
-          <Button as="a" href="/projects" className="btn-accent gap-2 px-5 rounded-md">
+          <Button as="a" href="/projects" className="btn-accent font-mono gap-2 px-5 rounded-md">
             Explore my projects <ArrowRight size={16} aria-hidden="true" />
           </Button>
-          <Button as="a" href="/blog" className="btn-text gap-2 px-3 rounded-md">
+          <Button as="a" href="/blog" className="btn-outline-accent font-mono gap-2 px-5 rounded-md">
             Read the journal <ArrowDown size={16} aria-hidden="true" />
           </Button>
         </Stack>
