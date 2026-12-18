@@ -155,7 +155,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   // endView: behind her, over the right shoulder, with her seated in the picture.
   // readView: after she has left, more in front of the monitor so the summary is easy to read, desk in view.
   const endView = { dir: [[0.95, 0.28, 1], [0.5, 0.32, 1]], fill: [0.58, 0.84], look: [[-0.08, -0.21, 0.25], [0.12, -0.26, 0.3]] };
-  const readView = { dir: [[0.32, 0.22, 1], [0.12, 0.22, 1]], fill: [0.68, 0.9], look: [[0, -0.1, 0.1], [0, -0.22, 0.15]] };
+  const readView = { dir: [[0.32, 0.22, 1], [0.12, 0.22, 1]], fill: [0.58, 0.8], look: [[-0.08, -0.08, 0.1], [0, -0.2, 0.15]] };
   function viewOf(view, aspect, pos, at) {
     const wide = aspect >= 1 ? 0 : 1, fill = view.fill[wide], tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dist = Math.max(SCREEN_W / 2 / fill / (tanHalf * aspect), SCREEN_H / 2 / fill / tanHalf);
