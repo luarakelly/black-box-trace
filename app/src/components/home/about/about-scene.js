@@ -1,4 +1,4 @@
-/* global matchMedia, window, document, performance, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame, setInterval, clearInterval */
+/* global matchMedia, window, document, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame */
 // About scene: a cut-out photo of Luara (from the waist up) with the things she does floating around her,
 // one in each corner: a test-tube rack, a sewing machine, a climbing harness and a laptop with code.
 // The things are built in code from simple shapes, like the hero's desk.
@@ -106,7 +106,8 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     return g;
   }
 
-  // each thing floats in its own spot around her (never through her), turning a little and bobbing
+  // each thing floats in its own spot around her (never through her), turning a little and bobbing a few
+  // times, then settles and stays still
   const SPOTS = [
     { make: testTubeRack, x: -0.5, y: 1.45, yaw: 0.45, tilt: 0.12 },
     { make: sewingMachine, x: 0.5, y: 1.52, yaw: -0.55, tilt: 0.15 },
@@ -116,11 +117,14 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   const ITEM_Z = 0.15;
   let spread = 1; // narrows the spots on tall, narrow frames so nothing leaves the picture
   const items = SPOTS.map((spot) => { const it = spot.make(); it.scale.setScalar(1.0); scene.add(it); return it; });
+  const MOVE_FOR = 10, SETTLE = 3; // seconds of motion (about three bobs), the last SETTLE of them easing out
   function placeItems(t) {
+    const u = Math.min(1, Math.max(0, (t - (MOVE_FOR - SETTLE)) / SETTLE));
+    const m = 1 - u * u * (3 - 2 * u); // how much they still move: 1, easing smoothly to 0
     items.forEach((it, i) => {
       const s = SPOTS[i];
-      it.position.set(s.x * spread, s.y + Math.sin(t * 0.9 + i * 1.7) * 0.025, ITEM_Z);
-      it.rotation.set(s.tilt + Math.sin(t * 0.5 + i) * 0.05, s.yaw + Math.sin(t * 0.35 + i * 2) * 0.35, Math.sin(t * 0.6 + i) * 0.05);
+      it.position.set(s.x * spread, s.y + Math.sin(t * 1.9 + i * 1.7) * 0.025 * m, ITEM_Z);
+      it.rotation.set(s.tilt + Math.sin(t * 1.1 + i) * 0.05 * m, s.yaw + Math.sin(t * 0.8 + i * 2) * 0.35 * m, Math.sin(t * 1.3 + i) * 0.05 * m);
     });
   }
 
@@ -129,7 +133,6 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   // unlit, so it keeps the photo's own colours
   // tall enough that the bottom edge sits below the frame; nudged right so her face is near the middle
   const PHOTO_H = 0.88, PHOTO_X = 0.05, PHOTO_Y = 1.25;
-  let loaded = false;
   const photoMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false });
   const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), photoMat);
   photo.position.set(PHOTO_X, PHOTO_Y, 0); photo.renderOrder = -1; photo.visible = false; scene.add(photo);
@@ -138,14 +141,15 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     photoMat.map = tex; photoMat.needsUpdate = true;
     photo.scale.set(PHOTO_H * (tex.image.width / tex.image.height), PHOTO_H, 1);
-    photo.visible = true; loaded = true;
+    photo.visible = true;
+    if (!raf) renderer.render(scene, camera);
   }).catch((err) => { globalThis.console?.error('about scene: photo failed to load', err); });
 
   function pose(t) {
     placeItems(t);
   }
 
-  // ---------- loop: only while visible ----------
+  // ---------- loop: only while visible, and only until the things have settled ----------
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -155,24 +159,26 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     camera.fov = aspect < 1.2 ? 40 : 30; camera.updateProjectionMatrix();
     camera.position.set(0, 1.33, aspect < 1.2 ? 2.05 : 1.75); camera.lookAt(target);
   }
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); renderer.render(scene, camera); }) : null;
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); pose(elapsed); renderer.render(scene, camera); }) : null;
   if (ro) ro.observe(container);
   resize();
-  let raf = 0, visible = true;
-  const t0 = performance.now();
+  // time counts only while the scene is on screen, so the motion isn't over before anyone sees it
+  let raf = 0, visible = true, elapsed = o.reducedMotion ? MOVE_FOR : 0, last = 0;
+  const settled = () => elapsed >= MOVE_FOR;
   function frame(now) {
-    pose((now - t0) / 1000);
+    if (last) elapsed = Math.min(MOVE_FOR, elapsed + (now - last) / 1000);
+    last = now;
+    pose(elapsed);
     renderer.render(scene, camera);
-    raf = visible && !o.reducedMotion ? requestAnimationFrame(frame) : 0;
+    raf = visible && !settled() ? requestAnimationFrame(frame) : 0;
+    if (!raf) last = 0;
   }
   const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible && !raf && !o.reducedMotion) raf = requestAnimationFrame(frame);
+    if (visible && !raf && !settled()) raf = requestAnimationFrame(frame);
   }) : null;
   if (io) io.observe(container);
-  raf = requestAnimationFrame(frame);
-  // reduced motion: one still frame once the model is in
-  if (o.reducedMotion) { const still = setInterval(() => { if (loaded || destroyed) { clearInterval(still); if (!destroyed) frame(t0 + 2000); } }, 200); }
+  raf = requestAnimationFrame(frame); // with reduced motion this draws the still, settled scene once
 
   return {
     destroy() {
