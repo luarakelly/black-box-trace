@@ -16,6 +16,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     prompt: 'luara@lab:~$',
     avatarUrl: '/hero/avatar.glb',
     avatarHeight: 1.62,
+    shirtColor: '#9a6650', // brown, like the top in the About photo (a shade deeper, so it doesn't read as skin); the model's shirt texture is white, so this tints it
     githubUser: '',
     // Repos listed as milestones, in this order (names under githubUser). Their description,
     // language and last push are fetched live. If empty, the most recently pushed repos are shown.
@@ -270,6 +271,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       model.traverse((c) => {
         if (c.isBone) { bones[c.name.replace(/[:]/g, '')] = c; c.userData.rest = c.quaternion.clone(); }
         if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; if (c.material) c.material.envMapIntensity = 0.9; }
+        if (c.isMesh && c.material?.name === 'avaturn_look_1_material') c.material.color.set(o.shirtColor); // her shirt
       });
       // scale to a real height, feet on the floor
       const bb = new THREE.Box3().setFromObject(model);

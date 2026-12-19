@@ -6,6 +6,7 @@ export type HeroSceneOptions = {
   avatarUrl?: string;
   clipsUrl?: string;
   avatarHeight?: number;
+  shirtColor?: string;
   githubUser?: string;
   repos?: string[];
   reducedMotion?: boolean;
