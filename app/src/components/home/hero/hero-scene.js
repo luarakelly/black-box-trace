@@ -41,7 +41,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block' });
-  const fade = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)';
+  // an oval fade hung from the top edge: straight along the top, rounded only at the bottom
+  const fade = 'radial-gradient(ellipse 55% 100% at 50% 0%, #000 70%, transparent 100%)';
   renderer.domElement.style.maskImage = fade; renderer.domElement.style.webkitMaskImage = fade;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   container.appendChild(renderer.domElement);

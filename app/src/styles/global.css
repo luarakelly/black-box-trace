@@ -471,7 +471,7 @@ code {
 .home-stage { min-width: 0; position: relative; display: flex; align-items: center; }
 /* the 3D scene takes exactly the space of the terminal it turns into; no frame while it plays,
    the terminal draws its own green border when it shows */
-.hero-scene { aspect-ratio: 6 / 5; border-radius: 14px; overflow: hidden; }
+.hero-scene { aspect-ratio: 6 / 5; border-radius: 0 0 14px 14px; overflow: hidden; }
 
 /* colours of the scene's overlay (terminal card, greeting bubble, buttons), per theme */
 [data-hero-scene] {
