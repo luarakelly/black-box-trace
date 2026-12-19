@@ -1,7 +1,7 @@
 /* global matchMedia, window, document, performance, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame, setInterval, clearInterval */
-// About scene: Luara (the hero's avatar, head and shoulders) looks around while the things she does
-// circle her: a climbing set (rope, carabiner, shoes), a sewing machine, a laptop with code and a lab kit
-// (white coat, safety goggles, gloves). Built in code from simple shapes, like the hero's desk.
+// About scene: Luara (the hero's avatar, from the hips up) looks around while the things she does float
+// around her, one in each corner: a test-tube rack, a sewing machine, a climbing harness and a laptop with
+// code. Built in code from simple shapes, like the hero's desk.
 //
 // mountAboutScene(THREE, addons, container, opts) -> { destroy }
 // addons: { GLTFLoader, MeshoptDecoder, RoomEnvironment }
@@ -26,7 +26,7 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-  const target = V(0, 1.36, 0);
+  const target = V(0, 1.3, 0);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new addons.RoomEnvironment(), 0.04).texture;
   scene.environment = envTex; scene.environmentIntensity = 0.6;
@@ -37,116 +37,91 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   // ---------- items ----------
   const mat = (color, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(color), roughness: 0.55, metalness: 0.05 }, extra));
   const add = (parent, geo, m, x = 0, y = 0, z = 0) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); return me; };
-  const extrude = (shape, depth) => new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 10 }).center();
 
-  // a downturned climbing shoe, side profile extruded to its width, with a rubber toe and a strap
-  function climbingShoe() {
-    const p = new THREE.Shape();
-    p.moveTo(-0.085, 0.0); p.quadraticCurveTo(-0.09, -0.025, -0.06, -0.028);
-    p.quadraticCurveTo(0.03, -0.02, 0.085, -0.032);
-    p.quadraticCurveTo(0.1, -0.02, 0.075, 0.0);
-    p.quadraticCurveTo(0.03, 0.03, -0.04, 0.045); p.lineTo(-0.075, 0.045); p.quadraticCurveTo(-0.09, 0.03, -0.085, 0.0);
+  // a climbing harness: waist belt and two leg loops with orange padding, a belay loop and a carabiner
+  function harness() {
     const g = new THREE.Group();
-    add(g, extrude(p, 0.03), mat('#3D7FD9', { roughness: 0.5 }));
-    const rubber = mat('#1E2226', { roughness: 0.9 });
-    add(g, new THREE.BoxGeometry(0.15, 0.008, 0.042), rubber, 0.005, -0.03, 0).rotation.z = -0.06;
-    add(g, new THREE.SphereGeometry(0.024, 14, 10), rubber, 0.077, -0.018, 0).scale.set(1.1, 0.75, 0.95);
-    add(g, new THREE.BoxGeometry(0.018, 0.05, 0.046), mat(o.accent), -0.01, 0.022, 0).rotation.z = -0.35;
+    const webbing = mat('#2B3036', { roughness: 0.8 }), pad = mat('#E4572E', { roughness: 0.7 }), metal = mat('#9AA1A9', { metalness: 0.8, roughness: 0.3 });
+    const ring = (r, tube, m, x, y, z, arc = Math.PI * 2) => {
+      const t = add(g, new THREE.TorusGeometry(r, tube, 10, 48, arc), m, x, y, z); t.rotation.x = Math.PI / 2 - 0.5; return t;
+    };
+    ring(0.1, 0.009, webbing, 0, 0.05, 0);
+    ring(0.102, 0.016, pad, 0, 0.05, 0, Math.PI); // padding round the back
+    for (const sx of [-1, 1]) {
+      ring(0.052, 0.008, webbing, sx * 0.055, -0.075, 0.02);
+      ring(0.054, 0.014, pad, sx * 0.055, -0.075, 0.02, Math.PI);
+    }
+    add(g, new THREE.BoxGeometry(0.035, 0.022, 0.01), metal, 0, 0.012, 0.085).rotation.x = -0.5; // buckle
+    const belay = add(g, new THREE.TorusGeometry(0.026, 0.006, 8, 24), metal, 0, -0.03, 0.07); belay.scale.set(0.7, 1.2, 1);
+    const biner = add(g, new THREE.TorusGeometry(0.03, 0.006, 10, 28), mat('#F2B33D', { metalness: 0.7, roughness: 0.3 }), 0.095, -0.01, 0.03);
+    biner.scale.set(0.7, 1.3, 1);
     return g;
   }
-  function climbing() {
-    const g = new THREE.Group();
-    for (const [x, z, ry] of [[0.07, 0.03, 0.2], [0.1, -0.035, -0.15]]) {
-      const shoe = climbingShoe(); shoe.position.set(x, -0.075, z); shoe.rotation.y = ry; g.add(shoe);
-    }
-    const biner = add(g, new THREE.TorusGeometry(0.045, 0.008, 10, 32), mat('#F2B33D', { metalness: 0.7, roughness: 0.3 }), -0.05, 0.03, 0);
-    biner.scale.set(0.75, 1.3, 1);
-    const rope = mat('#E4572E', { roughness: 0.8 });
-    for (let i = 0; i < 3; i++) { const r = add(g, new THREE.TorusGeometry(0.065, 0.011, 8, 40), rope, 0.04, -0.02 + i * 0.012, 0); r.rotation.x = Math.PI / 2 - 0.25; r.rotation.y = i * 0.25; }
+  // a white test-tube rack holding coloured samples, two with a pipette in them
+  function testTubeRack() {
+    const g = new THREE.Group(), white = mat('#F2F2F0', { roughness: 0.4 }), steel = mat('#B8BEC4', { metalness: 0.6, roughness: 0.35 });
+    add(g, new THREE.BoxGeometry(0.24, 0.012, 0.075), white, 0, -0.08, 0);
+    add(g, new THREE.BoxGeometry(0.24, 0.012, 0.075), white, 0, -0.01, 0);
+    for (const sx of [-1, 1]) add(g, new THREE.BoxGeometry(0.012, 0.075, 0.075), white, sx * 0.114, -0.045, 0);
+    const glass = mat('#DCEFF7', { transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.0 });
+    const liquids = ['#4AA8F0', o.accent, '#4AA8F0', '#7FC8F8'];
+    liquids.forEach((color, i) => {
+      const x = -0.075 + i * 0.05;
+      add(g, new THREE.CylinderGeometry(0.012, 0.012, 0.15, 18, 1, true), glass, x, 0.0, 0);
+      add(g, new THREE.SphereGeometry(0.012, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), glass, x, -0.075, 0);
+      add(g, new THREE.CylinderGeometry(0.0105, 0.0105, 0.06 + (i % 2) * 0.02, 18), mat(color, { roughness: 0.2, transparent: true, opacity: 0.9 }), x, -0.045 + (i % 2) * 0.01, 0);
+      if (i % 2 === 0) {
+        add(g, new THREE.CylinderGeometry(0.0035, 0.0035, 0.2, 10), steel, x, 0.06, 0);
+        add(g, new THREE.CylinderGeometry(0.007, 0.007, 0.03, 12), mat('#3D7FD9'), x, 0.165, 0);
+      }
+    });
     return g;
   }
   function sewingMachine() {
-    const g = new THREE.Group(), body = mat('#EDE6DA', { roughness: 0.35 }), dark = mat('#2B3036');
-    add(g, new THREE.BoxGeometry(0.22, 0.03, 0.09), body, 0, -0.07, 0);
-    add(g, new THREE.BoxGeometry(0.05, 0.11, 0.07), body, 0.08, 0.0, 0);
-    add(g, new THREE.BoxGeometry(0.2, 0.045, 0.07), body, 0.0, 0.07, 0);
-    add(g, new THREE.BoxGeometry(0.045, 0.07, 0.06), body, -0.085, 0.035, 0);
-    add(g, new THREE.CylinderGeometry(0.003, 0.003, 0.05, 8), dark, -0.085, -0.02, 0.01);
-    const wheel = add(g, new THREE.CylinderGeometry(0.035, 0.035, 0.015, 24), mat(o.accent), 0.112, 0.05, 0); wheel.rotation.z = Math.PI / 2;
-    add(g, new THREE.BoxGeometry(0.06, 0.012, 0.072), mat('#C0392B'), 0.0, 0.098, 0);
+    const g = new THREE.Group(), body = mat('#F2F0EC', { roughness: 0.35 }), dark = mat('#2B3036'), blue = mat('#5B8FD9');
+    add(g, new THREE.BoxGeometry(0.24, 0.032, 0.1), body, 0, -0.075, 0);
+    add(g, new THREE.BoxGeometry(0.06, 0.12, 0.08), body, 0.085, 0.0, 0);
+    add(g, new THREE.BoxGeometry(0.22, 0.05, 0.075), body, 0.0, 0.075, 0);
+    add(g, new THREE.BoxGeometry(0.05, 0.075, 0.065), body, -0.09, 0.04, 0);
+    add(g, new THREE.BoxGeometry(0.17, 0.008, 0.077), blue, -0.01, 0.055, 0); // stripe along the arm
+    add(g, new THREE.CylinderGeometry(0.003, 0.003, 0.05, 8), dark, -0.09, -0.02, 0.01); // needle
+    const wheel = add(g, new THREE.CylinderGeometry(0.038, 0.038, 0.016, 28), mat('#C9CDD1', { metalness: 0.4 }), 0.122, 0.05, 0); wheel.rotation.z = Math.PI / 2;
+    add(g, new THREE.CylinderGeometry(0.014, 0.014, 0.03, 18), mat(o.accent), 0.03, 0.115, 0); // thread spool
+    add(g, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 18), body, 0.03, 0.131, 0);
+    add(g, new THREE.CylinderGeometry(0.018, 0.018, 0.004, 18), body, 0.03, 0.099, 0);
     return g;
   }
   function laptop() {
-    const g = new THREE.Group(), shell = mat('#2B3036', { metalness: 0.5, roughness: 0.35 });
-    add(g, new THREE.BoxGeometry(0.22, 0.01, 0.15), shell, 0, -0.06, 0.05);
-    const lid = new THREE.Group(); lid.position.set(0, -0.055, -0.025); lid.rotation.x = -0.25; g.add(lid);
-    add(lid, new THREE.BoxGeometry(0.22, 0.14, 0.008), shell, 0, 0.07, 0);
+    const g = new THREE.Group(), shell = mat('#3A4047', { metalness: 0.5, roughness: 0.35 });
+    add(g, new THREE.BoxGeometry(0.24, 0.01, 0.16), shell, 0, -0.06, 0.05);
+    add(g, new THREE.BoxGeometry(0.2, 0.002, 0.09), mat('#23282D'), 0, -0.054, 0.04); // keyboard
+    const lid = new THREE.Group(); lid.position.set(0, -0.055, -0.03); lid.rotation.x = -0.22; g.add(lid);
+    add(lid, new THREE.BoxGeometry(0.24, 0.155, 0.008), shell, 0, 0.078, 0);
     const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d');
     x.fillStyle = '#0A0D0B'; x.fillRect(0, 0, 256, 160); x.font = '13px monospace';
     [['const', 'lab = trace()'], ['if', '(box.isBlack)'], ['  open', '(box)'], ['return', 'notes'], ['//', 'keep what holds']].forEach(([k, v], i) => {
       x.fillStyle = o.accent; x.fillText(k, 12, 26 + i * 26); x.fillStyle = '#E6E8EA'; x.fillText(v, 18 + x.measureText(k).width, 26 + i * 26);
     });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    add(lid, new THREE.PlaneGeometry(0.2, 0.125), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0.07, 0.0045);
-    return g;
-  }
-  // the lab kit: the white coat with the goggles at its collar and the gloves in front
-  function labKit() {
-    const g = new THREE.Group();
-    g.add(labCoat());
-    const gg = goggles(); gg.scale.setScalar(0.75); gg.position.set(0.0, 0.1, 0.03); g.add(gg);
-    const gl = gloves(); gl.scale.setScalar(0.8); gl.position.set(0.075, -0.075, 0.035); gl.rotation.z = -0.3; g.add(gl);
-    return g;
-  }
-  function labCoat() {
-    const s = new THREE.Shape();
-    s.moveTo(-0.05, 0.13); s.lineTo(-0.11, 0.1); s.lineTo(-0.15, -0.03); s.lineTo(-0.12, -0.045); s.lineTo(-0.09, 0.04);
-    s.lineTo(-0.085, -0.15); s.lineTo(0.085, -0.15); s.lineTo(0.09, 0.04); s.lineTo(0.12, -0.045); s.lineTo(0.15, -0.03);
-    s.lineTo(0.11, 0.1); s.lineTo(0.05, 0.13); s.lineTo(0, 0.04); s.lineTo(-0.05, 0.13);
-    const g = new THREE.Group();
-    add(g, extrude(s, 0.012), mat('#F4F4F2', { roughness: 0.7 }));
-    const seam = mat('#C9CDD1');
-    add(g, new THREE.BoxGeometry(0.003, 0.18, 0.003), seam, 0.0, -0.06, 0.011);
-    for (let i = 0; i < 3; i++) add(g, new THREE.SphereGeometry(0.006, 10, 8), seam, 0.012, 0.0 - i * 0.045, 0.012);
-    add(g, new THREE.BoxGeometry(0.04, 0.003, 0.003), seam, -0.05, -0.06, 0.011);
-    add(g, new THREE.CylinderGeometry(0.004, 0.004, 0.07, 8), mat('#2B3036', { metalness: 0.6 }), -0.05, -0.04, 0.012).rotation.z = 0.15; // pen
-    return g;
-  }
-  function goggles() {
-    const g = new THREE.Group(), frame = mat('#2F3B46'), lens = mat('#9FD3F0', { transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.1 });
-    for (const sx of [-1, 1]) {
-      add(g, new THREE.TorusGeometry(0.04, 0.009, 10, 28), frame, sx * 0.048, 0, 0);
-      add(g, new THREE.CircleGeometry(0.04, 28), lens, sx * 0.048, 0, 0.002);
-    }
-    add(g, new THREE.BoxGeometry(0.02, 0.01, 0.01), frame, 0, 0.01, 0);
-    const band = add(g, new THREE.TorusGeometry(0.1, 0.006, 6, 40, Math.PI), mat(o.accent), 0, 0, -0.05); band.rotation.set(Math.PI / 2, 0, 0);
-    return g;
-  }
-  function gloves() {
-    const s = new THREE.Shape();
-    s.moveTo(-0.04, -0.09); s.lineTo(-0.045, 0.02);
-    const finger = (x0, x1, top) => { s.lineTo(x0, top); s.quadraticCurveTo((x0 + x1) / 2, top + 0.02, x1, top); s.lineTo(x1, 0.025); };
-    finger(-0.045, -0.025, 0.07); finger(-0.022, -0.002, 0.095); finger(0.001, 0.021, 0.09); finger(0.024, 0.042, 0.065);
-    s.lineTo(0.045, -0.01); s.lineTo(0.075, 0.03); s.quadraticCurveTo(0.088, 0.02, 0.08, 0.005); s.lineTo(0.045, -0.05); s.lineTo(0.04, -0.09); s.lineTo(-0.04, -0.09);
-    const g = new THREE.Group(), blue = mat('#4A90E2', { roughness: 0.35 });
-    add(g, extrude(s, 0.018), blue, -0.025, 0, 0);
-    const second = add(g, extrude(s, 0.018), blue, 0.03, -0.01, -0.025); second.rotation.z = -0.25;
+    add(lid, new THREE.PlaneGeometry(0.22, 0.137), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0.078, 0.0045);
     return g;
   }
 
-  const items = [climbing(), sewingMachine(), laptop(), labKit()].map((it, i) => {
-    it.userData.spin = (i % 2 ? 1 : -1) * (0.35 + 0.05 * i);
-    it.userData.tilt = (i % 3 - 1) * 0.2;
-    it.scale.setScalar(0.9);
-    scene.add(it); return it;
-  });
-  // a tilted ring: low in front of her (below the face), high behind her
-  const ORBIT_R = 0.62, ORBIT_DEPTH = 0.5, ORBIT_Y = 1.3;
+  // each thing floats in its own spot around her (never through her), turning a little and bobbing
+  const SPOTS = [
+    { make: testTubeRack, x: -0.5, y: 1.45, yaw: 0.45, tilt: 0.12 },
+    { make: sewingMachine, x: 0.5, y: 1.52, yaw: -0.55, tilt: 0.15 },
+    { make: harness, x: -0.52, y: 1.07, yaw: 0.35, tilt: 0.1 },
+    { make: laptop, x: 0.52, y: 1.05, yaw: -0.5, tilt: 0.3 },
+  ];
+  const ITEM_Z = 0.15;
+  let spread = 1; // narrows the spots on tall, narrow frames so nothing leaves the picture
+  const items = SPOTS.map((spot) => { const it = spot.make(); it.scale.setScalar(1.0); scene.add(it); return it; });
   function placeItems(t) {
     items.forEach((it, i) => {
-      const a = (i / items.length) * Math.PI * 2 + t * 0.28;
-      it.position.set(Math.cos(a) * ORBIT_R, ORBIT_Y - Math.sin(a) * 0.2 + Math.sin(t * 0.9 + i) * 0.03, Math.sin(a) * ORBIT_DEPTH);
-      it.rotation.set(it.userData.tilt, t * it.userData.spin + i, Math.sin(t * 0.6 + i) * 0.15);
+      const s = SPOTS[i];
+      it.position.set(s.x * spread, s.y + Math.sin(t * 0.9 + i * 1.7) * 0.025, ITEM_Z);
+      it.rotation.set(s.tilt + Math.sin(t * 0.5 + i) * 0.05, s.yaw + Math.sin(t * 0.35 + i * 2) * 0.35, Math.sin(t * 0.6 + i) * 0.05);
     });
   }
 
@@ -209,8 +184,8 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     aim('LeftArm', 'LeftForeArm', 0.16, -1, 0.04 + breath); aim('RightArm', 'RightForeArm', -0.16, -1, 0.04 + breath);
     aim('LeftForeArm', 'LeftHand', 0.05, -1, 0.18); aim('RightForeArm', 'RightHand', -0.05, -1, 0.18);
     // she looks around: up, down and to the sides, following the things around her
-    const yaw = Math.sin(t * 0.45) * 0.55 + Math.sin(t * 1.1) * 0.08;
-    const pitch = Math.sin(t * 0.33 + 1) * 0.22;
+    const yaw = Math.sin(t * 0.45) * 0.4 + Math.sin(t * 1.1) * 0.06;
+    const pitch = Math.sin(t * 0.33 + 1) * 0.15;
     aim('Head', 'HeadTop_End', 0, 1, -pitch);
     twist('Spine2', yaw * 0.2); twist('Neck', yaw * 0.35); twist('Head', yaw * 0.45);
   }
@@ -219,9 +194,11 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // keep head, shoulders and the orbit in view at any width
-    camera.fov = w / h < 1.2 ? 38 : 30; camera.updateProjectionMatrix();
-    camera.position.set(0, 1.44, w / h < 1.2 ? 2.2 : 1.95); camera.lookAt(target);
+    // head to hips and all four things in view at any width
+    const aspect = w / h;
+    spread = Math.min(1, aspect / 1.78);
+    camera.fov = aspect < 1.2 ? 40 : 30; camera.updateProjectionMatrix();
+    camera.position.set(0, 1.33, aspect < 1.2 ? 2.05 : 1.75); camera.lookAt(target);
   }
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { resize(); renderer.render(scene, camera); }) : null;
   if (ro) ro.observe(container);
