@@ -1,15 +1,14 @@
 /* global matchMedia, window, document, performance, ResizeObserver, IntersectionObserver, requestAnimationFrame, cancelAnimationFrame, setInterval, clearInterval */
-// About scene: Luara (the hero's avatar, from the hips up) looks around while the things she does float
-// around her, one in each corner: a test-tube rack, a sewing machine, a climbing harness and a laptop with
-// code. Built in code from simple shapes, like the hero's desk.
+// About scene: a cut-out photo of Luara (from the waist up) with the things she does floating around her,
+// one in each corner: a test-tube rack, a sewing machine, a climbing harness and a laptop with code.
+// The things are built in code from simple shapes, like the hero's desk.
 //
 // mountAboutScene(THREE, addons, container, opts) -> { destroy }
-// addons: { GLTFLoader, MeshoptDecoder, RoomEnvironment }
+// addons: { RoomEnvironment }
 
 export function mountAboutScene(THREE, addons, container, opts = {}) {
   const o = Object.assign({
-    avatarUrl: '/hero/avatar.glb',
-    avatarHeight: 1.62,
+    photoUrl: '/about/luara.webp',
     accent: '#10b981',
     reducedMotion: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   }, opts);
@@ -125,76 +124,32 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     });
   }
 
-  // ---------- avatar ----------
-  const root = new THREE.Group(); scene.add(root);
-  const bones = {};
-  const bone = (n) => bones['mixamorig' + n] || bones[n];
+  // ---------- photo ----------
+  // a cut-out photo of her (background removed, transparent PNG/WebP) on a plane behind the floating things;
+  // unlit, so it keeps the photo's own colours
+  // tall enough that the bottom edge sits below the frame; nudged right so her face is near the middle
+  const PHOTO_H = 0.88, PHOTO_X = 0.05, PHOTO_Y = 1.25;
   let loaded = false;
-  const _a = V(0, 0, 0), _b = V(0, 0, 0), _cur = V(0, 0, 0), _want = V(0, 0, 0), _dir = V(0, 0, 0);
-  const _q = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _t = new THREE.Quaternion();
-  // point a bone at a direction in her own space (+z forward, +x her left, +y up), blended by w
-  function aim(name, child, x, y, z, w = 1) {
-    const b = bone(name), c = bone(child);
-    if (!b || !c) return;
-    b.getWorldPosition(_a); c.getWorldPosition(_b);
-    _cur.subVectors(_b, _a).normalize();
-    root.getWorldQuaternion(_rq);
-    _want.copy(_dir.set(x, y, z)).normalize().applyQuaternion(_rq);
-    _q.setFromUnitVectors(_cur, _want);
-    b.getWorldQuaternion(_wq); b.parent.getWorldQuaternion(_pq);
-    b.quaternion.slerp(_t.copy(_pq).invert().multiply(_q).multiply(_wq), w);
-    b.updateMatrixWorld(true);
-  }
-  // turn a bone around its own length (local y): how the neck and head turn sideways
-  function twist(name, yaw) {
-    const b = bone(name);
-    if (!b) return;
-    b.quaternion.multiply(_t.setFromAxisAngle(_dir.set(0, 1, 0), yaw));
-    b.updateMatrixWorld(true);
-  }
-
-  new addons.GLTFLoader().setMeshoptDecoder(addons.MeshoptDecoder).loadAsync(o.avatarUrl).then((gltf) => {
-    if (destroyed) return;
-    const model = gltf.scene;
-    model.traverse((c) => {
-      if (c.isBone) { bones[c.name.replace(/[:]/g, '')] = c; c.userData.rest = c.quaternion.clone(); }
-      if (c.isMesh) { c.frustumCulled = false; if (c.material) c.material.envMapIntensity = 0.9; }
-    });
-    const bb = new THREE.Box3().setFromObject(model);
-    const s = o.avatarHeight / (bb.max.y - bb.min.y);
-    model.scale.setScalar(s); model.position.y = -bb.min.y * s;
-    root.add(model); root.updateMatrixWorld(true);
-    const hips = root.worldToLocal(bone('Hips').getWorldPosition(V(0, 0, 0)));
-    model.position.x -= hips.x; model.position.z -= hips.z;
-    if (!bone('HeadTop_End') && bone('Head')) {
-      const head = bone('Head'), end = new THREE.Bone();
-      head.add(end); end.position.copy(head.worldToLocal(head.getWorldPosition(V(0, 0, 0)).add(V(0, 0.2, 0))));
-      end.userData.rest = end.quaternion.clone(); bones.HeadTop_End = end;
-    }
-    root.updateMatrixWorld(true);
-    loaded = true;
-  }).catch((err) => { globalThis.console?.error('about scene: avatar failed to load', err); });
+  const photoMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, depthWrite: false });
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), photoMat);
+  photo.position.set(PHOTO_X, PHOTO_Y, 0); photo.renderOrder = -1; photo.visible = false; scene.add(photo);
+  new THREE.TextureLoader().loadAsync(o.photoUrl).then((tex) => {
+    if (destroyed) { tex.dispose(); return; }
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    photoMat.map = tex; photoMat.needsUpdate = true;
+    photo.scale.set(PHOTO_H * (tex.image.width / tex.image.height), PHOTO_H, 1);
+    photo.visible = true; loaded = true;
+  }).catch((err) => { globalThis.console?.error('about scene: photo failed to load', err); });
 
   function pose(t) {
     placeItems(t);
-    if (!loaded) return;
-    for (const k in bones) bones[k].quaternion.copy(bones[k].userData.rest);
-    root.updateMatrixWorld(true);
-    const breath = Math.sin(t * 1.6) * 0.02;
-    aim('LeftArm', 'LeftForeArm', 0.16, -1, 0.04 + breath); aim('RightArm', 'RightForeArm', -0.16, -1, 0.04 + breath);
-    aim('LeftForeArm', 'LeftHand', 0.05, -1, 0.18); aim('RightForeArm', 'RightHand', -0.05, -1, 0.18);
-    // she looks around: up, down and to the sides, following the things around her
-    const yaw = Math.sin(t * 0.45) * 0.4 + Math.sin(t * 1.1) * 0.06;
-    const pitch = Math.sin(t * 0.33 + 1) * 0.15;
-    aim('Head', 'HeadTop_End', 0, 1, -pitch);
-    twist('Spine2', yaw * 0.2); twist('Neck', yaw * 0.35); twist('Head', yaw * 0.45);
   }
 
   // ---------- loop: only while visible ----------
   function resize() {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h;
-    // head to hips and all four things in view at any width
+    // the photo and all four things in view at any width
     const aspect = w / h;
     spread = Math.min(1, aspect / 1.78);
     camera.fov = aspect < 1.2 ? 40 : 30; camera.updateProjectionMatrix();
@@ -222,7 +177,7 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
   return {
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect();
-      envTex.dispose(); pmrem.dispose(); renderer.dispose(); container.innerHTML = '';
+      envTex.dispose(); pmrem.dispose(); photoMat.map?.dispose(); photoMat.dispose(); renderer.dispose(); container.innerHTML = '';
     },
   };
 }
