@@ -571,7 +571,7 @@ code {
 }
 .about-head { display: flex; flex-direction: column; gap: 0.6rem; }
 .about-kicker { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-.about-lead { margin: 0; font-size: 0.95rem; color: var(--foreground-muted); }
+.about-lead { margin: 0; font-family: var(--font-sans); font-size: 0.95rem; color: var(--foreground-muted); }
 .about-block .arrow-link { font-size: 1rem; }
 /* the scene sits in a framed card with a soft accent glow behind her */
 .about-scene-frame {
