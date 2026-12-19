@@ -14,7 +14,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Me" },
 ];
 
 export function AppHeader({ currentPath }: Props) {
@@ -25,7 +25,6 @@ export function AppHeader({ currentPath }: Props) {
 
   return (
     <Header
-      id="top"
       className="site-header font-mono text-sm border-b px-4 py-2 gap-4"
       direction="row"
       align="center"
