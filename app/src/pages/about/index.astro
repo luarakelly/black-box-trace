@@ -4,7 +4,7 @@ import { AboutHero } from "../../components/about/AboutHero";
 import AboutScene from "../../components/home/about/AboutScene";
 import { TechAndTools } from "../../components/about/TechAndTools";
 import { JourneyAndHobbies } from "../../components/about/JourneyAndHobbies";
-import { WhatIValue } from "../../components/about/WhatIValue";
+import { HelpWith } from "../../components/about/HelpWith";
 ---
 
 <!-- Static sections ship no JS; only the photo scene (the same one as on the home page) is an island. -->
@@ -15,7 +15,7 @@ import { WhatIValue } from "../../components/about/WhatIValue";
   <AboutHero>
     <AboutScene slot="scene" client:visible />
   </AboutHero>
-  <WhatIValue />
+  <HelpWith />
   <JourneyAndHobbies />
   <TechAndTools />
 </BaseLayout>

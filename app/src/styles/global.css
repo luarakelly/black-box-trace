@@ -658,3 +658,8 @@ code {
 .status-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
 .about-hero-media { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
 .about-hero-caption { text-align: center; font-family: var(--font-sans); font-size: 0.85rem; color: var(--foreground-muted); }
+.about-section { font-family: var(--font-sans); display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem; border-bottom: 1px solid var(--border); }
+.about-cards { margin: 0; padding-left: 0; list-style: none; }
+.about-card { height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; }
+.about-card-icon { color: var(--accent); display: inline-flex; }
+.about-card-title { margin: 0; font-size: 1rem; font-weight: 600; }
