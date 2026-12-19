@@ -563,14 +563,24 @@ code {
 /* thin divider between the projects and the articles when they sit side by side */
 @media (min-width: 64rem) { .articles-col { border-left: 1px solid var(--border); padding-left: 2rem; } }
 
-/* two columns divided by a line, only when they sit side by side (the strip is a size container) */
+/* two columns with a wide gutter, only when they sit side by side (the strip is a size container) */
 .about-strip { margin: 0; padding-left: 0; list-style: none; border-top: 1px solid var(--border); container-type: inline-size; }
 @container (min-width: 44rem) {
-  .about-strip > li:first-child { padding-right: 2rem; }
-  .about-strip > li + li { border-left: 1px solid var(--border); padding-left: 2rem; }
+  .about-strip > li:first-child { padding-right: 2.5rem; }
+  .about-strip > li + li { padding-left: 2.5rem; }
 }
+.about-head { display: flex; flex-direction: column; gap: 0.6rem; }
+.about-kicker { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.about-lead { margin: 0; font-size: 0.95rem; color: var(--foreground-muted); }
 .about-block .arrow-link { font-size: 1rem; }
-.about-scene { width: 100%; aspect-ratio: 16 / 10; max-height: 26rem; }
+/* the scene sits in a framed card with a soft accent glow behind her */
+.about-scene-frame {
+  border: 1px solid var(--border); border-radius: 0.9rem; overflow: hidden;
+  background:
+    radial-gradient(ellipse 45% 60% at 50% 55%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    var(--surface-solid);
+}
+.about-scene { width: 100%; aspect-ratio: 16 / 9; max-height: 26rem; }
 
 /* contact form */
 .contact-form { display: flex; flex-direction: column; gap: 0.9rem; }
