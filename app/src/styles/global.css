@@ -573,12 +573,9 @@ code {
 .about-kicker { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .about-lead { margin: 0; font-family: var(--font-sans); font-size: 0.95rem; color: var(--foreground-muted); }
 .about-block .arrow-link { font-size: 1rem; }
-/* the scene sits on a soft accent glow, no border */
+/* the scene sits straight on the page, with only a soft accent glow behind her */
 .about-scene-frame {
-  border-radius: 0.9rem; overflow: hidden;
-  background:
-    radial-gradient(ellipse 45% 60% at 50% 55%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
-    var(--surface-solid);
+  background: radial-gradient(ellipse 45% 60% at 50% 55%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
 }
 .about-scene { width: 100%; aspect-ratio: 16 / 9; max-height: 26rem; }
 
