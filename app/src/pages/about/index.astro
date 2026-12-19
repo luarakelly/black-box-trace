@@ -1,17 +1,20 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { AboutHero } from "../../components/about/AboutHero";
+import AboutScene from "../../components/home/about/AboutScene";
 import { TechAndTools } from "../../components/about/TechAndTools";
 import { JourneyAndHobbies } from "../../components/about/JourneyAndHobbies";
 import { WhatIValue } from "../../components/about/WhatIValue";
 ---
 
-<!-- Static sections (no client-side state), so no client:* directive: they ship no JS. -->
+<!-- Static sections ship no JS; only the photo scene (the same one as on the home page) is an island. -->
 <BaseLayout
   title="About"
-  description="Full-stack developer based in Finland, building systems, tools and infrastructure."
+  description="Full-stack developer based in Helsinki, building web apps, internal tools and local AI prototypes."
 >
-  <AboutHero />
+  <AboutHero>
+    <AboutScene slot="scene" client:visible />
+  </AboutHero>
   <WhatIValue />
   <JourneyAndHobbies />
   <TechAndTools />
