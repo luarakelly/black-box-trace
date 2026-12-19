@@ -687,3 +687,8 @@ code {
   font-family: var(--font-mono); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.3rem;
   color: var(--foreground-muted); background: var(--surface); border: 1px solid var(--border);
 }
+/* closing call to action */
+.about-cta { font-family: var(--font-sans); padding-bottom: 3rem; }
+.about-cta-card { text-align: center; padding: 2.25rem 1.5rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--border); }
+.about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
+[data-theme="light"] .about-cta .btn-accent { color: #ffffff; }
