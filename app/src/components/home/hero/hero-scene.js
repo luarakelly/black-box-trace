@@ -1,5 +1,5 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
-// Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
+// Black Box Trace: The Lab hero scene: Luara is already sitting at her desk, codes,
 // and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
 // then she gets up and walks off, and the camera settles in front of the monitor to read it.
 //
@@ -16,6 +16,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     prompt: 'luara@lab:~$',
     avatarUrl: '/hero/avatar.glb',
     avatarHeight: 1.62,
+    shirtColor: '#9a6650', // brown, like the top in the About photo (a shade deeper, so it doesn't read as skin); the model's shirt texture is white, so this tints it
     githubUser: '',
     // Repos listed as milestones, in this order (names under githubUser). Their description,
     // language and last push are fetched live. If empty, the most recently pushed repos are shown.
@@ -41,8 +42,10 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block' });
-  const fade = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)';
-  renderer.domElement.style.maskImage = fade; renderer.domElement.style.webkitMaskImage = fade;
+  // a wide, shallow oval hung from the top edge (straight top, gently rounded bottom), crossed with a soft
+  // fade at the left and right edges
+  const fade = 'radial-gradient(ellipse 95% 100% at 50% 0%, #000 72%, transparent 100%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent)';
+  Object.assign(renderer.domElement.style, { maskImage: fade, webkitMaskImage: fade, maskComposite: 'intersect', webkitMaskComposite: 'source-in' });
   renderer.domElement.setAttribute('aria-hidden', 'true');
   container.appendChild(renderer.domElement);
 
@@ -268,6 +271,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
       model.traverse((c) => {
         if (c.isBone) { bones[c.name.replace(/[:]/g, '')] = c; c.userData.rest = c.quaternion.clone(); }
         if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false; if (c.material) c.material.envMapIntensity = 0.9; }
+        if (c.isMesh && c.material?.name === 'avaturn_look_1_material') c.material.color.set(o.shirtColor); // her shirt
       });
       // scale to a real height, feet on the floor
       const bb = new THREE.Box3().setFromObject(model);
@@ -381,6 +385,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
   const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2,
     rise0: 12.7, leave0: 13.6, leave1: 15.6, read0: 13.4, read1: 15.4, end: 15.8 };
+  // the scene opens with her already in the chair, hands on the keys; the walk-in and wave are skipped
+  const START = T.sit + 0.5;
   const KEYS_WRIST_Y = 0.83, KEYS_WRIST_Z = -0.42; // where her wrists rest while typing
   // getting up she steps to the left of the chair, then walks off to the left, away from the camera
   const ASIDE = V(-0.45, 0, 0.02), OUT = V(-2.9, 0, 0.6);
@@ -542,7 +548,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     raf = requestAnimationFrame(frame);
   }
   function replay() {
-    cancelAnimationFrame(raf); done = false; start = 0; offset = 0; lastDrawn = -1;
+    cancelAnimationFrame(raf); done = false; start = 0; offset = START; lastDrawn = -1;
     term.style.opacity = '0'; term.style.visibility = 'hidden'; skipBtn.style.display = '';
     if (o.reducedMotion) return finish();
     raf = requestAnimationFrame(frame);
@@ -551,7 +557,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.querySelector('[data-replay]').addEventListener('click', replay);
 
   // first frame: the empty desk while the model downloads
-  pose(0); renderer.render(scene, camera);
+  pose(START); renderer.render(scene, camera);
   const ready = o.reducedMotion
     ? Promise.resolve(finish())
     : loadAvatar().then(() => { if (!destroyed && !done && o.autoplay !== false) replay(); })
@@ -559,7 +565,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   return {
     replay, skip: finish, ready,
-    tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : 0); renderer.render(scene, camera); }, // for testing
+    tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : START); renderer.render(scene, camera); }, // for testing
     renderAt(t, cam, at) { pose(t); if (cam) { camera.position.set(...cam); camera.lookAt(...at); } renderer.render(scene, camera); }, // for testing
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); if (ro) ro.disconnect();

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { ArrowRight } from "lucide-react";
 
 const ACCESS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY;
-const SUBJECTS = ["Job opportunity", "Collaboration", "Question about a project", "Other"];
+const INQUIRY_TYPES = ["General collaboration", "AI engineering", "Job opportunity", "Technical question", "Other"];
 
 type Status = { kind: "idle" | "sending" | "sent" | "error"; text?: string };
 
@@ -34,7 +35,6 @@ export default function ContactForm() {
           from_name: "Black Box Trace contact form",
           name: data.get("name"),
           email: data.get("email"),
-          phone: data.get("phone") || "not given",
           topic,
           title,
           message: data.get("message"),
@@ -55,30 +55,25 @@ export default function ContactForm() {
       <div className="contact-row">
         <label className="field">
           <span className="field-label">Name</span>
-          <input name="name" type="text" required autoComplete="name" maxLength={100} />
+          <input name="name" type="text" required autoComplete="name" maxLength={100} placeholder="Your name" />
         </label>
         <label className="field">
           <span className="field-label">Email</span>
-          <input name="email" type="email" required autoComplete="email" maxLength={200} />
+          <input name="email" type="email" required autoComplete="email" maxLength={200} placeholder="you@example.com" />
         </label>
       </div>
       <div className="contact-row">
         <label className="field">
-          <span className="field-label">Subject</span>
-          <select name="topic" required defaultValue="">
-            <option value="" disabled>Choose one</option>
-            {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+          <span className="field-label">Inquiry Type</span>
+          <select name="topic" required defaultValue={INQUIRY_TYPES[0]}>
+            {INQUIRY_TYPES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </label>
         <label className="field">
-          <span className="field-label">Phone <span className="field-optional">(optional)</span></span>
-          <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
+          <span className="field-label">Subject</span>
+          <input name="title" type="text" required maxLength={150} placeholder="What are you working on?" />
         </label>
       </div>
-      <label className="field">
-        <span className="field-label">Title</span>
-        <input name="title" type="text" required maxLength={150} />
-      </label>
       <label className="field">
         <span className="field-label">Message</span>
         <textarea
@@ -86,16 +81,16 @@ export default function ContactForm() {
           required
           rows={5}
           maxLength={5000}
-          placeholder="Open to work, collaborations and conversations about AI, software and industry."
+          placeholder="Tell me about your project, ideas, or how we can work together…"
         />
       </label>
       <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="contact-foot">
         <button type="submit" className="btn-accent font-mono px-5 rounded-md contact-send" disabled={sending}>
-          {sending ? "Sending…" : "Send message"}
+          {sending ? "Sending…" : <>Send message <ArrowRight size={16} aria-hidden="true" /></>}
         </button>
         <p className={`contact-status text-sm ${status.kind === "error" ? "is-error" : ""}`} role="status" aria-live="polite">
-          {status.text}
+          {status.text ?? "Usually replies within 24h"}
         </p>
       </div>
     </form>

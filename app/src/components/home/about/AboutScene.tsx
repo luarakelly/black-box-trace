@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 type SceneHandle = { destroy(): void };
 
 /**
- * The About scene (head and shoulders, things she does circling her). three.js and the model load only
- * in the browser, once the section is near the viewport.
+ * The About scene (her photo, with the things she does floating around her). three.js and the photo load
+ * only in the browser, once the section is near the viewport.
  */
 export default function AboutScene({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -16,13 +16,11 @@ export default function AboutScene({ className }: { className?: string }) {
     let cancelled = false;
     Promise.all([
       import("three"),
-      import("three/addons/loaders/GLTFLoader.js"),
-      import("three/addons/libs/meshopt_decoder.module.js"),
       import("three/addons/environments/RoomEnvironment.js"),
       import("./about-scene.js"),
-    ]).then(([THREE, { GLTFLoader }, { MeshoptDecoder }, { RoomEnvironment }, { mountAboutScene }]) => {
+    ]).then(([THREE, { RoomEnvironment }, { mountAboutScene }]) => {
       if (cancelled) return;
-      handle = mountAboutScene(THREE, { GLTFLoader, MeshoptDecoder, RoomEnvironment }, el);
+      handle = mountAboutScene(THREE, { RoomEnvironment }, el);
     });
     return () => {
       cancelled = true;
