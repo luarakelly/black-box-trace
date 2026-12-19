@@ -1,5 +1,5 @@
 /* global matchMedia, getComputedStyle, window, document, fetch, localStorage, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
-// Black Box Trace: The Lab hero scene: Luara walks in, waves, sits at her desk, codes,
+// Black Box Trace: The Lab hero scene: Luara is already sitting at her desk, codes,
 // and the camera stops behind her shoulder, close enough to read the terminal summary on her monitor;
 // then she gets up and walks off, and the camera settles in front of the monitor to read it.
 //
@@ -381,6 +381,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   const P0 = V(2.5, 0, -1.1), P1 = V(0.95, 0, 0.3), P2 = V(0.5, 0, -0.02), SEAT = V(0, 0, -0.04);
   const T = { walk1: 2.6, turn: 3.0, waveEnd: 4.9, walk2: 6.0, sit: 7.1, type: 9.6, cam0: 8.9, cam1: 11.2,
     rise0: 12.7, leave0: 13.6, leave1: 15.6, read0: 13.4, read1: 15.4, end: 15.8 };
+  // the scene opens with her already in the chair, hands on the keys; the walk-in and wave are skipped
+  const START = T.sit + 0.5;
   const KEYS_WRIST_Y = 0.83, KEYS_WRIST_Z = -0.42; // where her wrists rest while typing
   // getting up she steps to the left of the chair, then walks off to the left, away from the camera
   const ASIDE = V(-0.45, 0, 0.02), OUT = V(-2.9, 0, 0.6);
@@ -542,7 +544,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     raf = requestAnimationFrame(frame);
   }
   function replay() {
-    cancelAnimationFrame(raf); done = false; start = 0; offset = 0; lastDrawn = -1;
+    cancelAnimationFrame(raf); done = false; start = 0; offset = START; lastDrawn = -1;
     term.style.opacity = '0'; term.style.visibility = 'hidden'; skipBtn.style.display = '';
     if (o.reducedMotion) return finish();
     raf = requestAnimationFrame(frame);
@@ -551,7 +553,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
   term.querySelector('[data-replay]').addEventListener('click', replay);
 
   // first frame: the empty desk while the model downloads
-  pose(0); renderer.render(scene, camera);
+  pose(START); renderer.render(scene, camera);
   const ready = o.reducedMotion
     ? Promise.resolve(finish())
     : loadAvatar().then(() => { if (!destroyed && !done && o.autoplay !== false) replay(); })
@@ -559,7 +561,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   return {
     replay, skip: finish, ready,
-    tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : 0); renderer.render(scene, camera); }, // for testing
+    tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : START); renderer.render(scene, camera); }, // for testing
     renderAt(t, cam, at) { pose(t); if (cam) { camera.position.set(...cam); camera.lookAt(...at); } renderer.render(scene, camera); }, // for testing
     destroy() {
       destroyed = true; cancelAnimationFrame(raf); if (ro) ro.disconnect();
