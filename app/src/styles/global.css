@@ -639,3 +639,56 @@ code {
 .progress-line { display: flex; align-items: center; gap: 0.5rem; }
 .progress-track { flex: 1; height: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 12%, transparent); overflow: hidden; }
 .progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+/* =========================================================
+   ABOUT PAGE
+========================================================= */
+.about-hero { border-bottom: 1px solid var(--border); align-items: center; }
+.about-hero-copy { container-type: inline-size; }
+.about-title {
+  font-family: var(--font-mono); font-size: min(clamp(2.2rem, 1.4rem + 3vw, 3.6rem), 100cqi / 7.5);
+  line-height: 1.1; letter-spacing: -0.03em; font-weight: 500;
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; align-self: flex-start; margin: 0;
+  padding: 0.3rem 0.7rem; border-radius: 0.4rem; font-family: var(--font-sans); font-size: 0.85rem; color: var(--foreground-muted);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.status-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.about-hero-media { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.about-hero-caption { text-align: center; font-family: var(--font-sans); font-size: 0.85rem; color: var(--foreground-muted); }
+.about-section { font-family: var(--font-sans); display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem; border-bottom: 1px solid var(--border); }
+.about-cards { margin: 0; padding-left: 0; list-style: none; }
+.about-card { height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; }
+.about-card-icon { color: var(--accent); display: inline-flex; }
+.about-card-title { margin: 0; font-size: 1rem; font-weight: 600; }
+.about-steps { margin: 0; padding-left: 0; list-style: none; }
+.about-step-num { color: var(--accent); font-family: var(--font-mono); font-weight: 500; margin-right: 0.25rem; }
+/* two columns side by side: the list items are the columns, so the section's own flex layout doesn't apply */
+.about-two-col { display: grid; list-style: none; margin: 0; padding-left: 0; }
+.about-col { display: flex; flex-direction: column; gap: 1.5rem; }
+.hobby-title { display: inline-flex; align-items: center; gap: 0.5rem; }
+/* journey: a dot per year on a thin line; the latest dot is filled and glows */
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline-item { position: relative; padding: 0 0 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before {
+  content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+  border: 1.5px solid var(--foreground-muted); background: var(--background);
+}
+.timeline-item:not(:last-child)::after { content: ""; position: absolute; left: calc(0.3rem - 0.5px); top: 1rem; bottom: 0; width: 1px; background: var(--border); }
+.timeline-item.is-now::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.timeline-title { margin: 0; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; }
+.about-tech { border-bottom: 0; }
+.tech-group { margin: 0; font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.tech-tag {
+  font-family: var(--font-mono); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.3rem;
+  color: var(--foreground-muted); background: var(--surface); border: 1px solid var(--border);
+}
+/* closing call to action */
+.about-cta { font-family: var(--font-sans); padding-bottom: 3rem; }
+.about-cta-card { text-align: center; padding: 2.25rem 1.5rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--border); }
+.about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
+[data-theme="light"] .about-cta .btn-accent { color: #ffffff; }

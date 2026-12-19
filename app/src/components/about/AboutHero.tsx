@@ -1,62 +1,32 @@
-import { Stack, Text } from "@luarakelly/intrinsic-ui";
-import { PagesHeader } from "../shell/page-header/PagesHeader";
-import { TerminalCards } from "../shell/terminal-card/TerminalCards";
+import { Hero, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-const WHOAMI_ROWS = [
-  { key: "name",      value: "Luara Kelly" },
-  { key: "role",      value: "Full-Stack Developer" },
-  { key: "location",  value: "Finland" },
-  { key: "focus",     value: "Systems, Backend, Developer Tools" },
-  { key: "languages", value: "JavaScript, Python, SQL, Java" },
-  { key: "interests", value: "Architecture, Infrastructure, AI, Automation" },
-  { key: "mindset",   value: "Build → Learn → Share → Repeat" },
-];
-
-const whoamiTerminal = (
-  <TerminalCards
-    title={<Text as="span" className="font-mono text-sm">whoami</Text>}
-    contentList={[
-      <Stack key="whoami" gap="2">
-        {WHOAMI_ROWS.map(({ key, value }) => (
-          <Stack key={key} direction="row" gap="2" wrap="nowrap">
-            <Text
-              className="font-mono text-xs text-accent"
-              style={{ flexShrink: 0, minWidth: "6rem" }}
-            >
-              {key}:
-            </Text>
-            <Text className="font-mono text-xs text-muted">
-              {value}
-            </Text>
-          </Stack>
-        ))}
-      </Stack>,
-    ]}
-  />
-);
-
-const heroSubtitle = (
-  <Text as="h1" className="text-4xl">
-    Full-Stack Developer <br />
-    based in <span className="text-accent">Finland.</span>
-  </Text>
-);
-
-const heroDescription = (
-  <Stack gap="4">
-    <Text className="text-body text-base text-muted max-w-sm">
-      I build systems, tools, and infrastructure that optimize my workflow and solve real problems. 
-      I enjoy clean architecture and code that's easy to maintain.
-    </Text>
-  </Stack>
-);
-
-export function AboutHero() {
+/**
+ * Top of the About page: who I am on the left, the same photo scene as the home page on the right.
+ * Hero is an auto-fit grid, so the two columns stack by themselves on narrow screens.
+ * `scene` is the 3D island (AboutScene), passed from the .astro page as a named slot.
+ */
+export function AboutHero({ scene }: { scene?: React.ReactNode }) {
   return (
-    <PagesHeader
-      subtitle={heroSubtitle}
-      description={heroDescription}
-      media={whoamiTerminal}
-    />
+    <Hero minColumnWidth="min(100%, 22rem)" gap="7" className="about-hero py-7">
+      <Stack gap="5" className="about-hero-copy">
+        <p className="about-kicker">02 / About me · Available for work</p>
+        <Text as="h1" className="about-title">
+          From Lab to <span className="nowrap">Systems</span>
+        </Text>
+        <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
+          I help teams build fast full-stack web apps, internal tools, and local AI prototypes. Former lab
+          technician and biology teacher turning complex problems into simple, maintainable software.
+        </Text>
+        <p className="status-pill">
+          <span className="status-dot" aria-hidden="true" />
+          Open for freelance &amp; collaborations
+        </p>
+      </Stack>
+
+      <figure className="about-hero-media">
+        <div className="about-scene-frame">{scene}</div>
+        <figcaption className="about-hero-caption">Based in Helsinki · Building in Public</figcaption>
+      </figure>
+    </Hero>
   );
 }
