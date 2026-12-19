@@ -19,7 +19,7 @@ export function AboutHero({ scene }: { scene?: React.ReactNode }) {
         </Text>
         <p className="status-pill">
           <span className="status-dot" aria-hidden="true" />
-          Open for freelance &amp; collaborations · Helsinki
+          Open for freelance &amp; collaborations
         </p>
       </Stack>
 
