@@ -17,6 +17,15 @@ const blog = defineCollection({
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
     cover: z.string().optional(),
+    coverAlt: z.string().optional(),
+    // the article page (see docs/writing-articles.md)
+    subtitle: z.string().optional(),     // one line under the title
+    category: z.string().optional(),     // e.g. "Projects & Engineering", shown above the title
+    kind: z                             // what sort of article it is, shown next to the category
+      .enum(["project-retrospective", "tutorial", "experiment", "investigation", "notes"])
+      .optional(),
+    // not "layout": Astro reads that frontmatter field as a layout file
+    format: z.enum(["essay", "case-study"]).default("essay"), // essay: one reading column; case-study: contents + wide blocks
   }),
 });
 
