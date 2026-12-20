@@ -1,32 +1,20 @@
 ---
-// Top of an article: back link, category · kind, title, subtitle, date, reading time, author.
+// Top of an article: back link, title, subtitle, date, reading time, author.
 import { ArrowLeft, CalendarDays, Clock, User } from "lucide-react";
 
 import { SITE } from "../../lib/site";
 
-const KIND = {
-  "project-retrospective": "Project Retrospective",
-  tutorial: "Tutorial",
-  experiment: "Experiment",
-  investigation: "Investigation",
-  notes: "Engineering Notes",
-} as const;
-
 type Props = {
   title: string;
   subtitle?: string;
-  category?: string;
-  kind?: keyof typeof KIND;
   date: Date;
   readTime: number;
 };
-const { title, subtitle, category, kind, date, readTime } = Astro.props;
-const kicker = [category, kind && KIND[kind]].filter(Boolean);
+const { title, subtitle, date, readTime } = Astro.props;
 ---
 
 <header class="article-head">
   <a href="/blog/" class="article-back"><ArrowLeft size={16} aria-hidden="true" /> Back to all articles</a>
-  {kicker.length > 0 && <p class="article-kicker">{kicker.join("  ·  ")}</p>}
   <h1 class="article-h1">{title}</h1>
   {subtitle && <p class="article-subtitle">{subtitle}</p>}
   <ul class="article-meta">

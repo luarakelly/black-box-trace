@@ -15,8 +15,6 @@ description: "Used in the blog list and for search engines."
 date: 2026-05-11
 tags: [ui-sdk, dev-tools]
 
-category: "Projects & Engineering"   # optional, shown above the title
-kind: "project-retrospective"        # optional: project-retrospective | tutorial | experiment | investigation | notes
 format: "case-study"                 # essay (default) | case-study
 cover: "/projects/intrinsic-ui.webp" # optional, shown at the top of a case study
 coverAlt: "What the cover shows"

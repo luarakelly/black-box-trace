@@ -14,10 +14,6 @@
 @media (max-width: 64rem) { .is-case-study .article-head { padding-left: 0; } }
 .article-back { display: inline-flex; align-items: center; gap: 0.4rem; width: fit-content; color: var(--accent); font-size: 0.9rem; }
 .article-back:hover { text-decoration: underline; }
-.article-kicker {
-  margin: 0.5rem 0 0; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--accent); white-space: pre-wrap;
-}
 .article-h1 {
   margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
   line-height: 1.1; letter-spacing: -0.02em;

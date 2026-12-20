@@ -26,7 +26,7 @@ export async function getStaticPaths() {
 
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, subtitle, description, category, kind, date, format, cover, coverAlt, project } = post.data;
+const { title, subtitle, description, date, format, cover, coverAlt, project } = post.data;
 
 const projectEntry = project ? await getEntry("projects", project) : undefined;
 const projectLink = projectEntry && { href: `/projects/${projectEntry.id}`, title: projectEntry.data.title };
@@ -40,8 +40,6 @@ const caseStudy = format === "case-study";
     <ArticleHeader
       title={title}
       subtitle={subtitle ?? (caseStudy ? undefined : description)}
-      category={category}
-      kind={kind}
       date={date}
       readTime={readingTime(post.body)}
     />
