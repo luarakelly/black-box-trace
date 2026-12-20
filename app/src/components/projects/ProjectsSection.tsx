@@ -19,6 +19,7 @@ const PROJECTS_PER_PAGE = 6;
 const STATUS_OPTIONS = [
   { label: "All", value: "all" },
   { label: "In Progress", value: "in-progress" },
+  { label: "Shipped", value: "shipped" },
 ] as const;
 
 type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
@@ -26,13 +27,14 @@ type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
 export function ProjectsSection({ projects, allTags }: Props) {
   const [activeStatus, setActiveStatus] = useState<StatusValue>("all");
 
-  // "In Progress" covers both "active" and "in-progress" (the same rule as the page metrics);
-  // the old exact match on "in-progress" never matched any project, which use "active".
+  // "In Progress" covers both "active" and "in-progress"; "Shipped" is a completed project
   const byStatus = useMemo(
     () =>
       activeStatus === "all"
         ? projects
-        : projects.filter((p) => isInProgress(p.status)),
+        : activeStatus === "shipped"
+          ? projects.filter((p) => p.status === "completed")
+          : projects.filter((p) => isInProgress(p.status)),
     [projects, activeStatus]
   );
 
