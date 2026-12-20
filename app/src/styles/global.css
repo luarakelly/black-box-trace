@@ -701,3 +701,4 @@ code {
 .about-cta-card { text-align: center; padding: 2.25rem 1.5rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--border); }
 .about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
 [data-theme="light"] .about-cta .btn-accent { color: #ffffff; }
+.filter-chip { font-family: var(--font-sans); font-size: 0.8125rem; padding-inline: 0.55rem; }

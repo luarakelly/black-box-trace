@@ -97,7 +97,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
                 onClick={() => setActiveStatus(value)}
                 aria-pressed={activeStatus === value}
                 className={[
-                  "font-mono text-xs px-2 border rounded-sm",
+                  "filter-chip text-sm border rounded-md",
                   activeStatus === value
                     ? "text-accent border-accent"
                     : "text-muted",

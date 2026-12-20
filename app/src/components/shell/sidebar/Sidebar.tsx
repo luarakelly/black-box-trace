@@ -97,7 +97,7 @@ export function Sidebar({
                 onClick={() => onTagToggle(tag)}
                 aria-pressed={isActive}
                 className={[
-                  "font-mono text-xs px-2 border rounded-sm",
+                  "filter-chip text-sm border rounded-md",
                   isActive
                     ? "text-accent border-accent"
                     : "text-muted",
