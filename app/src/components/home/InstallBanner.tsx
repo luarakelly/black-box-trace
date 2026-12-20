@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Download } from "lucide-react";
+import { Box, Check, Download } from "lucide-react";
 
 import { Button, Stack, Text } from "@luarakelly/intrinsic-ui";
 
@@ -74,7 +74,10 @@ export function InstallBanner() {
 
   return (
     <section className="install-banner mt-7" aria-labelledby="install-title">
-      <img src="/icons/icon-192.png" alt="" width={72} height={72} className="install-icon" />
+      {/* the app icon, drawn as a solid black tile so the banner's green glow never shows through it */}
+      <span className="install-icon" aria-hidden="true">
+        <Box size={34} strokeWidth={1.6} />
+      </span>
       <Stack gap="2" className="install-copy">
         <Text as="h2" id="install-title" className="install-title">
           Take the Lab with you<span className="text-accent">.</span>
