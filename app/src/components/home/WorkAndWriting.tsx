@@ -1,8 +1,9 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../lib/content";
+import { ArticleRow } from "../shell/article-row/ArticleRow";
 import { ProjectCard, type ProjectCardInfo } from "../shell/project-card/ProjectCard";
 
 /** a featured project on the home page */
@@ -21,9 +22,6 @@ function SectionTitle({ id, title, href, linkLabel }: { id: string; title: strin
     </Stack>
   );
 }
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
 /**
  * Featured projects and the latest articles side by side. Each column has a flex basis, so they
@@ -45,18 +43,7 @@ export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; p
         <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" linkLabel="View all articles" />
         <List gap="0" className="article-list">
           {posts.map((post) => (
-            <li key={post.slug} className="article-row">
-              <a href={`/blog/${post.slug}`} className="article-link">
-                <Stack direction="row" gap="4" wrap="nowrap" className="py-4">
-                  <Stack gap="1" className="article-when font-mono text-xs no-shrink">
-                    <time dateTime={post.date} className="text-accent">{formatDate(post.date)}</time>
-                    <span className="text-muted">{post.readTime} min read</span>
-                  </Stack>
-                  <Text as="h3" className="font-mono text-sm article-title min-w-0 grow">{post.title}</Text>
-                  <ArrowUpRight className="text-accent no-shrink" size={18} aria-hidden="true" />
-                </Stack>
-              </a>
-            </li>
+            <ArticleRow key={post.slug} post={post} />
           ))}
         </List>
       </Section>
