@@ -664,10 +664,29 @@ code {
     max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     transition: top 250ms ease, max-height 250ms ease;
   }
+  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
+    top: calc(var(--header-h, 4rem) + 1.5rem); max-height: calc(100dvh - var(--header-h, 4rem) - 3rem);
+  }
+  .filters-toggle { display: none; }
 }
-@container (min-width: 59.01rem) {
-  body:has(.site-header:not(.is-hidden)) .listing-columns > aside { top: 5.5rem; max-height: calc(100dvh - 7rem); }
+/* Narrow screens, filters above the list: the count, the search and the filters toggle stay pinned at the
+   top (under the site header while it shows) while the list scrolls under them; the filters open below. */
+@container (max-width: 59rem) {
+  .listing-columns > aside {
+    position: sticky; top: 0; z-index: 5; align-self: start;
+    margin-inline: -0.5rem; padding: 0.75rem 0.5rem 1rem;
+    background: var(--background); border-bottom: 1px solid var(--border);
+    max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    transition: top 250ms ease;
+  }
+  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
+    top: var(--header-h, 4rem); max-height: calc(100dvh - var(--header-h, 4rem));
+  }
+  .listing-filters:not([data-open="true"]) { display: none; }
 }
+.filters-toggle { flex-shrink: 0; }
+.filters-chevron { transition: transform 200ms ease; }
+.filters-toggle[aria-expanded="true"] .filters-chevron { transform: rotate(180deg); }
 @container (max-width: 59rem) { .listing-columns { --card-w: calc((100cqi - var(--space-5)) / 2); } }
 /* too narrow for two 16rem cards side by side: one full-width card per row, as on the home page */
 @container (max-width: 33.5rem) { .listing-columns { --card-w: 100cqi; } }
