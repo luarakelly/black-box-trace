@@ -14,6 +14,6 @@ const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
   title="Blog"
   description="Engineering notes from the lab: building systems, full-stack architecture and tools."
 >
-  <BlogHeader articleCount={posts.length} tagCount={allTags.length} />
+  <BlogHeader />
   <BlogSection client:load posts={posts} allTags={allTags} />
 </BaseLayout>
