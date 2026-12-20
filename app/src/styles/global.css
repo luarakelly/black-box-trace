@@ -482,7 +482,7 @@ code {
   --hs-border: rgba(16, 185, 129, 0.67); --hs-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 [data-theme="light"] [data-hero-scene] {
-  --hs-bg: #f3f0e8; --hs-fg: #2b2721; --hs-dim: #8a8273; --hs-soft: #5f584c; --hs-strong: #1f1c17;
+  --hs-bg: #fcfbf8; --hs-fg: #2b2721; --hs-dim: #8a8273; --hs-soft: #5f584c; --hs-strong: #1f1c17;
   --hs-line: #ddd6c8; --hs-ctl: #d6cfc1; --hs-accent: #2f5d4c; --hs-warn: #b45309; --hs-bubble: #faf8f3;
   --hs-border: #ddd6c8; --hs-shadow: 0 10px 30px rgba(60, 45, 20, 0.08);
 }
