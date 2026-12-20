@@ -27,4 +27,6 @@ export default defineConfig(
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  // the service worker runs in its own scope (self, caches, clients), not in a page
+  { files: ["public/sw.js"], languageOptions: { globals: globals.serviceworker } },
 );
