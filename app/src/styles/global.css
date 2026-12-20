@@ -633,7 +633,7 @@ code {
 .card-badge.is-featured { color: #e8b27d; border-color: color-mix(in srgb, #e8b27d 55%, var(--surface-solid)); }
 [data-theme="light"] .card-badge.is-featured { color: #b45309; }
 .project-preview-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
-.projects-header { border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.page-intro { border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
 /* Cards exactly as wide as the featured projects on the home page. There, the projects column takes
    36rem plus 3/5 of what's left of the row (the articles get 20rem plus 2/5, with a space-7 gap between)
    and holds two cards with a space-5 gap. This page's layout is as wide as that row, so the same sum
