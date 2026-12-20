@@ -1,0 +1,10 @@
+---
+// :::quote{cite="…"} — a sentence pulled out of the article to stand on its own.
+type Props = { cite?: string };
+const { cite } = Astro.props;
+---
+
+<figure class="ab-quote">
+  <blockquote><slot /></blockquote>
+  {cite && <figcaption>{cite}</figcaption>}
+</figure>

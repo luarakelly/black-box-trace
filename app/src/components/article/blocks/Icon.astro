@@ -1,0 +1,12 @@
+---
+// A lucide icon by its kebab-case name ("refresh-cw"), for blocks that take icon="…" in an article.
+import { icons } from "lucide-react";
+
+type Props = { name?: string; size?: number; class?: string };
+const { name, size = 22, class: className } = Astro.props;
+const pascal = name?.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
+const LucideIcon = pascal ? icons[pascal as keyof typeof icons] : undefined;
+if (name && !LucideIcon) throw new Error(`Unknown icon "${name}" in an article block (see lucide.dev/icons)`);
+---
+
+{LucideIcon && <LucideIcon size={size} strokeWidth={1.6} aria-hidden="true" className={className} />}

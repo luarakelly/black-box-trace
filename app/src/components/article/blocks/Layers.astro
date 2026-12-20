@@ -1,0 +1,12 @@
+---
+// :::layers{note="…"} — a stack of layers, highest first, numbered from the bottom (LAYER 01 at the
+// bottom), with arrows between. Holds ::layer lines. `note` is a short line beside the stack.
+type Props = { note?: string; title?: string };
+const { note, title } = Astro.props;
+---
+
+<figure class="ab-layers">
+  <ol class="ab-layer-list"><slot /></ol>
+  {note && <figcaption class="ab-layers-note">{note}</figcaption>}
+  {title && <figcaption class="sr-only">{title}</figcaption>}
+</figure>

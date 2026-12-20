@@ -1,0 +1,15 @@
+---
+// ::card[Title]{icon="…" text="One line."} — one point in a :::cards grid.
+import Icon from "./Icon.astro";
+
+type Props = { title?: string; text?: string; icon?: string };
+const { title, text, icon } = Astro.props;
+---
+
+<li class="ab-card">
+  {icon && <Icon name={icon} size={26} class="ab-card-icon" />}
+  <span>
+    <span class="ab-card-title">{title}</span>
+    {text && <span class="ab-card-text">{text}</span>}
+  </span>
+</li>

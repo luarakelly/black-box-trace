@@ -1,0 +1,17 @@
+---
+// :::note[Optional title], :::tip, :::warning — a side remark in a muted box.
+import Icon from "./Icon.astro";
+
+type Props = { tone?: "note" | "tip" | "warning"; title?: string };
+const { tone = "note", title } = Astro.props;
+const ICON = { note: "info", tip: "lightbulb", warning: "triangle-exclamation-point" } as const;
+const LABEL = { note: "Note", tip: "Tip", warning: "Warning" } as const;
+---
+
+<aside class:list={["ab-callout", `is-${tone}`]} aria-label={title ?? LABEL[tone]}>
+  <Icon name={ICON[tone]} size={20} class="ab-callout-icon" />
+  <div>
+    <p class="ab-callout-title">{title ?? LABEL[tone]}</p>
+    <slot />
+  </div>
+</aside>
