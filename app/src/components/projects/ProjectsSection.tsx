@@ -1,24 +1,33 @@
 import { useMemo, useEffect, useState } from "react";
 
-import { Button, List, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
-
+import {
+  Button,
+  Pagination,
+  Section,
+  Stack,
+  Text,
+  useFilter,
+  usePagination,
+  useSearch,
+} from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
 import { isInProgress } from "../../lib/content-utils";
 
-type Project = ProjectCardData & { featured?: boolean };
+type Project = ProjectCardData;
 
 type Props = {
   projects: Project[];
   allTags: string[];
 };
 
-const PROJECTS_PER_PAGE = 6;
+const PROJECTS_PER_PAGE = 4;
 
 const STATUS_OPTIONS = [
   { label: "All", value: "all" },
   { label: "In Progress", value: "in-progress" },
+  { label: "Shipped", value: "shipped" },
 ] as const;
 
 type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
@@ -26,14 +35,15 @@ type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
 export function ProjectsSection({ projects, allTags }: Props) {
   const [activeStatus, setActiveStatus] = useState<StatusValue>("all");
 
-  // "In Progress" covers both "active" and "in-progress" (the same rule as the page metrics);
-  // the old exact match on "in-progress" never matched any project, which use "active".
+  // "In Progress" covers both "active" and "in-progress"; "Shipped" is a completed project
   const byStatus = useMemo(
     () =>
       activeStatus === "all"
         ? projects
-        : projects.filter((p) => isInProgress(p.status)),
-    [projects, activeStatus]
+        : activeStatus === "shipped"
+          ? projects.filter((p) => p.status === "completed")
+          : projects.filter((p) => isInProgress(p.status)),
+    [projects, activeStatus],
   );
 
   const search = useSearch({
@@ -59,84 +69,83 @@ export function ProjectsSection({ projects, allTags }: Props) {
   }, [reset, search.query, filter.active, activeStatus]);
 
   return (
-    <Section
-      responsiveColumns={{
-        base: "1fr",
-        md: "minmax(12rem, 20%) minmax(0, 1fr)",
-      }}
-      gap="6"
-    >
-      <h2 className="sr-only">Projects</h2>
-
-      <Sidebar
-        totalCount={filter.results.length}
-        countLabel="project"
-        search={{
-          value: search.query,
-          onChange: search.setQuery,
-          placeholder: "Search...",
-          label: "Search projects",
-        }}
-        allTags={allTags}
-        activeTags={filter.active}
-        tagsLabel="TECH &amp; TOOLS"
-        onTagToggle={filter.toggle}
-        onClearTags={filter.hasActive ? filter.clear : undefined}
+    // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
+    <div className="listing-layout">
+      <Section
+        columns="var(--layout-cols)"
+        gap="7"
+        className="listing-columns"
       >
-        {/* STATUS — injected via extension slot */}
-        <Stack gap="2">
-          <Text className="font-mono text-xs text-muted">STATUS</Text>
+        <h2 className="sr-only">Projects</h2>
 
-          <Stack direction="row" wrap="wrap" gap="2">
-            {STATUS_OPTIONS.map(({ label, value }) => (
-              <Button
-                key={value}
-                onClick={() => setActiveStatus(value)}
-                aria-pressed={activeStatus === value}
-                className={[
-                  "font-mono text-xs px-2 border rounded-sm",
-                  activeStatus === value
-                    ? "text-accent border-accent"
-                    : "text-muted",
-                ].join(" ")}
-              >
-                {label}
-              </Button>
-            ))}
+        <Sidebar
+          totalCount={filter.results.length}
+          countLabel="project"
+          search={{
+            value: search.query,
+            onChange: search.setQuery,
+            placeholder: "Search...",
+            label: "Search projects",
+          }}
+          allTags={allTags}
+          activeTags={filter.active}
+          tagsLabel="TECH &amp; TOOLS"
+          onTagToggle={filter.toggle}
+          onClearTags={filter.hasActive ? filter.clear : undefined}
+        >
+          {/* STATUS — injected via extension slot */}
+          <Stack gap="2">
+            <Text className="font-mono text-xs text-muted">STATUS</Text>
+
+            <Stack direction="row" wrap="wrap" gap="2">
+              {STATUS_OPTIONS.map(({ label, value }) => (
+                <Button
+                  key={value}
+                  onClick={() => setActiveStatus(value)}
+                  aria-pressed={activeStatus === value}
+                  className={[
+                    "filter-chip text-sm border rounded-md",
+                    activeStatus === value
+                      ? "text-accent border-accent"
+                      : "text-muted",
+                  ].join(" ")}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Stack>
           </Stack>
+        </Sidebar>
+
+        <Stack gap="4">
+          {pagination.paginated.length > 0 ? (
+            <ul className="projects-grid">
+              {pagination.paginated.map((project) => (
+                <li key={project.slug}>
+                  <ProjectCard project={project} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Text className="font-mono text-sm text-muted px-6">
+              No projects match your filters.
+            </Text>
+          )}
+
+          {pagination.totalPages > 1 && (
+            <Pagination
+              currentPage={pagination.page}
+              hasPrevious={pagination.hasPrevious}
+              hasNext={pagination.hasNext}
+              onPrevious={pagination.goPrevious}
+              onNext={pagination.goNext}
+              previousLabel="← Previous"
+              nextLabel="Next →"
+              currentLabel={`${pagination.page} / ${pagination.totalPages}`}
+            />
+          )}
         </Stack>
-      </Sidebar>
-
-      <Stack gap="4">
-        {pagination.paginated.length > 0 ? (
-          <List gap="4">
-            {pagination.paginated.map((project) => (
-              <li key={project.slug}>
-                <ProjectCard project={project} />
-              </li>
-            ))}
-          </List>
-        ) : (
-          <Text
-            className="font-mono text-sm text-muted px-6"
-          >
-            No projects match your filters.
-          </Text>
-        )}
-
-        {pagination.totalPages > 1 && (
-          <Pagination
-            currentPage={pagination.page}
-            hasPrevious={pagination.hasPrevious}
-            hasNext={pagination.hasNext}
-            onPrevious={pagination.goPrevious}
-            onNext={pagination.goNext}
-            previousLabel="← Previous"
-            nextLabel="Next →"
-            currentLabel={`${pagination.page} / ${pagination.totalPages}`}
-          />
-        )}
-      </Stack>
-    </Section>
+      </Section>
+    </div>
   );
 }

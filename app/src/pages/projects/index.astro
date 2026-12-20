@@ -2,45 +2,28 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { ProjectsHeader } from "../../components/projects/ProjectsHeader";
 import { ProjectsSection } from "../../components/projects/ProjectsSection";
-import { getProjects, getPublishedPosts } from "../../lib/content";
-import { isInProgress, projectProgress } from "../../lib/content-utils";
+import { getProjects } from "../../lib/content";
 
-const posts = await getPublishedPosts();
-
-const projects = (await getProjects()).map((p) => {
-  const related = posts.filter((post) => post.data.project === p.id);
-  const lastUpdate = related.map((post) => post.data.date).sort((a, b) => b.getTime() - a.getTime())[0];
-  return {
+const projects = (await getProjects()).map((p) => ({
   slug: p.id,
   title: p.data.title,
   description: p.data.description,
   status: p.data.status,
-  startedAt: p.data.startedAt.toISOString(),
   stack: p.data.stack,
   github: p.data.github,
   demo: p.data.demo,
   featured: p.data.featured,
   cover: p.data.cover,
-  stepsDone: projectProgress(p.data.steps, related.map((post) => post.data.stepId)).steps.filter((s) => s.done).length,
-  stepsTotal: p.data.steps.length,
-  lastUpdate: lastUpdate?.toISOString(),
-  };
-});
+}));
 
 const allTags = [...new Set(projects.flatMap((p) => p.stack))].sort();
 
-const metrics = {
-  total: projects.length,
-  inProgress: projects.filter((p) => isInProgress(p.status)).length,
-  shipped: projects.filter((p) => p.status === "completed").length,
-  experiments: projects.filter((p) => p.status === "planning").length,
-};
 ---
 
 <BaseLayout
   title="Projects"
   description="Projects I'm working on, have shipped, or am experimenting with."
 >
-  <ProjectsHeader metrics={metrics} />
+  <ProjectsHeader />
   <ProjectsSection client:load projects={projects} allTags={allTags} />
 </BaseLayout>

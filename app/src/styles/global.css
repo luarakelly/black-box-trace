@@ -536,7 +536,13 @@ code {
 .project-card:hover .project-preview img { transform: scale(1.03); }
 /* card descriptions: two lines at most */
 .clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.clamp-1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* one line of chips; when they don't fit the card, the row scrolls sideways */
+.tech-chips {
+  display: flex; flex-wrap: nowrap; gap: 0.35rem; margin: 0; padding: 0 0 0.25rem; list-style: none;
+  overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb, var(--border)) transparent;
+}
+.tech-chips li { flex-shrink: 0; white-space: nowrap; }
 .tech-chips li {
   padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem;
   color: var(--foreground-muted); background: color-mix(in srgb, var(--foreground) 7%, transparent);
@@ -615,30 +621,52 @@ code {
 /* =========================================================
    PROJECTS PAGE CARDS
 ========================================================= */
-.project-row { overflow: hidden; }
-.project-row-media { flex: 1 1 15rem; max-width: 100%; display: block; padding: 1rem; align-self: flex-start; }
-.project-row-media img {
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top;
-  border-radius: 0.5rem; border: 1px solid var(--border);
+/* status badges on the image's top-left corner: in progress (accent), shipped (neutral), featured (amber);
+   solid backgrounds so they read on any screenshot */
+.card-badges { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.card-badge {
+  padding: 0.1rem 0.5rem; border-radius: 0.35rem; font-size: 0.7rem; font-family: var(--font-mono); white-space: nowrap;
+  color: var(--foreground); background: var(--surface-solid); border: 1px solid var(--border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
-.project-row-placeholder { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 0.5rem; color: var(--accent); background: var(--surface-solid); border: 1px solid var(--border); }
-.project-row-body { flex: 3 1 20rem; min-width: 0; }
-.project-row-meta { flex: 1 1 15rem; min-width: 0; box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
-.project-row-title { color: inherit; }
-.project-row-title:hover { color: var(--accent); }
-.status-badge {
-  align-self: flex-start;
-  padding: 0.05rem 0.5rem; border-radius: 0.35rem; font-size: 0.7rem; font-family: var(--font-mono); white-space: nowrap;
-  color: var(--foreground-muted); border: 1px solid var(--border);
+.card-badge.is-progress { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--surface-solid)); }
+.card-badge.is-featured { color: #e8b27d; border-color: color-mix(in srgb, #e8b27d 55%, var(--surface-solid)); }
+[data-theme="light"] .card-badge.is-featured { color: #b45309; }
+.project-preview-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
+.page-intro { border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+/* Projects and blog pages: the same proportions as the home page's "featured projects | latest articles"
+   row. There, the projects take 36rem plus 3/5 of what's left of the row and the articles 20rem plus 2/5,
+   with a space-7 gap between; the projects column holds two cards with a space-5 gap. These pages' layout
+   is as wide as that row, so the same sums work here, measured against it (100cqi): the filters column is
+   as wide as the latest articles, and a card as wide as a featured card. When the home columns stack,
+   the filters go on top, a card is half the row, and on phones a card is the full row. */
+.listing-layout { container-type: inline-size; }
+.listing-columns {
+  --card-w: calc((36rem + (100cqi - 56rem - var(--space-7)) * 0.6 - var(--space-5)) / 2);
+  --side-w: calc(20rem + (100cqi - 56rem - var(--space-7)) * 0.4);
+  --layout-cols: minmax(0, 1fr);
 }
-.status-active, .status-in-progress { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.project-meta { display: grid; gap: 0.5rem; margin: 0; font-size: 0.8rem; font-family: var(--font-mono); }
-.project-meta-row { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.5rem; }
-.project-meta dt { color: var(--foreground-muted); }
-.project-meta dd { margin: 0; white-space: nowrap; }
-.progress-line { display: flex; align-items: center; gap: 0.5rem; }
-.progress-track { flex: 1; height: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 12%, transparent); overflow: hidden; }
-.progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.projects-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-w)), var(--card-w))); gap: var(--space-5);
+  margin: 0; padding: 0; list-style: none;
+}
+@container (min-width: 59.01rem) { .listing-columns { --layout-cols: var(--side-w) minmax(0, 1fr); } }
+/* Side by side, the filters column stays put once it reaches the top while the list scrolls, and leaves
+   with the list's end (sticky inside the grid). It sits under the site header while that is showing,
+   near the top when the header slides away, and scrolls on its own only if it is taller than the screen. */
+@container (min-width: 59.01rem) {
+  .listing-columns > aside {
+    position: sticky; top: 1.5rem; align-self: start;
+    max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    transition: top 250ms ease, max-height 250ms ease;
+  }
+}
+@container (min-width: 59.01rem) {
+  body:has(.site-header:not(.is-hidden)) .listing-columns > aside { top: 5.5rem; max-height: calc(100dvh - 7rem); }
+}
+@container (max-width: 59rem) { .listing-columns { --card-w: calc((100cqi - var(--space-5)) / 2); } }
+/* too narrow for two 16rem cards side by side: one full-width card per row, as on the home page */
+@container (max-width: 33.5rem) { .listing-columns { --card-w: 100cqi; } }
 
 /* =========================================================
    ABOUT PAGE
@@ -657,7 +685,6 @@ code {
 }
 .status-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
 .about-hero-media { margin: 0; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
-.about-hero-caption { text-align: center; font-family: var(--font-sans); font-size: 0.85rem; color: var(--foreground-muted); }
 .about-section { font-family: var(--font-sans); display: flex; flex-direction: column; gap: 1.5rem; padding-block: 2.5rem; border-bottom: 1px solid var(--border); }
 .about-cards { margin: 0; padding-left: 0; list-style: none; }
 .about-card { height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; }
@@ -692,3 +719,6 @@ code {
 .about-cta-card { text-align: center; padding: 2.25rem 1.5rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--border); }
 .about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
 [data-theme="light"] .about-cta .btn-accent { color: #ffffff; }
+.filter-chip { font-family: var(--font-sans); font-size: 0.8125rem; padding-inline: 0.55rem; }
+.article-title-lg { font-size: 1rem; font-weight: 500; }
+.article-tags { padding-top: 0.15rem; }
