@@ -401,6 +401,8 @@ code {
   transition: background 150ms ease, transform 150ms ease;
 }
 .btn-accent:hover { background: var(--accent-hover); }
+/* light theme: off-white text on the deep green */
+[data-theme="light"] .btn-accent { color: #fcfbf8; }
 .btn-accent:active, .btn-ghost:active { transform: scale(0.98); }
 .btn-ghost {
   display: inline-flex; align-items: center; min-height: 2.9rem;
@@ -615,7 +617,7 @@ code {
   box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 .contact-send:hover { box-shadow: 0 2px 12px color-mix(in srgb, var(--accent) 25%, transparent); }
-[data-theme="light"] .contact-send { color: #ffffff; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 15%, transparent); }
+[data-theme="light"] .contact-send { color: #fcfbf8; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 15%, transparent); }
 .contact-send:disabled { opacity: 0.6; cursor: progress; }
 .contact-status { margin: 0; font-family: var(--font-sans); color: var(--foreground-muted); }
 .contact-status.is-error { color: var(--danger); }
@@ -720,7 +722,6 @@ code {
 .about-cta { font-family: var(--font-sans); padding-bottom: 3rem; }
 .about-cta-card { text-align: center; padding: 2.25rem 1.5rem; border-radius: 0.9rem; background: var(--surface); border: 1px solid var(--border); }
 .about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
-[data-theme="light"] .about-cta .btn-accent { color: #ffffff; }
 .filter-chip { font-family: var(--font-sans); font-size: 0.8125rem; padding-inline: 0.55rem; }
 .article-title-lg { font-size: 1rem; font-weight: 500; }
 .article-tags { padding-top: 0.15rem; }
@@ -748,4 +749,3 @@ code {
 .install-action { flex: 0 1 auto; align-items: flex-start; max-width: 22rem; }
 .install-help { margin: 0; color: var(--foreground-muted); line-height: 1.5; }
 .install-done { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.9rem; }
-[data-theme="light"] .install-banner .btn-accent { color: #ffffff; }
