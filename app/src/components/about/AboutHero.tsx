@@ -24,7 +24,6 @@ export function AboutHero({ scene }: { scene?: React.ReactNode }) {
 
       <figure className="about-hero-media">
         <div className="about-scene-frame">{scene}</div>
-        <figcaption className="about-hero-caption">Based in Helsinki · Building in Public</figcaption>
       </figure>
     </Hero>
   );
