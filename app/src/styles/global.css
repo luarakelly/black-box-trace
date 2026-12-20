@@ -727,3 +727,23 @@ code {
    OFFLINE PAGE (shown by the service worker)
 ========================================================= */
 .offline-page { display: grid; gap: 1rem; justify-items: start; padding-block: 5rem 6rem; max-width: 40rem; font-family: var(--font-sans); }
+
+/* =========================================================
+   HOME: INSTALL THE APP BANNER
+========================================================= */
+.install-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem;
+  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border-radius: 0.9rem; font-family: var(--font-sans);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
+    var(--surface);
+}
+.install-icon { width: 4.5rem; height: 4.5rem; border-radius: 1rem; flex-shrink: 0; box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 18%, transparent); }
+.install-copy { flex: 1 1 22rem; min-width: 0; }
+.install-title { margin: 0; font-family: var(--font-mono); font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
+.install-notes { margin: 0; color: var(--accent); }
+.install-action { flex: 0 1 auto; align-items: flex-start; max-width: 22rem; }
+.install-help { margin: 0; color: var(--foreground-muted); line-height: 1.5; }
+.install-done { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.9rem; }
+[data-theme="light"] .install-banner .btn-accent { color: #ffffff; }
