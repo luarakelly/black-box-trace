@@ -742,6 +742,11 @@ code {
     radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 55%),
     var(--surface);
 }
+/* light theme: the green glow fades into the page's beige, not the off-white of the cards */
+[data-theme="light"] .install-banner {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 14%, var(--background)), var(--background) 55%);
+}
 .install-icon { width: 4.5rem; height: 4.5rem; border-radius: 1rem; flex-shrink: 0; box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 18%, transparent); }
 .install-copy { flex: 1 1 22rem; min-width: 0; }
 .install-title { margin: 0; font-family: var(--font-mono); font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
