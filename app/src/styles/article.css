@@ -31,9 +31,9 @@
 .article-toc-col { grid-area: toc; }
 .article-body { grid-area: body; }
 .article-aside { grid-area: aside; }
-/* narrower: the right column moves under the article */
+/* laptops: the same three columns, the side ones narrower */
 @media (max-width: 80rem) {
-  .article-grid { grid-template-columns: 11rem minmax(0, var(--measure)); grid-template-areas: ". head" "toc body" ". aside"; }
+  .article-grid { grid-template-columns: 9.5rem minmax(0, var(--measure)) 12rem; column-gap: 2rem; }
 }
 /* phones and tablets: one column, the contents (collapsed) above the article */
 @media (max-width: 64rem) {
@@ -226,6 +226,7 @@ body:has(.site-header.is-hidden) .article-aside { top: 1.5rem; }
 .article-aside-link.is-project { justify-content: flex-start; }
 .article-aside-link svg { flex-shrink: 0; color: var(--accent); }
 .article-aside-link:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-@media (max-width: 80rem) {
+/* phones and tablets: under the article */
+@media (max-width: 64rem) {
   .article-aside { position: static; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 }
