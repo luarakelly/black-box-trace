@@ -3,7 +3,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { ProjectsHeader } from "../../components/projects/ProjectsHeader";
 import { ProjectsSection } from "../../components/projects/ProjectsSection";
 import { getProjects } from "../../lib/content";
-import { isInProgress } from "../../lib/content-utils";
 
 const projects = (await getProjects()).map((p) => ({
   slug: p.id,
@@ -19,19 +18,12 @@ const projects = (await getProjects()).map((p) => ({
 
 const allTags = [...new Set(projects.flatMap((p) => p.stack))].sort();
 
-const metrics = {
-  total: projects.length,
-  inProgress: projects.filter((p) => isInProgress(p.status)).length,
-  shipped: projects.filter((p) => p.status === "completed").length,
-  experiments: projects.filter((p) => p.status === "planning").length,
-};
-
 ---
 
 <BaseLayout
   title="Projects"
   description="Projects I'm working on, have shipped, or am experimenting with."
 >
-  <ProjectsHeader metrics={metrics} />
+  <ProjectsHeader />
   <ProjectsSection client:load projects={projects} allTags={allTags} />
 </BaseLayout>
