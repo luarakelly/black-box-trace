@@ -722,3 +722,8 @@ code {
 .filter-chip { font-family: var(--font-sans); font-size: 0.8125rem; padding-inline: 0.55rem; }
 .article-title-lg { font-size: 1rem; font-weight: 500; }
 .article-tags { padding-top: 0.15rem; }
+
+/* =========================================================
+   OFFLINE PAGE (shown by the service worker)
+========================================================= */
+.offline-page { display: grid; gap: 1rem; justify-items: start; padding-block: 5rem 6rem; max-width: 40rem; font-family: var(--font-sans); }

@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<!-- Shown by the service worker when a page you haven't opened before can't load without a connection. -->
+<BaseLayout title="Offline" description="You're offline.">
+  <section class="offline-page">
+    <h1 class="about-title">You're offline<span class="text-accent">.</span></h1>
+    <p class="text-muted">
+      This page hasn't been saved on this device yet. Pages and articles you've already opened still work;
+      everything else comes back with your connection.
+    </p>
+    <a href="/" class="arrow-link">Back to the home page →</a>
+  </section>
+</BaseLayout>
