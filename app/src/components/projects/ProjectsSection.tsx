@@ -1,7 +1,15 @@
 import { useMemo, useEffect, useState } from "react";
 
-import { Button, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
-
+import {
+  Button,
+  Pagination,
+  Section,
+  Stack,
+  Text,
+  useFilter,
+  usePagination,
+  useSearch,
+} from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
@@ -35,7 +43,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
         : activeStatus === "shipped"
           ? projects.filter((p) => p.status === "completed")
           : projects.filter((p) => isInProgress(p.status)),
-    [projects, activeStatus]
+    [projects, activeStatus],
   );
 
   const search = useSearch({
@@ -61,85 +69,83 @@ export function ProjectsSection({ projects, allTags }: Props) {
   }, [reset, search.query, filter.active, activeStatus]);
 
   return (
-    <Section
-      responsiveColumns={{
-        base: "1fr",
-        md: "minmax(12rem, 20%) minmax(0, 1fr)",
-      }}
-      gap="6"
-      className="projects-layout"
-    >
-      <h2 className="sr-only">Projects</h2>
-
-      <Sidebar
-        totalCount={filter.results.length}
-        countLabel="project"
-        search={{
-          value: search.query,
-          onChange: search.setQuery,
-          placeholder: "Search...",
-          label: "Search projects",
-        }}
-        allTags={allTags}
-        activeTags={filter.active}
-        tagsLabel="TECH &amp; TOOLS"
-        onTagToggle={filter.toggle}
-        onClearTags={filter.hasActive ? filter.clear : undefined}
+    // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
+    <div className="listing-layout">
+      <Section
+        columns="var(--layout-cols)"
+        gap="7"
+        className="listing-columns"
       >
-        {/* STATUS — injected via extension slot */}
-        <Stack gap="2">
-          <Text className="font-mono text-xs text-muted">STATUS</Text>
+        <h2 className="sr-only">Projects</h2>
 
-          <Stack direction="row" wrap="wrap" gap="2">
-            {STATUS_OPTIONS.map(({ label, value }) => (
-              <Button
-                key={value}
-                onClick={() => setActiveStatus(value)}
-                aria-pressed={activeStatus === value}
-                className={[
-                  "filter-chip text-sm border rounded-md",
-                  activeStatus === value
-                    ? "text-accent border-accent"
-                    : "text-muted",
-                ].join(" ")}
-              >
-                {label}
-              </Button>
-            ))}
+        <Sidebar
+          totalCount={filter.results.length}
+          countLabel="project"
+          search={{
+            value: search.query,
+            onChange: search.setQuery,
+            placeholder: "Search...",
+            label: "Search projects",
+          }}
+          allTags={allTags}
+          activeTags={filter.active}
+          tagsLabel="TECH &amp; TOOLS"
+          onTagToggle={filter.toggle}
+          onClearTags={filter.hasActive ? filter.clear : undefined}
+        >
+          {/* STATUS — injected via extension slot */}
+          <Stack gap="2">
+            <Text className="font-mono text-xs text-muted">STATUS</Text>
+
+            <Stack direction="row" wrap="wrap" gap="2">
+              {STATUS_OPTIONS.map(({ label, value }) => (
+                <Button
+                  key={value}
+                  onClick={() => setActiveStatus(value)}
+                  aria-pressed={activeStatus === value}
+                  className={[
+                    "filter-chip text-sm border rounded-md",
+                    activeStatus === value
+                      ? "text-accent border-accent"
+                      : "text-muted",
+                  ].join(" ")}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Stack>
           </Stack>
+        </Sidebar>
+
+        <Stack gap="4">
+          {pagination.paginated.length > 0 ? (
+            <ul className="projects-grid">
+              {pagination.paginated.map((project) => (
+                <li key={project.slug}>
+                  <ProjectCard project={project} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Text className="font-mono text-sm text-muted px-6">
+              No projects match your filters.
+            </Text>
+          )}
+
+          {pagination.totalPages > 1 && (
+            <Pagination
+              currentPage={pagination.page}
+              hasPrevious={pagination.hasPrevious}
+              hasNext={pagination.hasNext}
+              onPrevious={pagination.goPrevious}
+              onNext={pagination.goNext}
+              previousLabel="← Previous"
+              nextLabel="Next →"
+              currentLabel={`${pagination.page} / ${pagination.totalPages}`}
+            />
+          )}
         </Stack>
-      </Sidebar>
-
-      <Stack gap="4">
-        {pagination.paginated.length > 0 ? (
-          <ul className="projects-grid">
-            {pagination.paginated.map((project) => (
-              <li key={project.slug}>
-                <ProjectCard project={project} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Text
-            className="font-mono text-sm text-muted px-6"
-          >
-            No projects match your filters.
-          </Text>
-        )}
-
-        {pagination.totalPages > 1 && (
-          <Pagination
-            currentPage={pagination.page}
-            hasPrevious={pagination.hasPrevious}
-            hasNext={pagination.hasNext}
-            onPrevious={pagination.goPrevious}
-            onNext={pagination.goNext}
-            previousLabel="← Previous"
-            nextLabel="Next →"
-            currentLabel={`${pagination.page} / ${pagination.totalPages}`}
-          />
-        )}
-      </Stack>
-    </Section>
+      </Section>
+    </div>
   );
 }

@@ -46,13 +46,9 @@ export function BlogSection({ posts, allTags }: Props) {
   }, [reset, search.query, filter.active]);
 
   return (
-    <Section
-      responsiveColumns={{
-        base: "1fr",
-        md: "minmax(12rem, 20%) minmax(0, 1fr)",
-      }}
-      gap="6"
-    >
+    // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
+    <div className="listing-layout">
+      <Section columns="var(--layout-cols)" gap="7" className="listing-columns">
       <h2 className="sr-only">Articles</h2>
 
       <Sidebar
@@ -99,5 +95,6 @@ export function BlogSection({ posts, allTags }: Props) {
         )}
       </Stack>
     </Section>
+    </div>
   );
 }
