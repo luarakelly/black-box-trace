@@ -14,7 +14,7 @@ type Props = {
   allTags: string[];
 };
 
-const PROJECTS_PER_PAGE = 6;
+const PROJECTS_PER_PAGE = 4;
 
 const STATUS_OPTIONS = [
   { label: "All", value: "all" },
