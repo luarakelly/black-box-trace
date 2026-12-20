@@ -18,7 +18,7 @@ export type ProjectCardInfo = {
   live?: string;
   video?: string;
   github?: string;
-  /** small labels above the title, e.g. "In progress", "Featured" */
+  /** small labels on the image's top-left corner, e.g. "In progress", "Featured" */
   badges?: { label: string; tone: "progress" | "shipped" | "featured" }[];
 };
 
@@ -27,7 +27,8 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 /**
  * A project as a card: preview image, title, a two-line description, tech chips, and a footer with
  * icon links and "Explore project". Used for the featured projects on the home page and on the projects page.
- * The tech chips stay on one line and scroll sideways when they don't fit.
+ * The title keeps to one line and the description to two; the tech chips stay on one line and scroll
+ * sideways when they don't fit.
  */
 export function ProjectCard({ project }: { project: ProjectCardInfo }) {
   const isExternal = /^https?:/.test(project.href);
@@ -41,8 +42,7 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
             <Code2 size={40} strokeWidth={1.25} />
           </span>
         )}
-      </div>
-      <Stack gap="3" className="px-4 pt-4 grow">
+        {/* status badges sit on the image, in its top-left corner */}
         {project.badges && project.badges.length > 0 && (
           <ul className="card-badges" aria-label="Status">
             {project.badges.map((b) => (
@@ -50,7 +50,9 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
             ))}
           </ul>
         )}
-        <Text as="h3" className="font-mono text-lg font-medium">{project.title}</Text>
+      </div>
+      <Stack gap="3" className="px-4 pt-4 grow">
+        <Text as="h3" className="font-mono text-lg font-medium clamp-1" title={project.title}>{project.title}</Text>
         <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
         <ul className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
