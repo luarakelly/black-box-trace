@@ -1,0 +1,11 @@
+---
+// :::pipeline — steps in order, left to right (top to bottom on phones), with arrows between.
+// Holds ::step lines.
+type Props = { title?: string };
+const { title } = Astro.props;
+---
+
+<figure class="ab-pipeline">
+  <ol class="ab-layer-list"><slot /></ol>
+  {title && <figcaption class="ab-caption">{title}</figcaption>}
+</figure>

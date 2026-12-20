@@ -4,12 +4,16 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
 import mdx from '@astrojs/mdx';
+import remarkDirective from 'remark-directive';
+
+import remarkArticleBlocks from './src/lib/article/remark-article-blocks.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://engineering-journal.lua-kellly.workers.dev',
 
-  integrations: [react(), mdx()],
+  // articles: :::blocks in Markdown become article components (src/components/article/blocks)
+  integrations: [react(), mdx({ remarkPlugins: [remarkDirective, remarkArticleBlocks] })],
 
   vite: {
     // Pre-bundle everything the islands load, including what the 3D scenes import lazily. Otherwise the dev

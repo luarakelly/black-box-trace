@@ -1,0 +1,30 @@
+---
+// Top of an article: back link, title, subtitle, date, reading time, author.
+import { ArrowLeft, CalendarDays, Clock, User } from "lucide-react";
+
+import { SITE } from "../../lib/site";
+
+type Props = {
+  title: string;
+  subtitle?: string;
+  date: Date;
+  readTime: number;
+};
+const { title, subtitle, date, readTime } = Astro.props;
+---
+
+<header class="article-head">
+  <a href="/blog/" class="article-back"><ArrowLeft size={16} aria-hidden="true" /> Back to all articles</a>
+  <h1 class="article-h1">{title}</h1>
+  {subtitle && <p class="article-subtitle">{subtitle}</p>}
+  <ul class="article-meta">
+    <li>
+      <CalendarDays size={15} aria-hidden="true" />
+      <time datetime={date.toISOString()}>
+        {date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+      </time>
+    </li>
+    <li><Clock size={15} aria-hidden="true" /> {readTime} min read</li>
+    <li><User size={15} aria-hidden="true" /> By {SITE.owner}</li>
+  </ul>
+</header>

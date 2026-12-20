@@ -1,5 +1,6 @@
 ---
 title: "intrinsic-ui"
+subtitle: "Designing a UI library around structure, not style."
 description: "A personal UI library built around structure, composition, and the idea that solving a problem once should be enough."
 date: 2026-05-11
 tags:
@@ -11,75 +12,112 @@ featured: true
 draft: false
 ---
 
-## Why I Built It
-
-This UI library started from a very practical problem.
+## Introduction
 
 Every time I started a new project, I found myself rebuilding the same things: responsive containers, search and filtering logic, pagination — the kind of work that feels productive but is really just repetition.
-I tried using existing UI frameworks and component libraries, but they often ended up being too opinionated about visual style. In other cases, I had to fight the framework to get the behavior I wanted. Most of them also ship hundreds of components and countless configuration options, which introduces more decisions than I actually want to make at the start of a project.
-Over time, I realized that the energy I was spending searching for a “better” solution could instead go into building my own — something aligned with the way I naturally think about interfaces.
 
-The goal was never to build a large component catalog. It was to create a small, focused set of primitives and semantic wrappers that make interface development predictable and easy to reason about. The emphasis is not on visual appearance, but on structural clarity — a foundation that can support many different designs without changing.
-Alongside the components, I also built a set of reusable hooks so that interactive patterns are just as composable as layout primitives.
+I tried existing UI frameworks and component libraries, but they were often too opinionated about visual style, or I had to fight them to get the behavior I wanted. Most of them also ship hundreds of components and countless configuration options — more decisions than I want to make at the start of a project.
 
----
+Over time, I realized that the energy I was spending searching for a "better" solution could instead go into building my own, aligned with the way I naturally think about interfaces.
 
-## How It's Structured
+::::compare
+:::side[The Problem]{tone="problem" subtitle="Starting from scratch"}
+- Responsive layout
+- Search logic
+- Pagination
+- Filtering
+:::
+:::side[The Approach]{tone="approach" subtitle="Build reusable foundations"}
+- Layout primitives
+- Semantic wrappers
+- Reusable patterns
+- Shared hooks
+:::
+::::
 
-The library is organized into four layers: **CSS Tokens → Primitives → Semantic Wrappers → Patterns**
+The goal was never a large component catalog. It was a small, focused set of primitives and semantic wrappers that make interface development predictable and easy to reason about — a foundation that can support many different designs without changing. Alongside the components, I built reusable hooks, so interactive patterns are just as composable as layout primitives.
 
-CSS Tokens: define the design vocabulary: spacing, typography scale, radius, browser reset, and other foundational values. Everything else in the system references these tokens, ensuring consistency across the entire UI.
+## The Architecture
 
-Primitives: are the foundational building blocks: `Flex`, `Stack`, `Grid`, `Button`, `Input`, `Text`. They focus on layout and base behavior only, without enforcing visual opinions. Their goal is to be predictable, flexible, and reusable in any context.
+I organized intrinsic-ui into four layers, each with a clear responsibility:
 
-Semantic Wrappers: include components like `Header`, `Footer`, `Section`, `Card`, `Aside`, `Steps`, `List`, `Navigation`, and `Article`. They describe meaning, not appearance. Internally, they are built on top of `Stack` or `Grid`, which means layout-related props like `gap`, `direction`, and `align` behave consistently everywhere.
+:::layers{note="Each layer builds on the one below."}
+::layer[Patterns]{items="StepItem · Dropdown · Pagination · useSearch"}
+::layer[Semantic Wrappers]{items="Header · Section · Card · Article"}
+::layer[Primitives]{items="Flex · Stack · Grid · Button · Input · Text"}
+::layer[CSS Tokens]{items="Spacing · Typography · Radius · Reset"}
+:::
 
-Patterns: are the highest abstraction layer.
-**Static patterns** like `StepItem` handle recurring structural layouts.
-**Interactive patterns** like `Dropdown` and `Pagination` manage UI behavior.
-**Hooks** like `useSearch`, `useFilter`, and `usePagination` handle shared stateful logic for data-driven interfaces.
+### CSS Tokens
 
----
+Tokens define the design vocabulary: spacing, typography scale, radius, browser reset and other foundational values. Everything else in the system references these tokens, which keeps the whole UI consistent and lets the visual theme change without touching the components.
 
-## Core Principles
+### Primitives
 
-A few ideas guided every decision in the system:
+The foundational building blocks: `Flex`, `Stack`, `Grid`, `Button`, `Input`, `Text`. They handle layout and base behavior only, without visual opinions — predictable, flexible and reusable in any context.
 
-Reusability: If I solve a problem once, I should not have to solve it again. Every component and hook is designed to be transferable across projects without modification.
-Consistency: Layout, spacing, and interaction patterns should behave predictably across the entire system. Consistency comes from shared primitives and tokens, not manual discipline.
-Automatic Responsiveness: Layouts adapt to available space by default. The `Grid` component supports `responsiveColumns`, and `Stack` handles most single-axis layouts without additional configuration.
-Composition Over Complexity: Small building blocks should combine naturally into larger interfaces. For example, a `BlogSection` can compose `Sidebar`, `useSearch`, `useFilter`, `usePagination`, and `ContentCard` — each focused, each independent.
-Separation of Concerns: Layout lives in components. Visual styling lives in tokens. Inline styles are reserved for edge cases. This separation keeps components readable and reusable across different visual themes.
-Developer Experience: The API should remain simple enough that I can revisit the code months later and immediately understand what it does.
+### Semantic Wrappers
 
----
+`Header`, `Footer`, `Section`, `Card`, `Aside`, `Steps`, `List`, `Navigation` and `Article` describe meaning, not appearance. They are built on top of `Stack` or `Grid`, so layout props like `gap`, `direction` and `align` behave the same everywhere.
 
-## Biggest Challenge
+### Patterns
 
-The biggest challenge was resisting over-abstraction and balacing with how mauch should be planned before testing it. I alredy knew that we should not over engineer before testing it, but some planning is required before doing anything, and finding the sweet spot between it is quite hard.
+The highest layer combines the others to solve recurring problems:
 
-At one point, I started adding too many layers: slots everywhere, builder-style APIs, and deeply configurable components. Each component began accumulating too many props, and the cognitive load increased significantly.
-Eventually I realized that not every abstraction is necessary.
+- **Static patterns** like `StepItem` handle recurring structural layouts.
+- **Interactive patterns** like `Dropdown` and `Pagination` manage UI behavior.
+- **Hooks** like `useSearch`, `useFilter` and `usePagination` handle shared stateful logic for data-driven interfaces.
 
----
+This site's blog is built that way. Its list chains the three hooks — search, then tag filters, then pages:
 
-## Some of the key lessons:
+```tsx
+const search = useSearch({
+  items: posts,
+  keys: ["title", "description", "tags"],
+});
 
-- Designing APIs is difficult and requires a many iterations.
-- Simplicity emerges from refining ideas, not adding them.
-- Every reusable component must have a clear and narrow responsibility.
-- Accessibility should be considered from the beginning, not added later.
-- Responsive design becomes much easier when layouts are inherently flexible.
-- API cognitive load is just as important as UI output.
+const filter = useFilter({
+  items: search.results,
+  key: "tags",
+  mode: "and",
+});
 
----
+const pagination = usePagination({
+  items: filter.results,
+  perPage: POSTS_PER_PAGE,
+});
+```
 
-## Conclusion
+## Design Principles
 
-Ironically, this library exists because I wanted to think less about UI architecture. In practice, it became one of the most educational projects I have worked on.
-It forced me to think deeply about component design, composition, accessibility, and system-level thinking.
+:::cards
+::card[Reusability]{icon="refresh-cw" text="Solve a problem once, never again: every component and hook moves between projects unchanged."}
+::card[Consistency]{icon="circle-check" text="Shared primitives and tokens keep layout and spacing predictable, not manual discipline."}
+::card[Responsiveness]{icon="scaling" text="Layouts adapt to the space they get by default: Grid has responsiveColumns, Stack needs no setup."}
+::card[Composition]{icon="puzzle" text="Small, focused building blocks combine naturally into larger interfaces."}
+::card[Separation]{icon="layers" text="Layout lives in components, visual styling in tokens; inline styles only for edge cases."}
+::card[Developer Experience]{icon="code-xml" text="An API I can revisit months later and understand right away."}
+:::
 
-This library is not trying to replace existing UI frameworks or cover every possible use case. Instead, it defines a foundation — a structured layer of primitives, composition, and semantics that makes interface development easier to reason about.
+## The Challenge
 
-When the structure is already in place, development shifts away from architectural decisions and toward actual problem-solving.
-That is the real goal: less friction in the UI layer, more focus on building meaningful features.
+The biggest challenge was resisting over-abstraction — and balancing how much to plan before testing. I already knew not to over-engineer before trying things out, but some planning is needed before doing anything, and finding the sweet spot between the two is hard.
+
+At one point I started adding too many layers: slots everywhere, builder-style APIs and deeply configurable components. Each component kept accumulating props, and the cognitive load grew with them. Eventually I realized that not every abstraction is necessary: instead of asking how configurable something could be, I started asking what its responsibility should be.
+
+## What I Learned
+
+:::takeaways
+1. **Designing APIs takes many iterations.** An interface that looks elegant in theory can be hard to use in practice.
+2. **Simplicity emerges from refining ideas, not adding them.** More abstractions don't make a system more flexible.
+3. **Every reusable component needs a clear, narrow responsibility.**
+4. **Accessibility belongs at the start, not added later.**
+5. **Responsive design gets much easier when layouts are inherently flexible.**
+6. **API cognitive load matters as much as the UI it produces.**
+:::
+
+## Final Thoughts
+
+Ironically, this library exists because I wanted to think less about UI architecture. In practice, it became one of the most educational projects I have worked on: it made me think deeply about component design, composition, accessibility and system-level thinking.
+
+It isn't trying to replace existing UI frameworks or cover every use case. It defines a foundation — a structured layer of primitives, composition and semantics that makes interface development easier to reason about. When that structure is in place, development shifts from architectural decisions to actual problem-solving.

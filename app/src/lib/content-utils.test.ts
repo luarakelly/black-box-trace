@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isInProgress, projectProgress, readingTime } from "./content-utils";
+import { isInProgress, projectProgress, readingNext, readingTime } from "./content-utils";
 
 describe("isInProgress", () => {
   it("treats both 'active' and 'in-progress' as in progress", () => {
@@ -42,5 +42,42 @@ describe("projectProgress", () => {
 
   it("is 0 for a project without steps", () => {
     expect(projectProgress([], ["a"]).progress).toBe(0);
+  });
+});
+
+describe("readingNext", () => {
+  const post = (id: string, data: { tags?: string[]; project?: string; series?: string; part?: number } = {}) => ({
+    id,
+    data: { title: id, tags: [], ...data },
+  });
+
+  it("gives the next part of a series", () => {
+    const one = post("one", { series: "S", part: 1, tags: ["x"] });
+    const two = post("two", { series: "S", part: 2 });
+    const other = post("other", { tags: ["x"] });
+    expect(readingNext([two, other, one], one)).toEqual({ kind: "series", series: "S", part: 2, post: two });
+  });
+
+  it("falls back to related articles for the last part, project first, then shared tags", () => {
+    const current = post("current", { series: "S", part: 2, project: "p", tags: ["a", "b"] });
+    const sameProject = post("same-project", { project: "p" });
+    const twoTags = post("two-tags", { tags: ["a", "b"] });
+    const oneTag = post("one-tag", { tags: ["b"] });
+    const unrelated = post("unrelated", { tags: ["z"] });
+    const result = readingNext([oneTag, unrelated, current, sameProject, twoTags], current);
+    expect(result).toEqual({ kind: "related", posts: [sameProject, twoTags] });
+  });
+
+  it("gives the next article by date when nothing is related", () => {
+    const newest = post("newest");
+    const middle = post("middle");
+    const oldest = post("oldest");
+    expect(readingNext([newest, middle, oldest], middle)).toEqual({ kind: "next", post: newest });
+    expect(readingNext([newest, middle, oldest], newest)).toEqual({ kind: "next", post: middle });
+  });
+
+  it("has nothing when the article is the only one", () => {
+    const only = post("only");
+    expect(readingNext([only], only)).toEqual({ kind: "none" });
   });
 });

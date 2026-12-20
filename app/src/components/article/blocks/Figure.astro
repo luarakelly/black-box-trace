@@ -1,0 +1,10 @@
+---
+// :::figure{caption="…"} — an image (written as a normal Markdown image inside) with a caption.
+type Props = { caption?: string; title?: string };
+const { caption, title } = Astro.props;
+---
+
+<figure class="ab-figure">
+  <slot />
+  {(caption ?? title) && <figcaption class="ab-caption">{caption ?? title}</figcaption>}
+</figure>

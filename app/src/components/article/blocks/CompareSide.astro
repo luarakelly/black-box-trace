@@ -1,0 +1,20 @@
+---
+// :::side[Title]{tone="problem|approach|before|after" subtitle="…"} — one panel of a :::compare.
+// Its list items get a ✕ (problem, before) or a ✓ (approach, after).
+import Icon from "./Icon.astro";
+
+type Props = { title?: string; subtitle?: string; tone?: "problem" | "approach" | "before" | "after" };
+const { title, subtitle, tone = "approach" } = Astro.props;
+const negative = tone === "problem" || tone === "before";
+---
+
+<section class:list={["ab-side", negative ? "is-negative" : "is-positive"]}>
+  <header class="ab-side-head">
+    <Icon name={negative ? "circle-exclamation-point" : "circle-check"} size={30} class="ab-side-icon" />
+    <div>
+      {title && <p class="ab-side-title">{title}</p>}
+      {subtitle && <p class="ab-side-sub">{subtitle}</p>}
+    </div>
+  </header>
+  <div class="ab-side-body"><slot /></div>
+</section>

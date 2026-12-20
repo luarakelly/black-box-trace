@@ -16,7 +16,10 @@ const blog = defineCollection({
     stepId: z.string().optional(),   // ← matches a step id in projects
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
-    cover: z.string().optional(),
+    // the article page (see docs/writing-articles.md)
+    subtitle: z.string().optional(),     // one line under the title
+    series: z.string().optional(),       // articles of one series share this name...
+    part: z.number().int().positive().optional(), // ...and are numbered; the next part is read next
   }),
 });
 
