@@ -1,0 +1,86 @@
+import { ArrowRight, CirclePlay, Code2, SquareArrowOutUpRight } from "lucide-react";
+
+import { Card, Stack, Text } from "@luarakelly/intrinsic-ui";
+
+import { GithubIcon } from "../icons";
+
+export type ProjectCardInfo = {
+  title: string;
+  description: string;
+  /** where "Explore project" goes */
+  href: string;
+  /** preview image under public/, 2:1; without one the card shows a placeholder */
+  image?: string;
+  imageAlt?: string;
+  /** a few main technologies, shown as chips */
+  stack: string[];
+  /** the live project, a demo video and the source; each icon shows only when the link exists */
+  live?: string;
+  video?: string;
+  github?: string;
+  /** small labels above the title, e.g. "In progress", "Featured" */
+  badges?: { label: string; tone: "progress" | "shipped" | "featured" }[];
+};
+
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/**
+ * A project as a card: preview image, title, a two-line description, tech chips, and a footer with
+ * icon links and "Explore project". Used for the featured projects on the home page and on the projects page.
+ * The tech chips stay on one line and scroll sideways when they don't fit.
+ */
+export function ProjectCard({ project }: { project: ProjectCardInfo }) {
+  const isExternal = /^https?:/.test(project.href);
+  return (
+    <Card className="project-card h-full">
+      <div className="project-preview">
+        {project.image ? (
+          <img src={project.image} alt={project.imageAlt ?? ""} width={960} height={480} loading="lazy" decoding="async" />
+        ) : (
+          <span className="project-preview-placeholder" aria-hidden="true">
+            <Code2 size={40} strokeWidth={1.25} />
+          </span>
+        )}
+      </div>
+      <Stack gap="3" className="px-4 pt-4 grow">
+        {project.badges && project.badges.length > 0 && (
+          <ul className="card-badges" aria-label="Status">
+            {project.badges.map((b) => (
+              <li key={b.label} className={`card-badge is-${b.tone}`}>{b.label}</li>
+            ))}
+          </ul>
+        )}
+        <Text as="h3" className="font-mono text-lg font-medium">{project.title}</Text>
+        <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
+        <ul className="tech-chips" aria-label="Technologies">
+          {project.stack.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </Stack>
+      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2 mt-4">
+        <Stack direction="row" align="center" gap="1" className="project-links">
+          {project.live && (
+            <a href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
+              <SquareArrowOutUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          )}
+          {project.video && (
+            <a href={project.video} {...external} className="icon-action" aria-label={`${project.title}: demo video`} title="Demo video">
+              <CirclePlay size={20} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          )}
+          {project.github && (
+            <a href={project.github} {...external} className="icon-action" aria-label={`${project.title}: GitHub repository`} title="GitHub repository">
+              <GithubIcon size={20} />
+            </a>
+          )}
+        </Stack>
+        <a href={project.href} className="arrow-link text-sm" {...(isExternal ? external : {})}>
+          Explore project <ArrowRight size={14} aria-hidden="true" />
+          <span className="sr-only">: {project.title}</span>
+        </a>
+      </Stack>
+    </Card>
+  );
+}

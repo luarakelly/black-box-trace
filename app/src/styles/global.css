@@ -536,7 +536,12 @@ code {
 .project-card:hover .project-preview img { transform: scale(1.03); }
 /* card descriptions: two lines at most */
 .clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.tech-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+/* one line of chips; when they don't fit the card, the row scrolls sideways */
+.tech-chips {
+  display: flex; flex-wrap: nowrap; gap: 0.35rem; margin: 0; padding: 0 0 0.25rem; list-style: none;
+  overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb, var(--border)) transparent;
+}
+.tech-chips li { flex-shrink: 0; white-space: nowrap; }
 .tech-chips li {
   padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.75rem;
   color: var(--foreground-muted); background: color-mix(in srgb, var(--foreground) 7%, transparent);
@@ -615,6 +620,17 @@ code {
 /* =========================================================
    PROJECTS PAGE CARDS
 ========================================================= */
+/* status badges above the title: in progress (accent), shipped (neutral), featured (amber) */
+.card-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.card-badge {
+  padding: 0.05rem 0.5rem; border-radius: 0.35rem; font-size: 0.7rem; font-family: var(--font-mono); white-space: nowrap;
+  color: var(--foreground-muted); border: 1px solid var(--border);
+}
+.card-badge.is-progress { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.card-badge.is-shipped { color: var(--foreground); background: color-mix(in srgb, var(--foreground) 7%, transparent); }
+.card-badge.is-featured { color: #e8b27d; border-color: color-mix(in srgb, #e8b27d 55%, transparent); background: color-mix(in srgb, #e8b27d 14%, transparent); }
+[data-theme="light"] .card-badge.is-featured { color: #b45309; }
+.project-preview-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
 .project-row { overflow: hidden; }
 .project-row-media { flex: 1 1 15rem; max-width: 100%; display: block; padding: 1rem; align-self: flex-start; }
 .project-row-media img {
