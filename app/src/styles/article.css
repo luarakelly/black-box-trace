@@ -1,8 +1,8 @@
 /* =========================================================
    ARTICLE PAGE (src/pages/blog/[slug].astro)
    An editorial page, not a terminal: one comfortable reading column (--measure), green only for
-   links, metadata, the current section and small accents. Case studies add the table of contents on
-   the left and let blocks (diagrams, comparisons, card grids) use the full width of the main column.
+   links, metadata, the current section and small accents. Case studies have three columns: table of
+   contents, the article (text and blocks the same width) and the related project / other articles.
    Blocks (.ab-*) are the components in src/components/article/blocks.
 ========================================================= */
 .article { --measure: 44rem; padding-block: 2.5rem 4rem; font-family: var(--font-sans); }
@@ -26,8 +26,16 @@
 .article-meta li { display: inline-flex; align-items: center; gap: 0.4rem; }
 
 /* ---------- columns ---------- */
-.is-case-study .article-grid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; }
-@media (max-width: 64rem) { .is-case-study .article-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+.is-case-study .article-grid { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 14rem; gap: 2.5rem; }
+/* narrower: the right column moves under the article */
+@media (max-width: 80rem) {
+  .is-case-study .article-grid { grid-template-columns: 11rem minmax(0, 1fr); }
+  .article-aside { grid-column: 2; }
+}
+@media (max-width: 64rem) {
+  .is-case-study .article-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .article-aside { grid-column: auto; }
+}
 .article-main { min-width: 0; display: grid; gap: 2.5rem; align-content: start; }
 
 /* ---------- table of contents ---------- */
@@ -60,8 +68,7 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
   color: color-mix(in srgb, var(--foreground) 88%, var(--background));
 }
 .article-body > * { margin: 0; }
-/* text keeps to the reading measure; blocks (classed lists, figures, diagrams) may use the full column */
-.article-body > :is(p, ul:not([class]), ol:not([class]), .contains-task-list, h2, h3, h4, pre, table, blockquote) { max-width: var(--measure); }
+/* text and blocks share one width: the essay's reading measure, or the case study's middle column */
 .article-body h2 {
   margin-top: 1.6rem; padding-left: 0.85rem; border-left: 3px solid var(--accent);
   font-family: var(--font-mono); font-weight: 600; font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.7rem);
@@ -73,7 +80,7 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 }
 .article-body a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
 .article-body strong { color: var(--foreground); font-weight: 600; }
-.article-body :is(ul, ol):not([class]) { padding-left: 1.3rem; display: grid; gap: 0.35rem; }
+.article-body > :is(ul, ol):not([class]), .article-body li > :is(ul, ol) { padding-left: 1.3rem; display: grid; gap: 0.35rem; }
 .article-body :not(pre) > code {
   font-family: var(--font-mono); font-size: 0.88em; padding: 0.1em 0.35em; border-radius: 0.3rem;
   background: var(--surface-hover); border: 1px solid var(--border);
@@ -121,11 +128,11 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .ab-side-body pre { margin-top: 0.5rem; }
 
 /* ---------- :::layers / :::pipeline, with ::layer / ::step ---------- */
-.ab-layers { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); align-items: center; gap: 1.5rem 2rem; margin: 0.5rem 0; }
+.ab-layers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem); align-items: center; gap: 1.5rem 2rem; margin: 0.5rem 0; }
 @media (max-width: 48rem) { .ab-layers { grid-template-columns: minmax(0, 1fr); } }
 .ab-layer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.4rem; }
 .ab-layer {
-  position: relative; display: grid; grid-template-columns: 5.2rem auto minmax(0, 1fr); align-items: center; gap: 0.9rem;
+  position: relative; display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; gap: 0.9rem;
   padding: 0.8rem 1rem; border-radius: 0.6rem; background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
 }
@@ -133,13 +140,14 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
   content: "↓"; position: absolute; left: 50%; bottom: -1.38rem; transform: translateX(-50%);
   font-size: 1rem; font-weight: 700; line-height: 1.3rem; color: var(--accent);
 }
+.ab-layer.has-icon { grid-template-columns: 5.2rem auto minmax(0, 1fr); }
 .ab-layer-n { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .ab-layer-icon { color: var(--accent); }
 .ab-layer-text { display: grid; gap: 0.1rem; min-width: 0; }
 .ab-layer-title { font-weight: 600; color: var(--foreground); }
 .ab-layer-items { font-size: 0.85rem; color: var(--foreground-muted); }
 /* phones: the layer number on its own line above the icon and the text */
-@media (max-width: 30rem) { .ab-layer { grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.4rem 0.8rem; } .ab-layer-n { grid-column: 1 / -1; } }
+@media (max-width: 30rem) { .ab-layer.has-icon { grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.4rem 0.8rem; } .ab-layer.has-icon .ab-layer-n { grid-column: 1 / -1; } }
 .ab-layers-note {
   padding-left: 1.5rem; border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   font-family: var(--font-mono); font-size: 1.05rem; line-height: 1.5; color: var(--foreground);
@@ -172,7 +180,7 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 
 /* ---------- :::note / :::tip / :::warning ---------- */
 .ab-callout {
-  max-width: var(--measure); display: flex; gap: 0.8rem; padding: 1rem 1.15rem; border-radius: 0.7rem;
+  display: flex; gap: 0.8rem; padding: 1rem 1.15rem; border-radius: 0.7rem;
   background: var(--surface-hover); border: 1px solid var(--border); font-size: 0.97rem;
 }
 .ab-callout > div > * { margin: 0.35rem 0 0; }
@@ -182,13 +190,11 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 [data-theme="light"] .ab-callout.is-warning .ab-callout-icon { color: #b45309; }
 
 /* ---------- :::figure ---------- */
-.ab-figure { margin: 0; max-width: var(--measure); }
-.ab-figure.is-wide { max-width: none; }
+.ab-figure { margin: 0; }
 .ab-figure img { display: block; width: 100%; height: auto; border-radius: 0.7rem; border: 1px solid var(--border); }
 .ab-figure > p { margin: 0; }
 
 /* ---------- :::takeaways ---------- */
-.ab-takeaways { max-width: var(--measure); }
 .ab-takeaways ol { list-style: none; padding: 0; margin: 0; counter-reset: takeaway; display: grid; gap: 0; }
 .ab-takeaways li { counter-increment: takeaway; position: relative; padding: 0.9rem 0 0.9rem 3rem; border-top: 1px solid var(--border); }
 .ab-takeaways li:last-child { border-bottom: 1px solid var(--border); }
@@ -196,7 +202,7 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .ab-takeaways li strong { display: block; }
 
 /* ---------- footer: related project, previous / next ---------- */
-.article-foot { display: grid; gap: 1.25rem; padding-top: 2rem; border-top: 1px solid var(--border); max-width: var(--measure); }
+.article-foot { display: grid; gap: 1.25rem; padding-top: 2rem; border-top: 1px solid var(--border); }
 .article-foot-label {
   display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem; font-family: var(--font-mono);
   font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--foreground-muted);
@@ -212,3 +218,18 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .article-pager-link.is-next { text-align: right; }
 .article-pager-link.is-next .article-foot-label { justify-content: flex-end; }
 @media (max-width: 36rem) { .article-pager { grid-template-columns: 1fr; } }
+
+/* case study: the same links as a column on the right, following the reader like the contents */
+.article-aside { position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); align-self: start; transition: top 250ms ease; }
+body:has(.site-header.is-hidden) .article-aside { top: 1.5rem; }
+.article-aside .article-foot { padding-top: 0; border-top: 0; gap: 0.9rem; }
+.article-aside .article-pager { grid-template-columns: 1fr; gap: 0.9rem; }
+.article-aside .article-pager > span:empty { display: none; }
+.article-aside .article-pager-link.is-next { text-align: left; }
+.article-aside .article-pager-link.is-next .article-foot-label { justify-content: flex-start; }
+.article-aside :is(.article-project, .article-pager-link) { font-size: 0.92rem; }
+@media (max-width: 80rem) {
+  .article-aside { position: static; padding-top: 2rem; border-top: 1px solid var(--border); }
+  .article-aside .article-pager { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 36rem) { .article-aside .article-pager { grid-template-columns: 1fr; } }

@@ -1,5 +1,5 @@
 ---
-// ::layer[Title]{items="A · B · C" icon="…"} (in :::layers) and ::step[Title]{…} (in :::pipeline).
+// ::layer[Title]{items="A · B · C" icon="…"} (icon optional) (in :::layers) and ::step[Title]{…} (in :::pipeline).
 // `n` is set by the article plugin.
 import Icon from "./Icon.astro";
 
@@ -7,7 +7,7 @@ type Props = { title?: string; items?: string; icon?: string; n?: string; label?
 const { title, items, icon, n, label = "Layer" } = Astro.props;
 ---
 
-<li class="ab-layer">
+<li class:list={["ab-layer", icon && "has-icon"]}>
   {n && <span class="ab-layer-n">{label} {n.padStart(2, "0")}</span>}
   {icon && <Icon name={icon} size={24} class="ab-layer-icon" />}
   <span class="ab-layer-text">

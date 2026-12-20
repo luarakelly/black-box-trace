@@ -26,8 +26,8 @@ draft: false
 
 | format       | page                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------- |
-| `essay`      | one centred reading column; the description is the subtitle when there is none        |
-| `case-study` | table of contents beside the article (from its `##` and `###` headings) and room for wide blocks |
+| `essay`      | one centred reading column ending with the related project and previous / next article; the description is the subtitle when there is none |
+| `case-study` | three columns: table of contents (from the `##` and `###` headings), the article, and the related project with previous / next article on the right |
 
 ## Plain Markdown
 
@@ -74,7 +74,7 @@ hold a code block, for a before/after of real code.
 :::
 ```
 
-Layers are numbered from the bottom (LAYER 01 is the last one listed).
+Layers are numbered from the bottom (LAYER 01 is the last one listed). `icon` is optional.
 
 ### Pipeline diagram (steps in order)
 
@@ -118,12 +118,11 @@ Also `:::tip` and `:::warning`.
 ### Figure (image with a caption)
 
 ```md
-:::figure{caption="What the image shows" wide}
+:::figure{caption="What the image shows"}
 ![Alt text](/blog/my-article/screenshot.webp)
 :::
 ```
 
-`wide` lets the image use the full width of a case study instead of the reading column.
 
 ### Takeaways (numbered lessons)
 

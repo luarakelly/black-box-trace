@@ -33,8 +33,9 @@ const projectLink = projectEntry && { href: `/projects/${projectEntry.id}`, titl
 const caseStudy = format === "case-study";
 ---
 
-<!-- Two layouts, picked by the article's `format`: an essay is one reading column; a case study adds the
-     table of contents beside it and room for wide blocks (diagrams, comparisons, card grids). -->
+<!-- Two layouts, picked by the article's `format`: an essay is one reading column ending with the related
+     project and previous / next article; a case study has three columns: table of contents, the article,
+     and the related project and previous / next article on the right. -->
 <BaseLayout title={title} description={description}>
   <article class:list={["article", `is-${format}`]}>
     <ArticleHeader
@@ -50,8 +51,13 @@ const caseStudy = format === "case-study";
         <div class="article-body">
           <Content components={articleBlocks} />
         </div>
-        <ArticleFooter project={projectLink} previous={older} next={newer} />
+        {!caseStudy && <ArticleFooter project={projectLink} previous={older} next={newer} />}
       </div>
+      {caseStudy && (
+        <aside class="article-aside">
+          <ArticleFooter project={projectLink} previous={older} next={newer} />
+        </aside>
+      )}
     </div>
   </article>
 </BaseLayout>
