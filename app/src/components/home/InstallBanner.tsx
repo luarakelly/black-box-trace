@@ -88,7 +88,7 @@ export function InstallBanner() {
       <Stack gap="2" className="install-action">
         {mode === "installed" ? (
           <p className="install-done" role="status">
-            <Check size={16} aria-hidden="true" /> Installed: find The Lab with your apps.
+            <Check size={16} aria-hidden="true" /> Installed: find BlackBox with your apps.
           </p>
         ) : (
           <Button
