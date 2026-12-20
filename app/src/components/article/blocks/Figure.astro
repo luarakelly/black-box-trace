@@ -1,11 +1,10 @@
 ---
-// :::figure{caption="…" wide} — an image (written as a normal Markdown image inside) with a caption.
-// `wide` lets it go wider than the text column.
-type Props = { caption?: string; wide?: string; title?: string };
-const { caption, wide, title } = Astro.props;
+// :::figure{caption="…"} — an image (written as a normal Markdown image inside) with a caption.
+type Props = { caption?: string; title?: string };
+const { caption, title } = Astro.props;
 ---
 
-<figure class:list={["ab-figure", wide !== undefined && "is-wide"]}>
+<figure class="ab-figure">
   <slot />
   {(caption ?? title) && <figcaption class="ab-caption">{caption ?? title}</figcaption>}
 </figure>

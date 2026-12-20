@@ -14,20 +14,26 @@ subtitle: "Designing a UI library around structure, not style."   # optional, on
 description: "Used in the blog list and for search engines."
 date: 2026-05-11
 tags: [ui-sdk, dev-tools]
-
-format: "case-study"                 # essay (default) | case-study
-
-project: "personal-ui-sdk"           # optional, links the related project at the end
+project: "personal-ui-sdk"           # optional, shown in the right column
+series: "Designing a Project Framework"  # optional, for articles in parts...
+part: 1                                  # ...and which part this one is
 draft: false
 ---
 ```
 
-### Formats
+`subtitle` falls back to `description` when there is none.
 
-| format       | page                                                                                   |
-| ------------ | -------------------------------------------------------------------------------------- |
-| `essay`      | one centred reading column ending with the related project and previous / next article; the description is the subtitle when there is none |
-| `case-study` | three columns: table of contents (from the `##` and `###` headings), the article, and the related project with previous / next article on the right |
+## The page
+
+Three columns: the table of contents (from the `##` and `###` headings), the article, and on the
+right the related project and what to read next:
+
+1. **the next part**, when the article has a `series` and a later `part` is published;
+2. otherwise **related reading**: up to two articles of the same project or with the most tags in common;
+3. otherwise simply **the next article**.
+
+On narrower screens the right column moves under the article; on phones the contents become a
+collapsed box above it.
 
 ## Plain Markdown
 

@@ -18,8 +18,8 @@ const blog = defineCollection({
     featured: z.boolean().default(false),
     // the article page (see docs/writing-articles.md)
     subtitle: z.string().optional(),     // one line under the title
-    // not "layout": Astro reads that frontmatter field as a layout file
-    format: z.enum(["essay", "case-study"]).default("essay"), // essay: one reading column; case-study: contents + wide blocks
+    series: z.string().optional(),       // articles of one series share this name...
+    part: z.number().int().positive().optional(), // ...and are numbered; the next part is read next
   }),
 });
 
