@@ -9,7 +9,6 @@ export function AboutHero({ scene }: { scene?: React.ReactNode }) {
   return (
     <Hero minColumnWidth="min(100%, 22rem)" gap="7" className="about-hero py-7">
       <Stack gap="5" className="about-hero-copy">
-        <p className="about-kicker">02 / About me · Available for work</p>
         <Text as="h1" className="about-title">
           From Lab to <span className="nowrap">Systems</span>
         </Text>
