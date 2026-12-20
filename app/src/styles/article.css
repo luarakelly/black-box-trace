@@ -29,7 +29,6 @@
 .is-case-study .article-grid { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; }
 @media (max-width: 64rem) { .is-case-study .article-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 .article-main { min-width: 0; display: grid; gap: 2.5rem; align-content: start; }
-.article-cover { width: 100%; height: auto; border-radius: 0.9rem; border: 1px solid var(--border); }
 
 /* ---------- table of contents ---------- */
 .article-toc {

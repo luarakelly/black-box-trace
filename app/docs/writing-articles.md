@@ -16,8 +16,6 @@ date: 2026-05-11
 tags: [ui-sdk, dev-tools]
 
 format: "case-study"                 # essay (default) | case-study
-cover: "/projects/intrinsic-ui.webp" # optional, shown at the top of a case study
-coverAlt: "What the cover shows"
 
 project: "personal-ui-sdk"           # optional, links the related project at the end
 draft: false
@@ -29,7 +27,7 @@ draft: false
 | format       | page                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------- |
 | `essay`      | one centred reading column; the description is the subtitle when there is none        |
-| `case-study` | table of contents beside the article (from its `##` and `###` headings), the cover, and room for wide blocks |
+| `case-study` | table of contents beside the article (from its `##` and `###` headings) and room for wide blocks |
 
 ## Plain Markdown
 

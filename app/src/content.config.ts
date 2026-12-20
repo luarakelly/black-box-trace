@@ -16,8 +16,6 @@ const blog = defineCollection({
     stepId: z.string().optional(),   // ← matches a step id in projects
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),
-    cover: z.string().optional(),
-    coverAlt: z.string().optional(),
     // the article page (see docs/writing-articles.md)
     subtitle: z.string().optional(),     // one line under the title
     // not "layout": Astro reads that frontmatter field as a layout file
