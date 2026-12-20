@@ -10,7 +10,7 @@ export function AboutHero({ scene }: { scene?: React.ReactNode }) {
     <Hero minColumnWidth="min(100%, 22rem)" gap="7" className="about-hero py-7">
       <Stack gap="5" className="about-hero-copy">
         <Text as="h1" className="about-title">
-          From Lab to <span className="nowrap">Systems</span>
+          From Lab to <span className="nowrap">Systems<span className="text-accent">.</span></span>
         </Text>
         <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">
           I help teams build fast full-stack web apps, internal tools, and local AI prototypes. Former lab
