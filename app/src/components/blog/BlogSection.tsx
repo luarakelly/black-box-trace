@@ -4,7 +4,7 @@ import { List, Pagination, Section, Stack, Text, useFilter, usePagination, useSe
 
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
-import { BlogCard } from "./BlogCard";
+import { ArticleRow } from "../shell/article-row/ArticleRow";
 
 type Post = {
   slug: string;
@@ -57,11 +57,11 @@ export function BlogSection({ posts, allTags }: Props) {
 
       <Sidebar
         totalCount={filter.results.length}
-        countLabel="post"
+        countLabel="article"
         search={{
           value: search.query,
           onChange: search.setQuery,
-          placeholder: "Search...",
+          placeholder: "Search articles...",
           label: "Search articles",
         }}
         allTags={allTags}
@@ -72,11 +72,9 @@ export function BlogSection({ posts, allTags }: Props) {
 
       <Stack gap="4">
         {pagination.paginated.length > 0 ? (
-          <List gap="0">
+          <List gap="0" className="article-list">
             {pagination.paginated.map((post) => (
-              <li key={post.slug}>
-                <BlogCard post={post} />
-              </li>
+              <ArticleRow key={post.slug} post={post} details />
             ))}
           </List>
         ) : (

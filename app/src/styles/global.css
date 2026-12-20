@@ -702,3 +702,5 @@ code {
 .about-cta-title { margin: 0; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 600; }
 [data-theme="light"] .about-cta .btn-accent { color: #ffffff; }
 .filter-chip { font-family: var(--font-sans); font-size: 0.8125rem; padding-inline: 0.55rem; }
+.article-title-lg { font-size: 1rem; font-weight: 500; }
+.article-tags { padding-top: 0.15rem; }
