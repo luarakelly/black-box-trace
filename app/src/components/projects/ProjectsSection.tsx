@@ -65,6 +65,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
         md: "minmax(12rem, 20%) minmax(0, 1fr)",
       }}
       gap="6"
+      className="projects-layout"
     >
       <h2 className="sr-only">Projects</h2>
 
