@@ -651,6 +651,19 @@ code {
   margin: 0; padding: 0; list-style: none;
 }
 @container (min-width: 59.01rem) { .listing-columns { --layout-cols: var(--side-w) minmax(0, 1fr); } }
+/* Side by side, the filters column stays put once it reaches the top while the list scrolls, and leaves
+   with the list's end (sticky inside the grid). It sits under the site header while that is showing,
+   near the top when the header slides away, and scrolls on its own only if it is taller than the screen. */
+@container (min-width: 59.01rem) {
+  .listing-columns > aside {
+    position: sticky; top: 1.5rem; align-self: start;
+    max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    transition: top 250ms ease, max-height 250ms ease;
+  }
+}
+@container (min-width: 59.01rem) {
+  body:has(.site-header:not(.is-hidden)) .listing-columns > aside { top: 5.5rem; max-height: calc(100dvh - 7rem); }
+}
 @container (max-width: 59rem) { .listing-columns { --card-w: calc((100cqi - var(--space-5)) / 2); } }
 /* too narrow for two 16rem cards side by side: one full-width card per row, as on the home page */
 @container (max-width: 33.5rem) { .listing-columns { --card-w: 100cqi; } }
