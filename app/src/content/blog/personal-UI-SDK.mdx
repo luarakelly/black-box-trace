@@ -18,9 +18,9 @@ draft: false
 
 Every time I started a new project, I found myself rebuilding the same things: responsive containers, search and filtering logic, pagination — the kind of work that feels productive but is really just repetition.
 
-That's how intrinsic-ui was born: a small, focused UI library built around structure, not style.
+I tried existing UI frameworks and component libraries, but they were often too opinionated about visual style, or I had to fight them to get the behavior I wanted. Most of them also ship hundreds of components and countless configuration options — more decisions than I want to make at the start of a project.
 
-## The Motivation
+Over time, I realized that the energy I was spending searching for a "better" solution could instead go into building my own, aligned with the way I naturally think about interfaces.
 
 ::::compare
 :::side[The Problem]{tone="problem" subtitle="Starting from scratch"}
@@ -37,10 +37,6 @@ That's how intrinsic-ui was born: a small, focused UI library built around struc
 :::
 ::::
 
-I tried existing UI frameworks and component libraries, but they were often too opinionated about visual style, or I had to fight them to get the behavior I wanted. Most of them also ship hundreds of components and countless configuration options — more decisions than I want to make at the start of a project.
-
-Over time, I realized that the energy I was spending searching for a "better" solution could instead go into building my own, aligned with the way I naturally think about interfaces.
-
 The goal was never a large component catalog. It was a small, focused set of primitives and semantic wrappers that make interface development predictable and easy to reason about — a foundation that can support many different designs without changing. Alongside the components, I built reusable hooks, so interactive patterns are just as composable as layout primitives.
 
 ## The Architecture
@@ -48,10 +44,10 @@ The goal was never a large component catalog. It was a small, focused set of pri
 I organized intrinsic-ui into four layers, each with a clear responsibility:
 
 :::layers{note="Each layer builds on the one below."}
-::layer[Patterns]{icon="puzzle" items="StepItem · Dropdown · Pagination · useSearch"}
-::layer[Semantic Wrappers]{icon="box" items="Header · Section · Card · Article"}
-::layer[Primitives]{icon="layout-grid" items="Flex · Stack · Grid · Button · Input · Text"}
-::layer[CSS Tokens]{icon="droplet" items="Spacing · Typography · Radius · Reset"}
+::layer[Patterns]{items="StepItem · Dropdown · Pagination · useSearch"}
+::layer[Semantic Wrappers]{items="Header · Section · Card · Article"}
+::layer[Primitives]{items="Flex · Stack · Grid · Button · Input · Text"}
+::layer[CSS Tokens]{items="Spacing · Typography · Radius · Reset"}
 :::
 
 ### CSS Tokens
@@ -103,10 +99,6 @@ const pagination = usePagination({
 ::card[Composition]{icon="puzzle" text="Small, focused building blocks combine naturally into larger interfaces."}
 ::card[Separation]{icon="layers" text="Layout lives in components, visual styling in tokens; inline styles only for edge cases."}
 ::card[Developer Experience]{icon="code-xml" text="An API I can revisit months later and understand right away."}
-:::
-
-:::quote
-That is the real goal: less friction in the UI layer, more focus on building meaningful features.
 :::
 
 ## The Challenge
