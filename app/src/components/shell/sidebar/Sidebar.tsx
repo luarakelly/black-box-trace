@@ -1,5 +1,7 @@
+import { useId, useState } from "react";
+
 import { Aside, Button, Input, Stack, Text } from "@luarakelly/intrinsic-ui";
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 
 export type SearchController = {
   value: string;
@@ -21,6 +23,8 @@ export type SidebarProps = {
   tagsLabel?: string;
   onTagToggle: (tag: string) => void;
   onClearTags?: () => void;
+  /** filters set in the extension slot (e.g. a status other than All), counted on the mobile toggle */
+  extraActiveFilters?: number;
 
   // extension slot
   children?: React.ReactNode;
@@ -37,18 +41,37 @@ export function Sidebar({
   tagsLabel = "TAGS",
   onTagToggle,
   onClearTags,
+  extraActiveFilters = 0,
 
   children,
 }: SidebarProps) {
-  return (
-    <Aside gap="5" className="p-2">
+  // On narrow screens the filters fold away behind a toggle (global.css hides them while closed);
+  // side by side they are always shown and the toggle is hidden.
+  const [open, setOpen] = useState(false);
+  const filtersId = useId();
+  const activeCount = activeTags.length + extraActiveFilters;
 
-      {/* STATS */}
-      <Text className="font-mono text-sm text-muted">
-        Total:{" "}
-        <span className="text-accent">{totalCount}</span>{" "}
-        {totalCount === 1 ? countLabel : `${countLabel}s`}
-      </Text>
+  return (
+    <Aside gap="5" className="listing-side p-2">
+
+      {/* STATS, and the filters toggle on narrow screens */}
+      <Stack direction="row" align="center" justify="space-between" gap="3" wrap="nowrap">
+        <Text className="font-mono text-sm text-muted">
+          Total:{" "}
+          <span className="text-accent">{totalCount}</span>{" "}
+          {totalCount === 1 ? countLabel : `${countLabel}s`}
+        </Text>
+
+        <Button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={filtersId}
+          className="filters-toggle filter-chip text-sm border rounded-md gap-2"
+        >
+          Filters{activeCount > 0 && <span className="text-accent"> ({activeCount})</span>}
+          <ChevronDown size={16} aria-hidden="true" className="filters-chevron" />
+        </Button>
+      </Stack>
 
       {/* SEARCH */}
       {search && (
@@ -78,6 +101,9 @@ export function Sidebar({
         </Stack>
       )}
 
+      {/* a plain div: Stack sets display inline, which would override the CSS that folds this away */}
+      <div id={filtersId} className="listing-filters" data-open={open}>
+      <Stack gap="5">
       {/* EXTENSION SLOT */}
       {children}
 
@@ -118,6 +144,8 @@ export function Sidebar({
           </Button>
         )}
       </Stack>
+      </Stack>
+      </div>
 
     </Aside>
   );

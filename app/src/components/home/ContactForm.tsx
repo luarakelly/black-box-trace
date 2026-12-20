@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
 
 const ACCESS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY;
 const INQUIRY_TYPES = ["General collaboration", "AI engineering", "Job opportunity", "Technical question", "Other"];
@@ -87,7 +86,7 @@ export default function ContactForm() {
       <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <div className="contact-foot">
         <button type="submit" className="btn-accent font-mono px-5 rounded-md contact-send" disabled={sending}>
-          {sending ? "Sending…" : <>Send message <ArrowRight size={16} aria-hidden="true" /></>}
+          {sending ? "Sending…" : "Send message"}
         </button>
         <p className={`contact-status text-sm ${status.kind === "error" ? "is-error" : ""}`} role="status" aria-live="polite">
           {status.text ?? "Usually replies within 24h"}

@@ -92,6 +92,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
           tagsLabel="TECH &amp; TOOLS"
           onTagToggle={filter.toggle}
           onClearTags={filter.hasActive ? filter.clear : undefined}
+          extraActiveFilters={activeStatus === "all" ? 0 : 1}
         >
           {/* STATUS — injected via extension slot */}
           <Stack gap="2">

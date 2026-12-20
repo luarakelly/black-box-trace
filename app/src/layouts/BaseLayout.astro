@@ -30,7 +30,7 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#09090b" />
-    <meta name="apple-mobile-web-app-title" content="The Lab" />
+    <meta name="apple-mobile-web-app-title" content="BlackBox" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <link rel="alternate" type="application/rss+xml" title="Black Box Trace: The Lab" href="/rss.xml" />
@@ -86,6 +86,13 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
           }
         };
         window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+        // the header's height (it wraps on mid-size screens), for things that stick just under it
+        const header = document.querySelector(".site-header");
+        if (header) {
+          const setHeight = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+          setHeight();
+          new ResizeObserver(setHeight).observe(header);
+        }
       })();
     </script>
 
