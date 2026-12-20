@@ -631,30 +631,11 @@ code {
 .card-badge.is-featured { color: #e8b27d; border-color: color-mix(in srgb, #e8b27d 55%, transparent); background: color-mix(in srgb, #e8b27d 14%, transparent); }
 [data-theme="light"] .card-badge.is-featured { color: #b45309; }
 .project-preview-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: var(--accent); }
-.project-row { overflow: hidden; }
-.project-row-media { flex: 1 1 15rem; max-width: 100%; display: block; padding: 1rem; align-self: flex-start; }
-.project-row-media img {
-  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top;
-  border-radius: 0.5rem; border: 1px solid var(--border);
+/* the same card size as the featured projects on the home page: columns are at most 23rem wide */
+.projects-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 23rem)); gap: 1.25rem;
+  margin: 0; padding: 0; list-style: none;
 }
-.project-row-placeholder { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 0.5rem; color: var(--accent); background: var(--surface-solid); border: 1px solid var(--border); }
-.project-row-body { flex: 3 1 20rem; min-width: 0; }
-.project-row-meta { flex: 1 1 15rem; min-width: 0; box-shadow: -1px 0 0 var(--border), 0 -1px 0 var(--border); }
-.project-row-title { color: inherit; }
-.project-row-title:hover { color: var(--accent); }
-.status-badge {
-  align-self: flex-start;
-  padding: 0.05rem 0.5rem; border-radius: 0.35rem; font-size: 0.7rem; font-family: var(--font-mono); white-space: nowrap;
-  color: var(--foreground-muted); border: 1px solid var(--border);
-}
-.status-active, .status-in-progress { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.project-meta { display: grid; gap: 0.5rem; margin: 0; font-size: 0.8rem; font-family: var(--font-mono); }
-.project-meta-row { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; gap: 0.5rem; }
-.project-meta dt { color: var(--foreground-muted); }
-.project-meta dd { margin: 0; white-space: nowrap; }
-.progress-line { display: flex; align-items: center; gap: 0.5rem; }
-.progress-track { flex: 1; height: 0.35rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 12%, transparent); overflow: hidden; }
-.progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 
 /* =========================================================
    ABOUT PAGE

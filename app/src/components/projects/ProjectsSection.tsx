@@ -1,13 +1,13 @@
 import { useMemo, useEffect, useState } from "react";
 
-import { Button, List, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
+import { Button, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
 
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
 import { isInProgress } from "../../lib/content-utils";
 
-type Project = ProjectCardData & { featured?: boolean };
+type Project = ProjectCardData;
 
 type Props = {
   projects: Project[];
@@ -109,13 +109,13 @@ export function ProjectsSection({ projects, allTags }: Props) {
 
       <Stack gap="4">
         {pagination.paginated.length > 0 ? (
-          <List gap="4">
+          <ul className="projects-grid">
             {pagination.paginated.map((project) => (
               <li key={project.slug}>
                 <ProjectCard project={project} />
               </li>
             ))}
-          </List>
+          </ul>
         ) : (
           <Text
             className="font-mono text-sm text-muted px-6"
