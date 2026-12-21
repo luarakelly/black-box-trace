@@ -1,4 +1,4 @@
-import { Collection, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
+import { Card, Collection, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
 import { Mountain, Scissors } from "lucide-react";
 
 const JOURNEY = [
@@ -46,12 +46,12 @@ export function JourneyAndHobbies() {
         <Text as="h2" id="outside-terminal" className="home-h2 section-heading">Outside the Terminal</Text>
         <Stack gap="4">
           {HOBBIES.map(({ icon, title, description }) => (
-            <Stack key={title} gap="2" className="about-card p-5">
+            <Card key={title} gap="2" className="about-card p-5">
               <Text as="h3" className="about-card-title hobby-title">
                 <span className="about-card-icon">{icon}</span> {title}
               </Text>
               <Text className="text-sm text-muted leading-relaxed">{description}</Text>
-            </Stack>
+            </Card>
           ))}
         </Stack>
       </section>

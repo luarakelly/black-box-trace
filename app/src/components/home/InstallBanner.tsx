@@ -1,6 +1,6 @@
 import { Box, Check, Download } from "lucide-react";
 
-import { Button, Stack, Text, useInstallPWA, useToggle } from "@luarakelly/intrinsic-ui";
+import { Button, Card, Stack, Text, useInstallPWA, useToggle } from "@luarakelly/intrinsic-ui";
 
 const HELP: Record<"ios" | "manual", string> = {
   ios: "In Safari, tap the Share button, then “Add to Home Screen”.",
@@ -23,7 +23,7 @@ export function InstallBanner() {
   const onInstall = () => (status === "prompt" ? install() : toggleHelp());
 
   return (
-    <section className="install-banner" aria-labelledby="install-title">
+    <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="install-banner" aria-labelledby="install-title">
       {/* the app icon, drawn as a solid black tile so the banner's green glow never shows through it */}
       <span className="install-icon" aria-hidden="true">
         <Box size={34} strokeWidth={1.6} />
@@ -59,6 +59,6 @@ export function InstallBanner() {
           </p>
         )}
       </Stack>
-    </section>
+    </Card>
   );
 }
