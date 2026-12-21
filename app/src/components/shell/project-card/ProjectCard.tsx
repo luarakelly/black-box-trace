@@ -1,6 +1,6 @@
 import { ArrowRight, CirclePlay, Code2, SquareArrowOutUpRight } from "lucide-react";
 
-import { Card, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Card, Image, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { GithubIcon } from "../icons";
 
@@ -36,7 +36,7 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
     <Card className="project-card h-full">
       <div className="project-preview">
         {project.image ? (
-          <img src={project.image} alt={project.imageAlt ?? ""} width={960} height={480} loading="lazy" decoding="async" />
+          <Image src={project.image} alt={project.imageAlt ?? ""} width={960} height={480} objectFit="cover" style={{ width: "100%", height: "100%" }} />
         ) : (
           <span className="project-preview-placeholder" aria-hidden="true">
             <Code2 size={40} strokeWidth={1.25} />
@@ -60,7 +60,7 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
           ))}
         </ul>
       </Stack>
-      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2 mt-4">
+      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2">
         <Stack direction="row" align="center" gap="1" className="project-links">
           {project.live && (
             <a href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">

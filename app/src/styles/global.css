@@ -24,6 +24,8 @@
   --surface-hover: #18181b;
 
   --border: #27272a;
+  /* the colour intrinsic-ui's reset and .border* classes use */
+  --border-color: var(--border);
 
   --foreground: #fafafa;
   --foreground-muted: #a1a1aa;
@@ -79,10 +81,6 @@
 /* =========================================================
    BASE
 ========================================================= */
-* {
-  border-color: var(--border);
-}
-
 html {
   font-family: var(--font-mono);
 
@@ -381,6 +379,7 @@ code {
    SHELL: header, footer, terminal cards (all pages)
 ========================================================= */
 .text-accent { color: var(--accent); }
+.border-accent { border-color: var(--accent); }
 .nowrap { white-space: nowrap; }
 
 
@@ -536,7 +535,7 @@ code {
 [data-theme="light"] .project-card { border-color: #cfc6b4; }
 .project-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); transform: translateY(-2px); }
 .project-preview { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface-solid); border-bottom: 1px solid var(--border); }
-.project-preview img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 300ms ease; }
+.project-preview img { transition: transform 300ms ease; }
 .project-card:hover .project-preview img { transform: scale(1.03); }
 /* card descriptions: two lines at most */
 .clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
@@ -720,15 +719,14 @@ code {
 .about-col { display: flex; flex-direction: column; gap: 1.5rem; }
 .hobby-title { display: inline-flex; align-items: center; gap: 0.5rem; }
 /* journey: a dot per year on a thin line; the latest dot is filled and glows */
-.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.timeline-item { position: relative; padding: 0 0 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.3rem; }
-.timeline-item:last-child { padding-bottom: 0; }
-.timeline-item::before {
-  content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+/* the list itself is intrinsic-ui's Steps; these style its dots and connecting line */
+.timeline { list-style: none; }
+.timeline-dot {
+  width: 0.6rem; height: 0.6rem; margin-top: 0.3rem; border-radius: 50%;
   border: 1.5px solid var(--foreground-muted); background: var(--background);
 }
-.timeline-item:not(:last-child)::after { content: ""; position: absolute; left: calc(0.3rem - 0.5px); top: 1rem; bottom: 0; width: 1px; background: var(--border); }
-.timeline-item.is-now::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.timeline-dot.is-now { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.timeline-line { display: block; width: 1px; flex: 1; background: var(--border); }
 .timeline-title { margin: 0; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; }
 .about-tech { border-bottom: 0; }
 .tech-group { margin: 0; font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
