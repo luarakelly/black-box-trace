@@ -379,6 +379,7 @@ code {
    SHELL: header, footer, terminal cards (all pages)
 ========================================================= */
 .text-accent { color: var(--accent); }
+.border-accent { border-color: var(--accent); }
 .nowrap { white-space: nowrap; }
 
 
