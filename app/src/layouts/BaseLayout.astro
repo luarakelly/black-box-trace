@@ -1,5 +1,6 @@
 ---
 import "@luarakelly/intrinsic-ui/styles.css";
+import { installPromptScript } from "@luarakelly/intrinsic-ui/dom";
 import "../styles/global.css";
 
 import { AppHeader } from "../components/shell/app-header/AppHeader";
@@ -39,17 +40,7 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
 
     <!-- Keep the browser's install prompt for the home page's "Install the app" button (it can fire before
          the button's island has loaded), and note when the app gets installed. -->
-    <script is:inline>
-      window.addEventListener("beforeinstallprompt", (event) => {
-        event.preventDefault();
-        window.__installPrompt = event;
-        window.dispatchEvent(new Event("lab:installable"));
-      });
-      window.addEventListener("appinstalled", () => {
-        window.__installPrompt = null;
-        window.dispatchEvent(new Event("lab:installed"));
-      });
-    </script>
+    <script is:inline set:html={installPromptScript} />
     {registerServiceWorker && (
       <script is:inline>
         if ("serviceWorker" in navigator) {
