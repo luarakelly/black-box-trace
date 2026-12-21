@@ -1,4 +1,4 @@
-import { Collection, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Collection, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
 import { Mountain, Scissors } from "lucide-react";
 
 const JOURNEY = [
@@ -27,14 +27,19 @@ export function JourneyAndHobbies() {
     <Collection minColumnWidth="min(100%, 22rem)" gap="7" className="about-section about-two-col">
       <section className="about-col" aria-labelledby="my-journey">
         <Text as="h2" id="my-journey" className="home-h2 section-heading">My Journey</Text>
-        <ol className="timeline">
+        <Steps className="timeline" connectorClassName="timeline-line">
           {JOURNEY.map((item, i) => (
-            <li key={item.year} className={i === JOURNEY.length - 1 ? "timeline-item is-now" : "timeline-item"}>
-              <Text as="h3" className="timeline-title">{item.year} — {item.title}</Text>
-              <Text className="text-sm text-muted leading-relaxed">{item.description}</Text>
-            </li>
+            <StepItem
+              key={item.year}
+              label={<span className={i === JOURNEY.length - 1 ? "timeline-dot is-now" : "timeline-dot"} aria-hidden="true" />}
+            >
+              <Stack gap="1">
+                <Text as="h3" className="timeline-title">{item.year} — {item.title}</Text>
+                <Text className="text-sm text-muted leading-relaxed">{item.description}</Text>
+              </Stack>
+            </StepItem>
           ))}
-        </ol>
+        </Steps>
       </section>
 
       <section className="about-col" aria-labelledby="outside-terminal">
