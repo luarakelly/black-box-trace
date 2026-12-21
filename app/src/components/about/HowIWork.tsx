@@ -1,4 +1,4 @@
-import { Collection, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Collection, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 const STEPS = [
   { title: "Discovery & Scope", description: "Understanding your problem, exploring feasibility, and scoping out the simplest MVP." },
@@ -9,7 +9,7 @@ const STEPS = [
 /** How a project with me runs, in three numbered steps. */
 export function HowIWork() {
   return (
-    <section className="about-section" aria-labelledby="how-i-work">
+    <Section className="about-section" aria-labelledby="how-i-work">
       <Text as="h2" id="how-i-work" className="home-h2 section-heading">How I Work</Text>
       <Collection minColumnWidth="min(100%, 15rem)" gap="5" className="about-steps">
         {STEPS.map(({ title, description }, i) => (
@@ -21,6 +21,6 @@ export function HowIWork() {
           </Stack>
         ))}
       </Collection>
-    </section>
+    </Section>
   );
 }

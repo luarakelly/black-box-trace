@@ -43,16 +43,17 @@
 
 /* ---------- table of contents ---------- */
 .article-toc {
-  position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); align-self: start;
+  position: sticky; top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start;
   font-size: 0.875rem; transition: top 250ms ease;
 }
-body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .article-toc-title { font-weight: 600; margin-bottom: 0.8rem; cursor: pointer; list-style: none; }
 .article-toc-title::-webkit-details-marker { display: none; }
-.article-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); display: grid; gap: 0.15rem; }
-.article-toc li.is-sub { padding-left: 0.85rem; font-size: 0.82rem; }
+.article-toc ul { margin: 0; border-left: 1px solid var(--border); display: grid; gap: 0.15rem; }
+/* TableOfContents sets --toc-depth: 1 for a ## heading, 2 for a ###, which is indented and smaller */
 .article-toc a {
-  display: block; padding: 0.3rem 0 0.3rem 0.9rem; margin-left: -1px; border-left: 2px solid transparent;
+  display: block; padding: 0.3rem 0 0.3rem 0.9rem; border-left: 2px solid transparent;
+  margin-left: calc(-1px + (var(--toc-depth, 1) - 1) * 0.85rem);
+  font-size: calc(1em - (var(--toc-depth, 1) - 1) * 0.055rem); font-weight: inherit;
   color: var(--foreground-muted); line-height: 1.35;
 }
 .article-toc a:hover { color: var(--foreground); }
@@ -205,28 +206,22 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .ab-takeaways li strong { display: block; }
 
 /* ---------- right column: related project, what to read next ---------- */
-.article-aside {
-  position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); align-self: start; transition: top 250ms ease;
-  display: grid; gap: 1.75rem; align-content: start;
-}
-body:has(.site-header.is-hidden) .article-aside { top: 1.5rem; }
-.article-aside-group { display: grid; gap: 0.6rem; }
+/* sticky (Aside's prop) a little under the site header; the layout comes from Grid, Section and Card */
+.article-aside { top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start; transition: top 250ms ease; }
 .article-aside-label {
   margin: 0; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--foreground-muted);
 }
 .article-aside-series { margin: -0.3rem 0 0; font-size: 0.82rem; color: var(--foreground-muted); }
-.article-aside-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .article-aside-link {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.8rem 0.9rem;
+  padding: 0.8rem 0.9rem;
   border-radius: 0.65rem; border: 1px solid var(--border); background: var(--surface);
   color: var(--foreground); font-size: 0.9rem; font-weight: 600; line-height: 1.35;
   transition: border-color 150ms ease;
 }
-.article-aside-link.is-project { justify-content: flex-start; }
 .article-aside-link svg { flex-shrink: 0; color: var(--accent); }
 .article-aside-link:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 /* phones and tablets: under the article */
 @media (max-width: 64rem) {
-  .article-aside { position: static; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .article-aside { position: static; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
 }

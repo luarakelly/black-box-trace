@@ -428,15 +428,13 @@ code {
 
 .site-header {
   border-bottom: 1px solid var(--border);
-  /* stays at the top; hidden while scrolling down, back on any scroll up (script in BaseLayout) */
-  position: sticky; top: 0; z-index: 50;
+  /* sticky and hidden while scrolling down come from Header's sticky and hideOnScroll props;
+     it stays in view while something in it has focus (keyboard users, the open mobile menu) */
+  z-index: 50;
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  transition: transform 250ms ease;
 }
-/* never hide it while something in it has focus (keyboard users, the open mobile menu) */
 [data-theme="light"] .site-header { background: color-mix(in srgb, #ebe6dc 92%, transparent); }
-.site-header.is-hidden:not(:focus-within) { transform: translateY(-100%); }
 /* in-page jumps (back to top, #contact) glide instead of jumping */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -521,8 +519,9 @@ code {
 .section-heading {
   padding-left: 0.9rem; border-left: 4px solid var(--accent); line-height: 1.2;
 }
+/* a text link (Button as="a"): no touch-size min-height, so it sits in the text like before */
 .arrow-link {
-  display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent); min-height: 0;
   white-space: nowrap; text-underline-offset: 4px;
 }
 .arrow-link:hover { text-decoration: underline; }
@@ -554,7 +553,7 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 .project-links { padding-right: 0.75rem; border-right: 1px solid var(--border); }
 .icon-action {
-  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.4rem; color: var(--accent);
+  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: 0.4rem; color: var(--accent);
   transition: background 150ms ease;
 }
 .icon-action:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -589,10 +588,9 @@ code {
 .about-scene { width: 100%; aspect-ratio: 16 / 9; max-height: 26rem; }
 
 /* contact form */
-.contact-form { display: flex; flex-direction: column; gap: 1.1rem; }
-.contact-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.1rem; }
-.field { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
-.field-label { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
+/* the form's layout (Stack, Grid, FormField) comes from the components' props */
+.field { min-width: 0; }
+.field .form-field-label { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
 .field input, .field select, .field textarea {
   font: inherit; font-family: var(--font-sans); font-size: 0.95rem; color: var(--foreground);
   background: var(--surface-solid); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.65rem 0.8rem; width: 100%;
@@ -610,7 +608,7 @@ code {
 .field textarea { resize: vertical; min-height: 8rem; }
 .field input::placeholder, .field textarea::placeholder { color: var(--foreground-muted); opacity: 0.7; }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-.contact-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.4rem; }
+.contact-foot { margin-top: 0.4rem; }
 .contact-send {
   gap: 0.5rem; min-height: 2.75rem;
   box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
@@ -659,12 +657,9 @@ code {
    near the top when the header slides away, and scrolls on its own only if it is taller than the screen. */
 @container (min-width: 59.01rem) {
   .listing-columns > aside {
-    position: sticky; top: 1.5rem; align-self: start;
-    max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start;
+    max-height: calc(100dvh - var(--sticky-top, 4rem) - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     transition: top 250ms ease, max-height 250ms ease;
-  }
-  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
-    top: calc(var(--header-h, 4rem) + 1.5rem); max-height: calc(100dvh - var(--header-h, 4rem) - 3rem);
   }
   .filters-toggle { display: none; }
 }
@@ -672,14 +667,11 @@ code {
    top (under the site header while it shows) while the list scrolls under them; the filters open below. */
 @container (max-width: 59rem) {
   .listing-columns > aside {
-    position: sticky; top: 0; z-index: 5; align-self: start;
+    top: var(--sticky-top, 4rem); z-index: 5; align-self: start;
     margin-inline: -0.5rem; padding: 0.75rem 0.5rem 1rem;
     background: var(--background); border-bottom: 1px solid var(--border);
-    max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    max-height: calc(100dvh - var(--sticky-top, 4rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     transition: top 250ms ease;
-  }
-  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
-    top: var(--header-h, 4rem); max-height: calc(100dvh - var(--header-h, 4rem));
   }
   .listing-filters:not([data-open="true"]) { display: none; }
 }
@@ -752,7 +744,6 @@ code {
    HOME: INSTALL THE APP BANNER
 ========================================================= */
 .install-banner {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem;
   padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border-radius: 0.9rem; font-family: var(--font-sans);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
   background:

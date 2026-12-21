@@ -1,4 +1,4 @@
-import { Collection, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 const TECH = [
   { group: "Languages", items: ["Python", "SQL", "JavaScript", "Java", "TypeScript"] },
@@ -10,18 +10,18 @@ const TECH = [
 /** The languages and tools I work with, grouped, as small tags. */
 export function TechAndTools() {
   return (
-    <section className="about-section about-tech" aria-labelledby="tech-tools">
+    <Section className="about-section about-tech" aria-labelledby="tech-tools">
       <Text as="h2" id="tech-tools" className="home-h2 section-heading">Tech &amp; Tools</Text>
       <Collection minColumnWidth="min(100%, 26rem)" gap="5" className="about-steps">
         {TECH.map(({ group, items }) => (
           <Stack key={group} gap="2">
             <Text as="h3" className="tech-group">{group}</Text>
-            <ul className="tag-list">
+            <List direction="row" className="tag-list">
               {items.map((item) => <li key={item} className="tech-tag">{item}</li>)}
-            </ul>
+            </List>
           </Stack>
         ))}
       </Collection>
-    </section>
+    </Section>
   );
 }

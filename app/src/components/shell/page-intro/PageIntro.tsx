@@ -1,4 +1,4 @@
-import { Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Header, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 /**
  * Top of a listing page (projects, blog): a big title ending in an accent dot and one line under it,
@@ -6,7 +6,7 @@ import { Stack, Text } from "@luarakelly/intrinsic-ui";
  */
 export function PageIntro({ title, lead }: { title: string; lead: string }) {
   return (
-    <header className="page-intro py-7">
+    <Header className="page-intro py-7">
       <Stack gap="4" className="about-hero-copy">
         <Text as="h1" className="about-title">
           {title}
@@ -14,6 +14,6 @@ export function PageIntro({ title, lead }: { title: string; lead: string }) {
         </Text>
         <Text className="text-body home-lead text-muted leading-relaxed max-w-lg">{lead}</Text>
       </Stack>
-    </header>
+    </Header>
   );
 }

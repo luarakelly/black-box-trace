@@ -1,6 +1,6 @@
 import { ArrowUp } from "lucide-react";
 
-import { Footer, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Button, Footer, Navigation, Text } from "@luarakelly/intrinsic-ui";
 
 import { SITE } from "../../../lib/site";
 
@@ -19,13 +19,13 @@ export function AppFooter() {
     >
       <Text className="text-sm text-muted">© {year} {SITE.name}</Text>
 
-      <Stack as="nav" aria-label="Elsewhere" direction="row" align="center" gap="4">
-        <a className="footer-link text-sm" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a className="footer-link text-sm" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a className="footer-link footer-top" href="#top" aria-label="Back to top">
+      <Navigation aria-label="Elsewhere" gap="4">
+        <Button as="a" className="footer-link text-sm" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</Button>
+        <Button as="a" className="footer-link text-sm" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</Button>
+        <Button as="a" className="footer-link footer-top" href="#top" aria-label="Back to top">
           <ArrowUp size={16} aria-hidden="true" />
-        </a>
-      </Stack>
+        </Button>
+      </Navigation>
     </Footer>
   );
 }

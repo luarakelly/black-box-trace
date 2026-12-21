@@ -16,10 +16,10 @@ export function AboutHero({ scene }: { scene?: React.ReactNode }) {
           I help teams build fast full-stack web apps, internal tools, and local AI prototypes. Former lab
           technician and biology teacher turning complex problems into simple, maintainable software.
         </Text>
-        <p className="status-pill">
+        <Text as="p" className="status-pill">
           <span className="status-dot" aria-hidden="true" />
           Open for freelance &amp; collaborations
-        </p>
+        </Text>
       </Stack>
 
       <figure className="about-hero-media">

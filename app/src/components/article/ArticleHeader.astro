@@ -1,8 +1,9 @@
 ---
 // Top of an article: back link, title, subtitle, date, reading time, author.
-import { ArrowLeft, CalendarDays, Clock, User } from "lucide-react";
+import { CalendarDays, Clock, User } from "lucide-react";
 
 import { SITE } from "../../lib/site";
+import { BackLink } from "./BackLink";
 
 type Props = {
   title: string;
@@ -14,7 +15,7 @@ const { title, subtitle, date, readTime } = Astro.props;
 ---
 
 <header class="article-head">
-  <a href="/blog/" class="article-back"><ArrowLeft size={16} aria-hidden="true" /> Back to all articles</a>
+  <BackLink client:idle />
   <h1 class="article-h1">{title}</h1>
   {subtitle && <p class="article-subtitle">{subtitle}</p>}
   <ul class="article-meta">
