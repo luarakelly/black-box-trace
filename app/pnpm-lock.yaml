@@ -24,8 +24,8 @@ importers:
         specifier: ^5.2.7
         version: 5.2.7
       '@luarakelly/intrinsic-ui':
-        specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz
-        version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+        specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.2/luarakelly-intrinsic-ui-0.1.2.tgz
+        version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.2/luarakelly-intrinsic-ui-0.1.2.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@types/react':
         specifier: ^19.2.14
         version: 19.2.14
@@ -1150,9 +1150,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz':
-    resolution: {integrity: sha512-uCb95pMxvqc6Htz8Kwl5aJeT0V7UhGJqaNOuIYZ+27xF3W0iUs7x4KkYRGHyt+qqF7mO1JMmZbnV4XclxqvgjQ==, tarball: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz}
-    version: 0.1.1
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.2/luarakelly-intrinsic-ui-0.1.2.tgz':
+    resolution: {integrity: sha512-cj/3vGqjywX8Lawo6oYnOB3UOjLcLpIXK87NW84tpjBQYglXNUbsbl/CVLwadyEg+BrI8YLSpUp1nSMAxlkySQ==, tarball: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.2/luarakelly-intrinsic-ui-0.1.2.tgz}
+    version: 0.1.2
     engines: {node: '>=20'}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
@@ -4608,7 +4608,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.1/luarakelly-intrinsic-ui-0.1.1.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.1.2/luarakelly-intrinsic-ui-0.1.2.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)

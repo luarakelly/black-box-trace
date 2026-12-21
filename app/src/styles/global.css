@@ -24,6 +24,8 @@
   --surface-hover: #18181b;
 
   --border: #27272a;
+  /* the colour intrinsic-ui's reset and .border* classes use */
+  --border-color: var(--border);
 
   --foreground: #fafafa;
   --foreground-muted: #a1a1aa;
@@ -79,10 +81,6 @@
 /* =========================================================
    BASE
 ========================================================= */
-* {
-  border-color: var(--border);
-}
-
 html {
   font-family: var(--font-mono);
 
