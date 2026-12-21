@@ -129,7 +129,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
               ))}
             </ul>
           ) : (
-            <Empty role="status" className="text-sm px-6 py-6">
+            <Empty role="status" className="font-mono text-sm px-6 py-6">
               No projects match your filters.
             </Empty>
           )}

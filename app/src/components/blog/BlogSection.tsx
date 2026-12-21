@@ -74,7 +74,7 @@ export function BlogSection({ posts, allTags }: Props) {
             ))}
           </List>
         ) : (
-          <Empty role="status" className="text-sm px-6 py-6">
+          <Empty role="status" className="font-mono text-sm px-6 py-6">
             No posts match your filters.
           </Empty>
         )}
