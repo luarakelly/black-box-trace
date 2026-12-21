@@ -1,4 +1,4 @@
-import { Empty, List, Pagination, Section, Stack, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ArticleRow } from "../shell/article-row/ArticleRow";
@@ -31,7 +31,7 @@ export function BlogSection({ posts }: Props) {
     // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
     <div className="listing-layout">
       <Section columns="var(--layout-cols)" gap="7" className="listing-columns">
-      <h2 className="sr-only">Articles</h2>
+      <Text as="h2" className="sr-only">Articles</Text>
 
       <Sidebar
         totalCount={list.count}

@@ -36,13 +36,13 @@ export function InstallBanner() {
           Install Black Box Trace as an app to follow how the projects evolve and read the articles, one tap
           from your home screen. Pages you've opened stay available offline.
         </Text>
-        <p className="install-notes font-mono text-xs">Free · No account · Works offline</p>
+        <Text as="p" className="install-notes font-mono text-xs">Free · No account · Works offline</Text>
       </Stack>
       <Stack gap="2" className="install-action">
         {status === "installed" ? (
-          <p className="install-done" role="status">
+          <Text as="p" className="install-done" role="status">
             <Check size={16} aria-hidden="true" /> Installed: find BlackBox with your apps.
-          </p>
+          </Text>
         ) : (
           <Button
             onClick={onInstall}
@@ -54,9 +54,9 @@ export function InstallBanner() {
           </Button>
         )}
         {help && status !== "prompt" && status !== "installed" && (
-          <p id="install-help" className="install-help text-xs" role="status">
+          <Text as="p" id="install-help" className="install-help text-xs" role="status">
             {HELP[status]}
-          </p>
+          </Text>
         )}
       </Stack>
     </Card>

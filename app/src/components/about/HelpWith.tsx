@@ -1,4 +1,4 @@
-import { Card, Collection, Text } from "@luarakelly/intrinsic-ui";
+import { Card, Collection, Section, Text } from "@luarakelly/intrinsic-ui";
 import { BrainCircuit, Layers, Server } from "lucide-react";
 
 const SERVICES = [
@@ -22,7 +22,7 @@ const SERVICES = [
 /** What I can build for a team, as three cards. */
 export function HelpWith() {
   return (
-    <section className="about-section" aria-labelledby="help-with">
+    <Section className="about-section" aria-labelledby="help-with">
       <Text as="h2" id="help-with" className="home-h2 section-heading">What I Can Help With</Text>
       <Collection minColumnWidth="min(100%, 15rem)" gap="4" className="about-cards">
         {SERVICES.map(({ icon, title, description }) => (
@@ -33,6 +33,6 @@ export function HelpWith() {
           </Card>
         ))}
       </Collection>
-    </section>
+    </Section>
   );
 }

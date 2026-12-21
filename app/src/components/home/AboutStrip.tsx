@@ -12,7 +12,7 @@ export function AboutStrip({ scene, form }: { scene?: React.ReactNode; form?: Re
       <Stack gap="4" className="about-block py-6 h-full">
         <div className="about-head">
           <Text as="h2" className="home-h2 section-heading">About Me</Text>
-          <p className="about-kicker">Founder &amp; builder · From lab to software</p>
+          <Text as="p" className="about-kicker">Founder &amp; builder · From lab to software</Text>
         </div>
         <div className="about-scene-frame">{scene}</div>
         <Text className="text-body text-sm text-muted leading-relaxed">
@@ -28,7 +28,7 @@ export function AboutStrip({ scene, form }: { scene?: React.ReactNode; form?: Re
       <Stack gap="4" className="about-block py-6 h-full">
         <div className="about-head">
           <Text as="h2" className="home-h2 section-heading">Let's Connect</Text>
-          <p className="about-lead">Open to collaborations, AI engineering, or technical inquiries.</p>
+          <Text as="p" className="about-lead">Open to collaborations, AI engineering, or technical inquiries.</Text>
         </div>
         {form}
       </Stack>

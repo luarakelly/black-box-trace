@@ -1,4 +1,4 @@
-import { Card, Collection, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
+import { Card, Collection, Section, Stack, StepItem, Steps, Text } from "@luarakelly/intrinsic-ui";
 import { Mountain, Scissors } from "lucide-react";
 
 const JOURNEY = [
@@ -25,7 +25,7 @@ const HOBBIES = [
 export function JourneyAndHobbies() {
   return (
     <Collection minColumnWidth="min(100%, 22rem)" gap="7" className="about-section about-two-col">
-      <section className="about-col" aria-labelledby="my-journey">
+      <Section className="about-col" aria-labelledby="my-journey">
         <Text as="h2" id="my-journey" className="home-h2 section-heading">My Journey</Text>
         <Steps className="timeline" connectorClassName="timeline-line">
           {JOURNEY.map((item, i) => (
@@ -40,9 +40,9 @@ export function JourneyAndHobbies() {
             </StepItem>
           ))}
         </Steps>
-      </section>
+      </Section>
 
-      <section className="about-col" aria-labelledby="outside-terminal">
+      <Section className="about-col" aria-labelledby="outside-terminal">
         <Text as="h2" id="outside-terminal" className="home-h2 section-heading">Outside the Terminal</Text>
         <Stack gap="4">
           {HOBBIES.map(({ icon, title, description }) => (
@@ -54,7 +54,7 @@ export function JourneyAndHobbies() {
             </Card>
           ))}
         </Stack>
-      </section>
+      </Section>
     </Collection>
   );
 }

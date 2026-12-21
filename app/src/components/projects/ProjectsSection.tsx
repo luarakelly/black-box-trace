@@ -49,7 +49,7 @@ export function ProjectsSection({ projects }: Props) {
         gap="7"
         className="listing-columns"
       >
-        <h2 className="sr-only">Projects</h2>
+        <Text as="h2" className="sr-only">Projects</Text>
 
         <Sidebar
           totalCount={list.count}
