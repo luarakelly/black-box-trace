@@ -16,8 +16,6 @@ const projects = (await getProjects()).map((p) => ({
   cover: p.data.cover,
 }));
 
-const allTags = [...new Set(projects.flatMap((p) => p.stack))].sort();
-
 ---
 
 <BaseLayout
@@ -25,5 +23,5 @@ const allTags = [...new Set(projects.flatMap((p) => p.stack))].sort();
   description="Projects I'm working on, have shipped, or am experimenting with."
 >
   <ProjectsHeader />
-  <ProjectsSection client:load projects={projects} allTags={allTags} />
+  <ProjectsSection client:load projects={projects} />
 </BaseLayout>

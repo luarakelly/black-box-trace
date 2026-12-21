@@ -1,16 +1,6 @@
-import { useMemo, useEffect, useState } from "react";
+import { useMemo } from "react";
 
-import {
-  Button,
-  Empty,
-  Pagination,
-  Section,
-  Stack,
-  Text,
-  useFilter,
-  usePagination,
-  useSearch,
-} from "@luarakelly/intrinsic-ui";
+import { Button, Empty, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
@@ -20,54 +10,36 @@ type Project = ProjectCardData;
 
 type Props = {
   projects: Project[];
-  allTags: string[];
 };
 
 const PROJECTS_PER_PAGE = 4;
 
+/** the status chips; "All" clears the status filter */
 const STATUS_OPTIONS = [
-  { label: "All", value: "all" },
   { label: "In Progress", value: "in-progress" },
   { label: "Shipped", value: "shipped" },
 ] as const;
 
-type StatusValue = (typeof STATUS_OPTIONS)[number]["value"];
-
-export function ProjectsSection({ projects, allTags }: Props) {
-  const [activeStatus, setActiveStatus] = useState<StatusValue>("all");
-
+export function ProjectsSection({ projects }: Props) {
   // "In Progress" covers both "active" and "in-progress"; "Shipped" is a completed project
-  const byStatus = useMemo(
+  const withGroup = useMemo(
     () =>
-      activeStatus === "all"
-        ? projects
-        : activeStatus === "shipped"
-          ? projects.filter((p) => p.status === "completed")
-          : projects.filter((p) => isInProgress(p.status)),
-    [projects, activeStatus],
+      projects.map((p) => ({
+        ...p,
+        statusGroup: p.status === "completed" ? "shipped" : isInProgress(p.status) ? "in-progress" : "other",
+      })),
+    [projects],
   );
 
-  const search = useSearch({
-    items: byStatus,
-    keys: ["title", "description", "stack"],
+  // status (one at a time), then search, then tech (a project needs every chosen one), then pages;
+  // any change goes back to page 1
+  const list = useHookCollection(withGroup, {
+    status: step.filter({ key: "statusGroup", multiple: false }),
+    search: step.search({ keys: ["title", "description", "stack"] }),
+    tech: step.filter({ key: "stack", mode: "and" }),
+    page: step.paginate({ perPage: PROJECTS_PER_PAGE }),
   });
-
-  const filter = useFilter({
-    items: search.results,
-    key: "stack",
-    mode: "and",
-  });
-
-  const pagination = usePagination({
-    items: filter.results,
-    perPage: PROJECTS_PER_PAGE,
-  });
-
-  // back to page 1 whenever the search, tags or status change
-  const { reset } = pagination;
-  useEffect(() => {
-    reset();
-  }, [reset, search.query, filter.active, activeStatus]);
+  const { status, search, tech, page } = list;
 
   return (
     // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
@@ -80,7 +52,7 @@ export function ProjectsSection({ projects, allTags }: Props) {
         <h2 className="sr-only">Projects</h2>
 
         <Sidebar
-          totalCount={filter.results.length}
+          totalCount={list.count}
           countLabel="project"
           search={{
             value: search.query,
@@ -88,41 +60,42 @@ export function ProjectsSection({ projects, allTags }: Props) {
             placeholder: "Search...",
             label: "Search projects",
           }}
-          allTags={allTags}
-          activeTags={filter.active}
+          allTags={tech.options}
+          activeTags={tech.active}
           tagsLabel="TECH &amp; TOOLS"
-          onTagToggle={filter.toggle}
-          onClearTags={filter.hasActive ? filter.clear : undefined}
-          extraActiveFilters={activeStatus === "all" ? 0 : 1}
+          onTagToggle={tech.toggle}
+          onClearTags={tech.hasActive ? tech.clear : undefined}
+          extraActiveFilters={status.active.length}
         >
-          {/* STATUS — injected via extension slot */}
+          {/* STATUS: added to the sidebar as its children */}
           <Stack gap="2">
             <Text className="font-mono text-xs text-muted">STATUS</Text>
 
             <Stack direction="row" wrap="wrap" gap="2">
-              {STATUS_OPTIONS.map(({ label, value }) => (
-                <Button
-                  key={value}
-                  onClick={() => setActiveStatus(value)}
-                  aria-pressed={activeStatus === value}
-                  className={[
-                    "filter-chip text-sm border rounded-md",
-                    activeStatus === value
-                      ? "text-accent border-accent"
-                      : "text-muted",
-                  ].join(" ")}
-                >
-                  {label}
-                </Button>
-              ))}
+              {[{ label: "All", value: null }, ...STATUS_OPTIONS].map(({ label, value }) => {
+                const pressed = value === null ? !status.hasActive : status.isActive(value);
+                return (
+                  <Button
+                    key={label}
+                    onClick={() => (value === null ? status.clear() : status.set([value]))}
+                    aria-pressed={pressed}
+                    className={[
+                      "filter-chip text-sm border rounded-md",
+                      pressed ? "text-accent border-accent" : "text-muted",
+                    ].join(" ")}
+                  >
+                    {label}
+                  </Button>
+                );
+              })}
             </Stack>
           </Stack>
         </Sidebar>
 
         <Stack gap="4">
-          {pagination.paginated.length > 0 ? (
+          {page.results.length > 0 ? (
             <ul className="projects-grid">
-              {pagination.paginated.map((project) => (
+              {page.results.map((project) => (
                 <li key={project.slug}>
                   <ProjectCard project={project} />
                 </li>
@@ -134,16 +107,16 @@ export function ProjectsSection({ projects, allTags }: Props) {
             </Empty>
           )}
 
-          {pagination.totalPages > 1 && (
+          {page.totalPages > 1 && (
             <Pagination
-              currentPage={pagination.page}
-              hasPrevious={pagination.hasPrevious}
-              hasNext={pagination.hasNext}
-              onPrevious={pagination.goPrevious}
-              onNext={pagination.goNext}
+              currentPage={page.page}
+              hasPrevious={page.hasPrevious}
+              hasNext={page.hasNext}
+              onPrevious={page.goPrevious}
+              onNext={page.goNext}
               previousLabel="← Previous"
               nextLabel="Next →"
-              currentLabel={`${pagination.page} / ${pagination.totalPages}`}
+              currentLabel={`${page.page} / ${page.totalPages}`}
             />
           )}
         </Stack>

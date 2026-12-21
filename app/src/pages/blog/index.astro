@@ -6,8 +6,6 @@ import { BlogSection } from "../../components/blog/BlogSection";
 import { getPublishedPosts, toPostSummary } from "../../lib/content";
 
 const posts = (await getPublishedPosts()).map(toPostSummary);
-
-const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
 ---
 
 <BaseLayout
@@ -15,5 +13,5 @@ const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort();
   description="Engineering notes from the lab: building systems, full-stack architecture and tools."
 >
   <BlogHeader />
-  <BlogSection client:load posts={posts} allTags={allTags} />
+  <BlogSection client:load posts={posts} />
 </BaseLayout>

@@ -1,7 +1,4 @@
-import { useEffect } from "react";
-
-import { Empty, List, Pagination, Section, Stack, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
-
+import { Empty, List, Pagination, Section, Stack, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ArticleRow } from "../shell/article-row/ArticleRow";
@@ -17,33 +14,18 @@ type Post = {
 
 type Props = {
   posts: Post[];
-  allTags: string[];
 };
 
 const POSTS_PER_PAGE = 4;
 
-export function BlogSection({ posts, allTags }: Props) {
-  const search = useSearch({
-    items: posts,
-    keys: ["title", "description", "tags"],
+export function BlogSection({ posts }: Props) {
+  // search, then tags (a post needs every chosen tag), then pages; any change goes back to page 1
+  const list = useHookCollection(posts, {
+    search: step.search({ keys: ["title", "description", "tags"] }),
+    tags: step.filter({ key: "tags", mode: "and" }),
+    page: step.paginate({ perPage: POSTS_PER_PAGE }),
   });
-
-  const filter = useFilter({
-    items: search.results,
-    key: "tags",
-    mode: "and",
-  });
-
-  const pagination = usePagination({
-    items: filter.results,
-    perPage: POSTS_PER_PAGE,
-  });
-
-  // back to page 1 whenever the search or tags change
-  const { reset } = pagination;
-  useEffect(() => {
-    reset();
-  }, [reset, search.query, filter.active]);
+  const { search, tags, page } = list;
 
   return (
     // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
@@ -52,7 +34,7 @@ export function BlogSection({ posts, allTags }: Props) {
       <h2 className="sr-only">Articles</h2>
 
       <Sidebar
-        totalCount={filter.results.length}
+        totalCount={list.count}
         countLabel="article"
         search={{
           value: search.query,
@@ -60,16 +42,16 @@ export function BlogSection({ posts, allTags }: Props) {
           placeholder: "Search articles...",
           label: "Search articles",
         }}
-        allTags={allTags}
-        activeTags={filter.active}
-        onTagToggle={filter.toggle}
-        onClearTags={filter.hasActive ? filter.clear : undefined}
+        allTags={tags.options}
+        activeTags={tags.active}
+        onTagToggle={tags.toggle}
+        onClearTags={tags.hasActive ? tags.clear : undefined}
       />
 
       <Stack gap="4">
-        {pagination.paginated.length > 0 ? (
+        {page.results.length > 0 ? (
           <List gap="0" className="article-list">
-            {pagination.paginated.map((post) => (
+            {page.results.map((post) => (
               <ArticleRow key={post.slug} post={post} details />
             ))}
           </List>
@@ -79,16 +61,16 @@ export function BlogSection({ posts, allTags }: Props) {
           </Empty>
         )}
 
-        {pagination.totalPages > 1 && (
+        {page.totalPages > 1 && (
           <Pagination
-            currentPage={pagination.page}
-            hasPrevious={pagination.hasPrevious}
-            hasNext={pagination.hasNext}
-            onPrevious={pagination.goPrevious}
-            onNext={pagination.goNext}
+            currentPage={page.page}
+            hasPrevious={page.hasPrevious}
+            hasNext={page.hasNext}
+            onPrevious={page.goPrevious}
+            onNext={page.goNext}
             previousLabel="← Previous"
             nextLabel="Next →"
-            currentLabel={`${pagination.page} / ${pagination.totalPages}`}
+            currentLabel={`${page.page} / ${page.totalPages}`}
           />
         )}
       </Stack>
