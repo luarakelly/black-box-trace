@@ -8,7 +8,7 @@ import { Collection, Stack, Text } from "@luarakelly/intrinsic-ui";
  */
 export function AboutStrip({ scene, form }: { scene?: React.ReactNode; form?: React.ReactNode }) {
   return (
-    <Collection id="contact" minColumnWidth="min(100%, 22rem)" gap="0" className="about-strip mt-7" aria-label="About me and contact">
+    <Collection id="contact" minColumnWidth="min(100%, 22rem)" gap="0" className="about-strip" aria-label="About me and contact">
       <Stack gap="4" className="about-block py-6 h-full">
         <div className="about-head">
           <Text as="h2" className="home-h2 section-heading">About Me</Text>

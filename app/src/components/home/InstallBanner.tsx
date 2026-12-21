@@ -73,7 +73,7 @@ export function InstallBanner() {
   };
 
   return (
-    <section className="install-banner mt-7" aria-labelledby="install-title">
+    <section className="install-banner" aria-labelledby="install-title">
       {/* the app icon, drawn as a solid black tile so the banner's green glow never shows through it */}
       <span className="install-icon" aria-hidden="true">
         <Box size={34} strokeWidth={1.6} />

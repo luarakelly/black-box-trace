@@ -60,7 +60,7 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
           ))}
         </ul>
       </Stack>
-      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2 mt-4">
+      <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2">
         <Stack direction="row" align="center" gap="1" className="project-links">
           {project.live && (
             <a href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
