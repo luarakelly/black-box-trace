@@ -519,8 +519,9 @@ code {
 .section-heading {
   padding-left: 0.9rem; border-left: 4px solid var(--accent); line-height: 1.2;
 }
+/* a text link (Button as="a"): no touch-size min-height, so it sits in the text like before */
 .arrow-link {
-  display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent); min-height: 0;
   white-space: nowrap; text-underline-offset: 4px;
 }
 .arrow-link:hover { text-decoration: underline; }
@@ -552,7 +553,7 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 .project-links { padding-right: 0.75rem; border-right: 1px solid var(--border); }
 .icon-action {
-  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.4rem; color: var(--accent);
+  display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: 0.4rem; color: var(--accent);
   transition: background 150ms ease;
 }
 .icon-action:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }

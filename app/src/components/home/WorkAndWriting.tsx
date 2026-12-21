@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-import { Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Button, Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../lib/content";
 import { ArticleRow } from "../shell/article-row/ArticleRow";
@@ -16,9 +16,9 @@ function SectionTitle({ id, title, href, linkLabel }: { id: string; title: strin
       <Text as="h2" id={id} className="section-heading">
         {title}
       </Text>
-      <a href={href} className="arrow-link text-sm section-link">
+      <Button as="a" href={href} className="arrow-link text-sm section-link">
         {linkLabel} <ArrowRight size={14} aria-hidden="true" />
-      </a>
+      </Button>
     </Stack>
   );
 }
