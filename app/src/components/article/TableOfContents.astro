@@ -1,42 +1,13 @@
 ---
-// The article's sections (its ## and ### headings). Sticky beside the article on wide screens, a
-// collapsible list above it on narrow ones; the section being read is highlighted (script below).
+// The article's sections (its ## and ### headings), see ArticleToc.
 import type { MarkdownHeading } from "astro";
 
+import { ArticleToc } from "./ArticleToc";
+
 type Props = { headings: MarkdownHeading[] };
-const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+const items = Astro.props.headings
+  .filter((h) => h.depth === 2 || h.depth === 3)
+  .map((h) => ({ id: h.slug, label: h.text, depth: h.depth - 1 }));
 ---
 
-{items.length > 0 && (
-  <nav class="article-toc" aria-label="Table of contents">
-    <details open class="article-toc-box">
-      <summary class="article-toc-title">Table of Contents</summary>
-      <ol>
-        {items.map((h) => (
-          <li class:list={[h.depth === 3 && "is-sub"]}>
-            <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
-          </li>
-        ))}
-      </ol>
-    </details>
-  </nav>
-)}
-
-<script>
-  // highlight the section whose heading was passed last; on narrow screens start with the list closed
-  const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")].map((a) => [a.dataset.tocLink!, a]),
-  );
-  const box = document.querySelector<HTMLDetailsElement>(".article-toc-box");
-  if (box && window.matchMedia("(max-width: 64rem)").matches) box.open = false;
-  const headings = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
-  const update = () => {
-    const passed = headings.filter((h) => h.getBoundingClientRect().top < window.innerHeight * 0.3);
-    const current = (passed.at(-1) ?? headings[0])?.id;
-    links.forEach((a, id) => a.toggleAttribute("aria-current", id === current));
-  };
-  if (headings.length) {
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-  }
-</script>
+{items.length > 0 && <ArticleToc client:load items={items} />}

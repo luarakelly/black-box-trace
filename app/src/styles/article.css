@@ -48,10 +48,12 @@
 }
 .article-toc-title { font-weight: 600; margin-bottom: 0.8rem; cursor: pointer; list-style: none; }
 .article-toc-title::-webkit-details-marker { display: none; }
-.article-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); display: grid; gap: 0.15rem; }
-.article-toc li.is-sub { padding-left: 0.85rem; font-size: 0.82rem; }
+.article-toc ul { margin: 0; border-left: 1px solid var(--border); display: grid; gap: 0.15rem; }
+/* TableOfContents sets --toc-depth: 1 for a ## heading, 2 for a ###, which is indented and smaller */
 .article-toc a {
-  display: block; padding: 0.3rem 0 0.3rem 0.9rem; margin-left: -1px; border-left: 2px solid transparent;
+  display: block; padding: 0.3rem 0 0.3rem 0.9rem; border-left: 2px solid transparent;
+  margin-left: calc(-1px + (var(--toc-depth, 1) - 1) * 0.85rem);
+  font-size: calc(1em - (var(--toc-depth, 1) - 1) * 0.055rem); font-weight: inherit;
   color: var(--foreground-muted); line-height: 1.35;
 }
 .article-toc a:hover { color: var(--foreground); }
