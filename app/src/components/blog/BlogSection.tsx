@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { List, Pagination, Section, Stack, Text, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
+import { Empty, List, Pagination, Section, Stack, useFilter, usePagination, useSearch } from "@luarakelly/intrinsic-ui";
 
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
@@ -74,11 +74,9 @@ export function BlogSection({ posts, allTags }: Props) {
             ))}
           </List>
         ) : (
-          <Text
-            className="font-mono text-sm text-muted px-6"
-          >
+          <Empty role="status" className="font-mono text-sm px-6 py-6">
             No posts match your filters.
-          </Text>
+          </Empty>
         )}
 
         {pagination.totalPages > 1 && (

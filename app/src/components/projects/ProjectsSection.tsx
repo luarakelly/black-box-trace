@@ -2,6 +2,7 @@ import { useMemo, useEffect, useState } from "react";
 
 import {
   Button,
+  Empty,
   Pagination,
   Section,
   Stack,
@@ -128,9 +129,9 @@ export function ProjectsSection({ projects, allTags }: Props) {
               ))}
             </ul>
           ) : (
-            <Text className="font-mono text-sm text-muted px-6">
+            <Empty role="status" className="font-mono text-sm px-6 py-6">
               No projects match your filters.
-            </Text>
+            </Empty>
           )}
 
           {pagination.totalPages > 1 && (
