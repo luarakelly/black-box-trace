@@ -1,6 +1,6 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 
-import { Aside, Button, Input, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Aside, Button, Input, Stack, Text, useToggle } from "@luarakelly/intrinsic-ui";
 import { ChevronDown, Search } from "lucide-react";
 
 export type SearchController = {
@@ -47,7 +47,7 @@ export function Sidebar({
 }: SidebarProps) {
   // On narrow screens the filters fold away behind a toggle (global.css hides them while closed);
   // side by side they are always shown and the toggle is hidden.
-  const [open, setOpen] = useState(false);
+  const [open, { toggle }] = useToggle(false);
   const filtersId = useId();
   const activeCount = activeTags.length + extraActiveFilters;
 
@@ -63,7 +63,7 @@ export function Sidebar({
         </Text>
 
         <Button
-          onClick={() => setOpen((o) => !o)}
+          onClick={toggle}
           aria-expanded={open}
           aria-controls={filtersId}
           className="filters-toggle filter-chip text-sm border rounded-md gap-2"
@@ -101,7 +101,8 @@ export function Sidebar({
         </Stack>
       )}
 
-      {/* a plain div: Stack sets display inline, which would override the CSS that folds this away */}
+      {/* folded away by global.css only when the layout is narrow, so this is CSS on a plain div
+          (Stack sets display inline) rather than the hidden attribute, which would apply at every width */}
       <div id={filtersId} className="listing-filters" data-open={open}>
       <Stack gap="5">
       {/* EXTENSION SLOT */}

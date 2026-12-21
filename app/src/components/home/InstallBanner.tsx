@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box, Check, Download } from "lucide-react";
 
-import { Button, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Button, Stack, Text, useToggle } from "@luarakelly/intrinsic-ui";
 
 /** The browser's install prompt (Chrome, Edge, Android), kept by BaseLayout when it fires. */
 type InstallPrompt = Event & {
@@ -40,7 +40,7 @@ const HELP: Record<"ios" | "manual", string> = {
 export function InstallBanner() {
   const [mode, setMode] = useState<Mode>("manual");
   const [inApp, setInApp] = useState(false);
-  const [help, setHelp] = useState(false);
+  const [help, { toggle: toggleHelp }] = useToggle(false);
 
   useEffect(() => {
     if (isStandalone()) {
@@ -63,7 +63,7 @@ export function InstallBanner() {
   const install = async () => {
     const prompt = window.__installPrompt;
     if (!prompt) {
-      setHelp((open) => !open);
+      toggleHelp();
       return;
     }
     await prompt.prompt();
