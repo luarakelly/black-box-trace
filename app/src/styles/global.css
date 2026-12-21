@@ -587,10 +587,9 @@ code {
 .about-scene { width: 100%; aspect-ratio: 16 / 9; max-height: 26rem; }
 
 /* contact form */
-.contact-form { display: flex; flex-direction: column; gap: 1.1rem; }
-.contact-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.1rem; }
-.field { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
-.field-label { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
+/* the form's layout (Stack, Grid, FormField) comes from the components' props */
+.field { min-width: 0; }
+.field .form-field-label { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
 .field input, .field select, .field textarea {
   font: inherit; font-family: var(--font-sans); font-size: 0.95rem; color: var(--foreground);
   background: var(--surface-solid); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.65rem 0.8rem; width: 100%;
@@ -608,7 +607,7 @@ code {
 .field textarea { resize: vertical; min-height: 8rem; }
 .field input::placeholder, .field textarea::placeholder { color: var(--foreground-muted); opacity: 0.7; }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
-.contact-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.4rem; }
+.contact-foot { margin-top: 0.4rem; }
 .contact-send {
   gap: 0.5rem; min-height: 2.75rem;
   box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 18%, transparent);
