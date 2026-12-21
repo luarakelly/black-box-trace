@@ -1,4 +1,4 @@
-import { Collection, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Collection, List, Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 const TECH = [
   { group: "Languages", items: ["Python", "SQL", "JavaScript", "Java", "TypeScript"] },
@@ -16,9 +16,9 @@ export function TechAndTools() {
         {TECH.map(({ group, items }) => (
           <Stack key={group} gap="2">
             <Text as="h3" className="tech-group">{group}</Text>
-            <ul className="tag-list">
+            <List direction="row" className="tag-list">
               {items.map((item) => <li key={item} className="tech-tag">{item}</li>)}
-            </ul>
+            </List>
           </Stack>
         ))}
       </Collection>

@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
-import { Stack, Text } from "@luarakelly/intrinsic-ui";
+import { List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../../lib/content";
 
@@ -29,11 +29,11 @@ export function ArticleRow({ post, details = false }: { post: PostSummary; detai
               <>
                 <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{post.description}</Text>
                 {post.tags.length > 0 && (
-                  <ul className="tech-chips article-tags" aria-label="Tags">
+                  <List direction="row" className="tech-chips article-tags" aria-label="Tags">
                     {post.tags.map((t) => (
                       <li key={t}>{t}</li>
                     ))}
-                  </ul>
+                  </List>
                 )}
               </>
             )}

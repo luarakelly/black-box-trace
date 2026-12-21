@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { Button, Empty, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Button, Collection, Empty, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
@@ -94,13 +94,11 @@ export function ProjectsSection({ projects }: Props) {
 
         <Stack gap="4">
           {page.results.length > 0 ? (
-            <ul className="projects-grid">
+            <Collection className="projects-grid">
               {page.results.map((project) => (
-                <li key={project.slug}>
-                  <ProjectCard project={project} />
-                </li>
+                <ProjectCard key={project.slug} project={project} />
               ))}
-            </ul>
+            </Collection>
           ) : (
             <Empty role="status" className="font-mono text-sm px-6 py-6">
               No projects match your filters.

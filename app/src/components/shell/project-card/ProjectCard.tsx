@@ -1,6 +1,6 @@
 import { ArrowRight, CirclePlay, Code2, SquareArrowOutUpRight } from "lucide-react";
 
-import { Button, Card, Image, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Button, Card, Image, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { GithubIcon } from "../icons";
 
@@ -44,21 +44,21 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
         )}
         {/* status badges sit on the image, in its top-left corner */}
         {project.badges && project.badges.length > 0 && (
-          <ul className="card-badges" aria-label="Status">
+          <List direction="row" className="card-badges" aria-label="Status">
             {project.badges.map((b) => (
               <li key={b.label} className={`card-badge is-${b.tone}`}>{b.label}</li>
             ))}
-          </ul>
+          </List>
         )}
       </div>
       <Stack gap="3" className="px-4 pt-4 grow">
         <Text as="h3" className="font-mono text-lg font-medium clamp-1" title={project.title}>{project.title}</Text>
         <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
-        <ul className="tech-chips" aria-label="Technologies">
+        <List direction="row" className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
             <li key={t}>{t}</li>
           ))}
-        </ul>
+        </List>
       </Stack>
       <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2">
         <Stack direction="row" align="center" gap="1" className="project-links">
