@@ -52,7 +52,8 @@ export function Sidebar({
   const activeCount = activeTags.length + extraActiveFilters;
 
   return (
-    <Aside gap="5" className="listing-side p-2">
+    // sticky: stays in view under the site header (global.css adds the gap and the height limit)
+    <Aside sticky gap="5" className="listing-side p-2">
 
       {/* STATS, and the filters toggle on narrow screens */}
       <Stack direction="row" align="center" justify="space-between" gap="3" wrap="nowrap">

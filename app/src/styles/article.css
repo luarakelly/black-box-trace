@@ -43,10 +43,9 @@
 
 /* ---------- table of contents ---------- */
 .article-toc {
-  position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); align-self: start;
+  position: sticky; top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start;
   font-size: 0.875rem; transition: top 250ms ease;
 }
-body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 .article-toc-title { font-weight: 600; margin-bottom: 0.8rem; cursor: pointer; list-style: none; }
 .article-toc-title::-webkit-details-marker { display: none; }
 .article-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--border); display: grid; gap: 0.15rem; }
@@ -206,10 +205,9 @@ body:has(.site-header.is-hidden) .article-toc { top: 1.5rem; }
 
 /* ---------- right column: related project, what to read next ---------- */
 .article-aside {
-  position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); align-self: start; transition: top 250ms ease;
+  position: sticky; top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start; transition: top 250ms ease;
   display: grid; gap: 1.75rem; align-content: start;
 }
-body:has(.site-header.is-hidden) .article-aside { top: 1.5rem; }
 .article-aside-group { display: grid; gap: 0.6rem; }
 .article-aside-label {
   margin: 0; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em;

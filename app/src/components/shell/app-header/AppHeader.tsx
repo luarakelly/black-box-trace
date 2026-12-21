@@ -1,4 +1,6 @@
-import { Button, Header, Navigation, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { useRef } from "react";
+
+import { Button, Header, Navigation, Stack, Text, useElementSize } from "@luarakelly/intrinsic-ui";
 
 import { Box } from "lucide-react";
 
@@ -23,8 +25,17 @@ export function AppHeader({ currentPath }: Props) {
     return currentPath.startsWith(href);
   }
 
+  // Header publishes --sticky-top (its height, 0px while it is away) for things that stick under it.
+  // --header-h is always its height: the scroll margin of headings an in-page link jumps to.
+  const ref = useRef<HTMLElement>(null);
+  useElementSize(ref, { cssVar: "--header-h" });
+
   return (
+    // stays at the top; slides away while scrolling down and comes back on any scroll up
     <Header
+      ref={ref}
+      sticky
+      hideOnScroll
       className="site-header font-mono text-sm border-b px-4 py-2 gap-4"
       direction="row"
       align="center"

@@ -428,15 +428,13 @@ code {
 
 .site-header {
   border-bottom: 1px solid var(--border);
-  /* stays at the top; hidden while scrolling down, back on any scroll up (script in BaseLayout) */
-  position: sticky; top: 0; z-index: 50;
+  /* sticky and hidden while scrolling down come from Header's sticky and hideOnScroll props;
+     it stays in view while something in it has focus (keyboard users, the open mobile menu) */
+  z-index: 50;
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  transition: transform 250ms ease;
 }
-/* never hide it while something in it has focus (keyboard users, the open mobile menu) */
 [data-theme="light"] .site-header { background: color-mix(in srgb, #ebe6dc 92%, transparent); }
-.site-header.is-hidden:not(:focus-within) { transform: translateY(-100%); }
 /* in-page jumps (back to top, #contact) glide instead of jumping */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -659,12 +657,9 @@ code {
    near the top when the header slides away, and scrolls on its own only if it is taller than the screen. */
 @container (min-width: 59.01rem) {
   .listing-columns > aside {
-    position: sticky; top: 1.5rem; align-self: start;
-    max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start;
+    max-height: calc(100dvh - var(--sticky-top, 4rem) - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     transition: top 250ms ease, max-height 250ms ease;
-  }
-  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
-    top: calc(var(--header-h, 4rem) + 1.5rem); max-height: calc(100dvh - var(--header-h, 4rem) - 3rem);
   }
   .filters-toggle { display: none; }
 }
@@ -672,14 +667,11 @@ code {
    top (under the site header while it shows) while the list scrolls under them; the filters open below. */
 @container (max-width: 59rem) {
   .listing-columns > aside {
-    position: sticky; top: 0; z-index: 5; align-self: start;
+    top: var(--sticky-top, 4rem); z-index: 5; align-self: start;
     margin-inline: -0.5rem; padding: 0.75rem 0.5rem 1rem;
     background: var(--background); border-bottom: 1px solid var(--border);
-    max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    max-height: calc(100dvh - var(--sticky-top, 4rem)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     transition: top 250ms ease;
-  }
-  body:has(.site-header:not(.is-hidden)) .listing-columns > aside {
-    top: var(--header-h, 4rem); max-height: calc(100dvh - var(--header-h, 4rem));
   }
   .listing-filters:not([data-open="true"]) { display: none; }
 }
