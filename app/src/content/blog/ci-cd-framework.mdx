@@ -1,0 +1,311 @@
+---
+title: "Designing a Project Framework: CI/CD"
+subtitle: "The same commands on my machine and in CI, Docker for everything that runs, and a host chosen by purpose."
+description: "How every project goes from my machine to production: one justfile as the only place commands live, GitHub Actions that only call it, Docker images, releases from tags, secrets, and when I use Railway, Render, Cloudflare or GitHub Pages."
+date: 2026-12-22
+tags:
+  - process
+  - ci-cd
+  - dev-tools
+series: "Designing a Project Framework"
+part: 5
+featured: false
+draft: false
+---
+
+## The Foundation Stage, Made Real
+
+[Part 1](/blog/project-framework) set one rule for the Foundation stage: lint, format, typecheck,
+test and build all pass on an empty project before any feature work starts. This part is how that
+rule is kept for the rest of the project's life, and how the code gets from my machine to a live
+site.
+
+It rests on three pieces, the same in every project whatever its stack:
+
+:::cards
+::card[A justfile]{icon="terminal" text="The only place commands are written. just check runs exactly what CI runs."}
+::card[GitHub Actions]{icon="workflow" text="Workflows that install the tools and call just recipes. No second copy of any command."}
+::card[Docker]{icon="container" text="One Dockerfile per deployable app, in infra/docker/. CI and the host build the same image."}
+:::
+
+The examples are real: Twinora Lab (a FastAPI server and a React client, hosted on Render), this
+journal (a static Astro site on Cloudflare), and the intrinsic-ui library (released from tags, with
+its docs on GitHub Pages).
+
+---
+
+## One justfile
+
+[just](https://github.com/casey/just) is a command runner: a `justfile` at the root of the repo
+lists named recipes, and `just <recipe>` runs one. It replaces a pile of `package.json` scripts,
+Makefiles and READMEs telling you what to type.
+
+### Standard recipe names
+
+Every project has the same recipe names. A stack decides what they run, but never renames them:
+
+| Recipe | Runs |
+|---|---|
+| `just setup` | install everything a fresh clone needs |
+| `just dev` | the app in development mode |
+| `just lint` / `just typecheck` / `just test` / `just build` | one check each |
+| `just check` | **lint, typecheck, test and build: exactly what CI runs** |
+| `just e2e` | browser tests against the real server |
+| `just contracts` | regenerate the types from the contracts |
+| `just db-up` / `just db-migrate` | start the local database, apply migrations |
+| `just docker-build` / `just docker-run` | build and run the image the host will run |
+| `just secrets` | upload `.env` to GitHub's secrets |
+| `just release <version>` | tag a release |
+
+Here is the core of Twinora's `justfile`. `check` is just a list of the other recipes:
+
+```just
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+
+check: lint typecheck test build
+
+lint:
+    pnpm lint
+
+typecheck:
+    pnpm typecheck
+
+test:
+    pnpm test
+
+build:
+    pnpm build
+```
+
+The first line is worth copying: it makes the same `justfile` work on Windows, where I develop,
+and on the Linux machines CI runs on.
+
+**The rule that makes it work:** "`just check` must run exactly what CI runs, so *passes locally*
+means *passes in CI*." Same commands, same lock files. Twinora's CI/CD document says it in one
+line: "Run `just check` before pushing. If it passes locally, CI passes too."
+
+---
+
+## GitHub Actions That Only Call just
+
+A workflow's job is to get a clean machine to the point where it can run `just check`: check out
+the code, install the tools with their caches, install the dependencies with the lock file frozen.
+Then it calls the recipes. It never holds its own copy of a command, because two copies always
+drift.
+
+### Checks, then deploy
+
+This journal's workflow is the shape I use everywhere: a `check` job on every push and pull
+request, and a `deploy` job that only runs on `main`, only after `check` passes:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never cut a deploy off halfway
+```
+
+Three details carry most of the value:
+- **A new push cancels an older pull request run,** but never a deploy. A half-finished deploy is
+  worse than a slow one.
+- **`needs: check`** means broken code can't reach production, however it got to `main`.
+- **`environment: production`** keeps the deploy secrets in a GitHub environment, separate from
+  what pull requests can read.
+
+The journal's workflow predates the `justfile` rule, so its steps call `pnpm` directly. They're
+the same four commands `just check` runs. New projects call `just check` in one step.
+
+### More jobs, same idea
+
+Twinora's CI has three jobs: **check**, **e2e** (Playwright in Chromium, with the HTML report
+attached to the run when it fails) and a **Docker image build**, so a Dockerfile that stopped
+building fails the pull request, not the deploy.
+
+### Pin versions, and check they exist
+
+Every action is pinned to an exact version, and every version is checked against its releases
+(`gh api repos/<action>/releases/latest`) before it goes in. A version written from memory either
+doesn't exist or is already old.
+
+### Running the workflows on your machine
+
+`just check` covers what CI checks. To try a change to a workflow itself before pushing,
+[act](https://github.com/nektos/act) runs GitHub Actions workflows locally, in Docker. It's how a
+workflow change gets tested without a string of "fix CI" commits.
+
+---
+
+## Docker for Everything That Runs
+
+Every deployable app has one Dockerfile, `infra/docker/<app>.Dockerfile`, and it's the only way the
+app is built for a server:
+
+- **Multi-stage:** a build stage with the compilers and dev dependencies, then a small runtime
+  stage with only what the app needs to run.
+- **Built in CI** on every pull request, so it can't silently break.
+- **Built by the host** from the same file, so production runs what CI built.
+- **Smoke-tested:** `just docker-build` builds it, and `just smoke` checks a running container
+  answers. Twinora's build also compiles the server with Nuitka, and its smoke test runs against the
+  compiled image.
+
+The database isn't in the app's image. Locally it's its own container in `infra/docker/compose.yaml`
+(Part 4). In production it's the host's managed database.
+
+---
+
+## Hosting: Chosen by Purpose
+
+Where an app runs depends on what it is and what it's for:
+
+| The app | Host | Use it for |
+|---|---|---|
+| has a server | **Railway** | client projects and serious projects |
+| has a server | **Render** | experiments and demos |
+| is static | **Cloudflare** | static sites, with room for a little server code at the edge later |
+| is static | **GitHub Pages** | the simplest static hosting, such as a library's docs |
+
+Every host follows the same rule as the workflows: **the live app updates only after the checks
+on `main` pass.**
+
+### Render: experiments, with a preview per pull request
+
+Twinora Lab runs on Render from a Blueprint, `render.yaml`, committed in the repo:
+
+```yaml
+services:
+  - type: web
+    name: twinora-lab
+    runtime: docker
+    dockerfilePath: ./infra/docker/lab.Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt # can't be changed after creation
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass # deploy main only when its GitHub checks (CI) pass
+    previews:
+      generation: automatic # a preview site for every pull request
+```
+
+Two settings do most of the work: `autoDeployTrigger: checksPass` ties deploys to CI, and
+`previews` gives every pull request its own temporary site to review before merging. The free plan
+is honest about its limits in the file's own comments: the service sleeps after 15 minutes without
+traffic, and its disk is temporary. That's right for an experiment. It's why client work goes
+elsewhere.
+
+### Railway: client and serious projects
+
+For projects with real users and real data, I'm standardising on Railway: the same Dockerfile, a
+`railway.json` in the repo, managed PostgreSQL next to the app, and deploys that wait for CI.
+groundwork (below) will generate this file the same way it generates `render.yaml`.
+
+### Cloudflare: this journal
+
+This journal is a static site. The workflow's `deploy` job runs `wrangler deploy` with the built
+site, using an API token and account ID stored as secrets in the `production` environment.
+
+### GitHub Pages: intrinsic-ui's docs
+
+The library's docs site builds on every push to `main` that touches the library or the site, then
+uploads the build with `actions/upload-pages-artifact` and publishes it. There's no host to
+configure: the workflow is the whole deployment.
+
+---
+
+## Releases from Tags
+
+Some projects ship a package or an image instead of (or as well as) a website. Either way, a
+release is a **git tag**, and a workflow does the rest:
+
+| Project | Command | The tag starts | Result |
+|---|---|---|---|
+| **intrinsic-ui** | commit `release: X.Y.Z`, then tag `vX.Y.Z` | `release.yml` | a GitHub Release with the package (`.tgz`) attached |
+| **Twinora Lab** | `just release 0.1.0` | `publish-image.yml` | an image on ghcr.io, tagged `0.1.0`, `0.1` and `latest` |
+
+intrinsic-ui's release workflow refuses a tag that doesn't match the version in `package.json`,
+then runs the full check before packing:
+
+```yaml
+- name: Tag must match package.json version
+  run: |
+    pkg="v$(node -p "require('./package.json').version")"
+    if [ "$pkg" != "$GITHUB_REF_NAME" ]; then
+      echo "Tag $GITHUB_REF_NAME does not match package.json ($pkg)"; exit 1
+    fi
+- run: pnpm check
+- name: Pack
+  run: pnpm pack
+```
+
+Twinora's `just release` checks that everything is committed, pushes `main`, creates the tag and
+pushes it. A release never needs more than one command, so it never needs a checklist.
+
+---
+
+## Secrets
+
+Secrets live in exactly two places, and neither is the repository:
+
+| Where | What | How |
+|---|---|---|
+| `.env` on my machine (git-ignored) | my copy, to keep and re-upload | copy `.env.example`, then fill it in |
+| GitHub → Settings → Secrets and variables → Actions | what workflows read | `just secrets`, which runs `gh secret set --env-file .env` |
+
+`.env.example` is committed: every variable, with no values, so a fresh clone knows what's needed.
+The host's own secrets (database URLs, API keys) are set in its dashboard. A secret is never
+printed: if a script needs to show one exists, it shows its length.
+
+---
+
+## The Git Side
+
+The pipeline only protects what goes through it, so:
+
+- **Nothing is pushed to `main` directly.** Every change is a branch and a pull request, and the
+  checks must pass before it merges.
+- **Commits are grouped and conventional:** `feat(areas): …`, `docs(app-shell): …`, `ci: …`, so
+  the history reads as a list of changes.
+- **One concern per commit,** staged by explicit path, so each commit can be reviewed and
+  reverted on its own.
+
+:::takeaways
+1. **Write every command once, in the justfile.** Workflows call recipes, so local and CI can't drift, and "passes locally" means "passes in CI".
+2. **Deploy only after the checks pass on main.** `needs: check` in a workflow, `checksPass` on Render: broken code can't reach production.
+3. **Build one image, everywhere.** The Dockerfile CI builds is the one the host runs, and CI builds it on every pull request.
+4. **Pick the host by purpose.** Render for experiments (previews, a free plan that sleeps), Railway for clients, Cloudflare or GitHub Pages for static sites.
+5. **A release is a tag.** One command creates it; a workflow checks, builds and publishes.
+6. **Secrets never touch the repo.** `.env` locally, GitHub and the host for the rest, and `.env.example` documents them.
+:::
+
+Next, [Part 6](/blog/feature-loop-framework) puts all the layers together: the loop that takes one
+user story to a finished, deployed vertical slice.
