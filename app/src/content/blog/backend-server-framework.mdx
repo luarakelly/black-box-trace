@@ -284,19 +284,31 @@ is a separate folder with one entry point, so a stage can be run, tested and re-
 
 ## Testing the Layers
 
-The layers exist so each one can be tested on its own, quickly.
+The layers make each one testable on its own. My default is to test against the real thing: the
+real service, the real adapter, the real database. Stand-ins are the fallback, not the plan.
 
 | What | Tested with | Speed |
 |---|---|---|
 | **Domain** | plain unit tests | milliseconds |
-| **Services** | unit tests with **fakes**: in-memory implementations of the outbound ports, in `tests/server/fakes/` | milliseconds |
+| **Services** | tests through the real adapters and a real test database. A stand-in only while a real one can't be used yet. | milliseconds to seconds |
 | **Adapters** | integration tests against the real thing: a real database, real temp folders | seconds |
 | **Routes** | API tests through the HTTP layer: status codes, problem codes | seconds |
 | **The whole API** | Schemathesis against `openapi.yaml` | seconds to minutes |
 
-### Stubs, fakes and contract tests
+### Real first, stand-ins only when you must
 
-PantryLedger's testing strategy draws a line I now use everywhere:
+A test against the real service proves the code works. A test against a stand-in proves it works
+with the stand-in. So whenever the real service can run in a test, I test on it.
+
+Sometimes it can't, at least not yet:
+- **It doesn't exist yet.** The service or adapter comes in a later slice, and the code that uses it
+  should be tested now.
+- **It's outside the project.** A paid API, a device, a GPU pipeline: something a test can't call
+  freely.
+- **It can't be put in a known state.** A clock, random IDs, a failure that's hard to trigger for
+  real.
+
+For those cases, PantryLedger's testing strategy draws the line I follow:
 
 - **A stub** is a port with canned answers (`StubProbe`). It has no behaviour of its own.
 - **A fake** is a service with simple logic on top of stub ports. `FakeHealthService` asks its
@@ -304,10 +316,11 @@ PantryLedger's testing strategy draws a line I now use everywhere:
 - **A contract test** (also called a port compliance suite) is one set of rules for an interface,
   run against every implementation of it.
 
-The rules run on the fake first, before any database or real service exists. Later the same rules
-run on the real service, and then on the real adapters. A fake that drifts from the real thing
-fails the same rules the real thing passes. Rules never run on stubs: a stub only says what the
-test told it to, so a rule run on it would check nothing.
+The contract test is what makes a stand-in safe. PantryLedger needed fakes because its services
+were built before the database existed: the rules ran on the fake first, then on the real service,
+then on the real adapters. A fake that drifts from the real thing fails the same rules the real
+thing passes. Rules never run on stubs: a stub only says what the test told it to, so a rule run on
+it would check nothing. And once the real implementation exists, it's the one the tests use.
 
 ```txt
 tests_base/src/
@@ -325,7 +338,7 @@ Every vertical slice (Part 6) goes through the server in the same order:
 :::pipeline
 ::step[Contract]{icon="file-braces" items="schema, paths, ports; regenerate"}
 ::step[Migration]{icon="database" items="the tables the slice needs"}
-::step[Domain + service]{icon="cog" items="unit tests with fakes"}
+::step[Domain + service]{icon="cog" items="tests, on the real thing when possible"}
 ::step[Adapter]{icon="plug" items="integration test, real database"}
 ::step[Route]{icon="route" items="errors as problem codes"}
 :::
@@ -360,7 +373,7 @@ its doc comment.
 3. **One place knows everything.** The composition root wires ports to adapters; swapping a database touches one adapter and one line.
 4. **Errors are part of the contract.** One problem+json shape with a code means the client handles errors by code, not by parsing text.
 5. **Check the rules with a tool.** mypy and import-linter in Python, crate dependencies in Rust. A rule nobody checks erodes.
-6. **Run the same rules on fakes and real implementations.** That's what stops a fake from quietly lying.
+6. **Test on the real thing first.** Stubs and fakes only when the real one can't be used yet, and then the same contract tests on both, so the stand-in can't quietly lie.
 :::
 
 Next, [Part 4](/blog/database-framework) plugs a real database into the outbound ports: PostgreSQL
