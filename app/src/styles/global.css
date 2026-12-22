@@ -430,8 +430,9 @@ code {
 .site-header {
   border-bottom: 1px solid var(--border);
   /* sticky and hidden while scrolling down come from Header's sticky and hideOnScroll props;
-     it stays in view while something in it has focus (keyboard users, the open mobile menu) */
-  z-index: 50;
+     it stays in view while something in it has focus (keyboard users, the open mobile menu).
+     Above every other sticky thing (the listing pages' filters column), below modals and toasts. */
+  z-index: calc(var(--z-sticky, 200) + 1);
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
