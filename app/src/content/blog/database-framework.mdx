@@ -1,0 +1,353 @@
+---
+title: "Designing a Project Framework: The Database"
+subtitle: "PostgreSQL or SQLite, a data model written before the tables, and migrations you can trust."
+description: "How I plug a database into a hexagonal server: choosing between PostgreSQL and SQLite, writing the data model and ER diagram first, turning it into plain-SQL migrations, and hiding it all behind repository ports."
+date: 2026-12-22
+tags:
+  - process
+  - backend
+  - database
+series: "Designing a Project Framework"
+part: 4
+featured: false
+draft: false
+---
+
+## Behind the Outbound Ports
+
+[Part 3](/blog/backend-server-framework) ended with a service asking an `AreaRepository` for
+areas, without knowing where they come from. This part is about where they come from.
+
+The database sits on the driven side of the hexagon: it's an adapter behind a port. That
+placement makes the most important database decision cheaper than it looks. Choosing PostgreSQL
+or SQLite, or changing your mind later, means replacing one adapter and its migrations. The
+domain, the services and the API don't change.
+
+The order is always the same:
+
+:::pipeline
+::step[Choose]{icon="scale" items="PostgreSQL or SQLite"}
+::step[Model]{icon="file-text" items="ER diagram, tables, states"}
+::step[Migrate]{icon="database" items="numbered plain-SQL files"}
+::step[Adapt]{icon="plug" items="repositories implement ports"}
+::step[Test]{icon="test-tube" items="against the real database"}
+:::
+
+---
+
+## PostgreSQL or SQLite
+
+These are the two databases I use, and the choice comes from Stage 0's scope (Part 1), not from
+taste:
+
+| | **SQLite** | **PostgreSQL** |
+|---|---|---|
+| **Runs as** | a file inside the app's process | a server, reached over a connection |
+| **Choose it when** | the app runs on one machine, for one user or a few, and should need zero setup | the app is hosted, has several users writing at once, or needs managed backups |
+| **Concurrency** | many readers, one writer at a time (WAL mode helps a lot) | many readers and writers |
+| **Hosting** | needs a persistent disk where the app runs | the host's managed database (Railway, Render) |
+| **My example** | Twinora Lab's MVP: one engineer's machine, a file at `data/db/twinora.db` | PantryLedger, and every project with real users |
+
+Twinora's ADR 0002 records the SQLite decision, and it's a good template for how to make it. Every
+choice that might change later is listed with **the port that hides it and the swap it allows**:
+
+| Concern | MVP choice | Port that hides it | Later swap |
+|---|---|---|---|
+| Data | SQLite file `data/db/twinora.db` | `AreaRepository`, `FacilityRepository`, … | Postgres |
+| Files | Local folder `data/` | `FileStorage` | S3 / MinIO |
+| Jobs | `processing_job` table + one worker thread | `JobQueue` | separate worker, then a broker |
+
+Its last line is the reason the whole structure exists: "Each swap in the last column changes one
+adapter and one binding in `dependencies/container.py`."
+
+:::warning[A lesson from hosting SQLite]
+Twinora's demo runs on Render's free plan, where the disk is temporary: "the database starts fresh
+(with the Valmet facility) after every deploy or sleep". That's fine for a demo with seed data. For
+data that must survive, a hosted app needs a persistent disk, or PostgreSQL.
+:::
+
+---
+
+## Stage 3 · The Data Model, Before the Tables
+
+Each feature's `data-model.md` (one of the five feature documents from Part 1) is written before
+any SQL. It has four parts.
+
+### 1. The ER diagram
+
+Entities, relationships and columns, written as a Mermaid `erDiagram` so it renders on GitHub and
+in the editor. Here is part of Twinora's Areas model:
+
+```txt
+erDiagram
+  FACILITY ||--o{ AREA : contains
+  AREA ||--o{ CAPTURE : "has uploads"
+  AREA ||--o{ PROCESSING_JOB : "has runs"
+  CAPTURE ||--o{ PROCESSING_JOB : "is processed by"
+  PROCESSING_JOB ||--o| SCENE : produces
+  AREA |o--o| SCENE : "current scene"
+  AREA ||--o{ ASSET : "contains"
+
+  AREA {
+    TEXT id PK "e.g. area_01JD…"
+    TEXT facility_id FK
+    TEXT name "1..80, unique per facility (case-insensitive)"
+    TEXT description "nullable, ≤ 500"
+    TEXT status "draft | processing | ready | failed"
+    TEXT current_scene_id FK "nullable"
+  }
+```
+
+The column notes aren't decoration: "1..80, unique per facility (case-insensitive)" becomes a
+`CHECK`, a unique index, a domain rule and a test.
+
+### 2. The tables
+
+For each table, every column with its type, whether it can be null, and its rules. This is where
+you decide the things that are painful to change later: how IDs look (Twinora uses prefixed text
+IDs like `area_01JD…`), how time is stored, and what happens on delete.
+
+### 3. The state machines
+
+Any column that moves through states gets its transitions written down. A processing job is
+`queued → running → succeeded`, or `failed`, or `cancelled`, with up to three attempts. The rule
+"on startup, jobs left `running` by a crash are set back to `queued` (or `failed` after 3
+attempts)" is in the ADR before it's in the code.
+
+### 4. Contract ↔ table mapping
+
+Which DTO field comes from which column, and which fields are computed. Twinora's area card shows
+asset counts that aren't columns at all: they're a `GROUP BY` over the assets. Writing that down
+explains why the repository has a `list_views` method that returns more than the `area` table.
+
+---
+
+## From the Model to Migrations
+
+### Plain, numbered SQL files
+
+The schema is created by **migrations**: plain SQL files, numbered, applied once each, in order.
+No ORM generates them. You read and review the exact SQL that will run in production. Twinora has
+ten so far, from `0001_init.sql` to `0010_object_review.sql`, one or more per slice.
+
+Here's the start of `0002_areas.sql`, written from the data model above:
+
+```sql
+-- 0002_areas: the area table, and the asset table that Areas only counts for the card stats
+-- (docs: apps/lab/docs/features/areas/data-model.md).
+
+CREATE TABLE area (
+  id               TEXT PRIMARY KEY,
+  facility_id      TEXT NOT NULL REFERENCES facility(id) ON DELETE CASCADE,
+  name             TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 80),
+  description      TEXT CHECK (description IS NULL OR length(description) <= 500),
+  floor            TEXT CHECK (floor IS NULL OR length(floor) <= 20),
+  room_type        TEXT CHECK (room_type IS NULL OR room_type IN
+                     ('mechanical','electrical','process','utility','control','storage','office','other')),
+  status           TEXT NOT NULL DEFAULT 'draft'
+                   CHECK (status IN ('draft','processing','ready','failed')),
+  current_scene_id TEXT,      -- scene(id): the scene table comes in 0003, checked by the services
+  created_at       TEXT NOT NULL,
+  updated_at       TEXT NOT NULL
+);
+CREATE UNIQUE INDEX area_name_per_facility_uq ON area (facility_id, lower(name));
+```
+
+Every rule from the model is enforced by the database too: lengths, allowed values, the
+case-insensitive unique name. The services check the same rules first, so the user gets a clear
+message. The database is the last line of defence, against bugs and against two requests racing.
+
+### The migration runner
+
+The runner is small enough to read in a minute. Twinora's (abridged):
+
+```python
+def apply_migrations(conn: sqlite3.Connection, directory: Path = MIGRATIONS_DIR) -> list[str]:
+    """Apply every pending migration. Returns the versions applied now (empty when up to date)."""
+    applied_now: list[str] = []
+    for path in pending(conn, directory):
+        version = _version(path)
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.executescript(path.read_text(encoding="utf-8"))
+            conn.execute("INSERT INTO schema_migrations (version, name) VALUES (?, ?)", (version, path.name))
+            conn.execute("COMMIT")
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
+        applied_now.append(version)
+    return applied_now
+```
+
+The rules it enforces:
+- **Each file runs once.** Applied versions are recorded in `schema_migrations`, so running again
+  does nothing.
+- **Each file runs in its own transaction.** It applies fully or not at all.
+- **A migration is never edited after it's merged.** A change is a new file. Production already
+  ran the old one.
+- **The same command everywhere:** `just db-migrate` locally, in CI and on deploy.
+
+---
+
+## Repositories: The Database as an Adapter
+
+### Records, entities and DTOs
+
+Three shapes, three jobs:
+
+| Shape | Lives in | Job |
+|---|---|---|
+| **Record** | the outbound ports (`ports/outbound/records.py`) | what the repository returns: rows, typed |
+| **Entity** | `domain/` | the rules: built from a record, it rejects data that breaks them |
+| **DTO** | generated from the contracts | what goes over the wire |
+
+The flow is always record → entity → DTO. The repository never sees an entity or a DTO, and the
+API never sees a record.
+
+### The repository implements the port
+
+The port from Part 3 said what's needed. The adapter says how, in SQL:
+
+```python
+def list_views(self, facility_id: str) -> Sequence[AreaView]:
+    with closing(self._open_db()) as conn:
+        rows = conn.execute(
+            f"{_SELECT_VIEW} WHERE a.facility_id = ? GROUP BY a.id ORDER BY lower(a.name), a.id",
+            (facility_id,),
+        ).fetchall()
+        latest = _latest_jobs(conn, [row["id"] for row in rows])
+    return [_view(row, latest.get(row["id"])) for row in rows]
+```
+
+### Database errors become domain errors
+
+A constraint violation must never reach the client as a database error. The adapter translates it
+into the error the contract promises. When two requests race to create "Boiler room", the unique
+index stops the second one, and the adapter turns that into the same `area_name_taken` code the
+service would have raised:
+
+```python
+def _name_conflict() -> Iterator[None]:
+    """The unique index `area_name_per_facility_uq` → Conflict(area_name_taken)."""
+    try:
+        yield
+    except sqlite3.IntegrityError as error:
+        if "area_name_per_facility_uq" in str(error) or "area.facility_id, " in str(error):
+            raise Conflict("An area with this name already exists", code="area_name_taken") from error
+        raise
+```
+
+### One adapter per database
+
+Each database gets its own adapter folder, with the same shape:
+
+```txt
+adapters/outbound/db/
+  sqlite/                    or  postgres/
+    connection.py                connection.py     (pool, settings)
+    migrator.py                  migrator.py
+    migrations/0001_init.sql     migrations/0001_init.sql
+    daos/area_dao.py             daos/area_dao.py  (implements AreaRepository)
+```
+
+---
+
+## Writing for Each Database
+
+The structure is the same. The SQL differs in a few places worth knowing before you choose:
+
+| Concern | SQLite | PostgreSQL |
+|---|---|---|
+| **Connection setup** | `PRAGMA journal_mode = WAL`, `foreign_keys = ON` (off by default!), `busy_timeout` | a connection pool; the URL from `DATABASE_URL` |
+| **Time** | ISO-8601 `TEXT` | `timestamptz` |
+| **Booleans** | `INTEGER` with `CHECK (x IN (0,1))` | `boolean` |
+| **JSON** | `TEXT` holding JSON | `jsonb`, which can be indexed |
+| **Placeholders** | `?` | `$1, $2…` |
+| **Case-insensitive unique** | unique index on `lower(name)` | the same, or the `citext` type |
+| **Allowed values** | `CHECK (status IN (…))` | `CHECK`, or an `enum` type |
+
+The first row matters most: SQLite doesn't enforce foreign keys unless every connection turns them
+on. Twinora's `connection.py` does it on every connection, together with WAL mode and a busy
+timeout.
+
+---
+
+## Local Development and Tests
+
+### Running it on your machine
+
+**SQLite** needs nothing: the file lives in the git-ignored `data/db/`, and its location comes from
+an environment variable such as `<APP>_DATA_DIR`.
+
+**PostgreSQL** runs in Docker, from `infra/docker/compose.yaml`. This is PantryLedger's setup:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pantry-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+```
+
+Three details matter:
+- **The port is published only on `127.0.0.1`,** so the database isn't reachable from the network.
+- **The data is in a named volume,** so it survives restarting the container.
+- **The health check** means a script can wait until the database actually accepts connections.
+
+The credentials come from the git-ignored `.env`. `just db-up` starts it, and `just db-migrate`
+applies the migrations.
+
+### Tests against the real database
+
+Repositories are tested against the real database, never a mock of it. A mocked database tests
+your assumptions about SQL, not the SQL:
+
+| Database | Locally | In CI |
+|---|---|---|
+| SQLite | a temp file per test | the same |
+| PostgreSQL | the Docker database, a fresh schema per test run | a PostgreSQL service container in the workflow |
+
+Services are still tested with fakes (Part 3), so only the adapters pay the cost of a real
+database.
+
+### Seed data
+
+A seed script fills the database with data for development, and the tests use the same seed.
+Twinora's (`just seed`, which runs `pnpm db:seed`) is written to cover the interesting cases, not
+to look full:
+
+| Facility | Areas | Why |
+|---|---|---|
+| Facility 01 | Boiler Room, Electrical Room, Pump Station, water treatment | real stats and condition bars; Pump Station has no assets, so its card shows zeros |
+| Facility 02 | Compressor Hall | a list with one item |
+| north plant | none | the empty state |
+
+The assets are named like real equipment ("Feed pump P-101", "Heat exchanger HX-1"), with a mix of
+healthy, attention and unknown conditions. Two names are lower-case on purpose ("water treatment",
+"north plant"), to prove the sorting ignores case. The script is safe to run again: existing rows are kept.
+Seed data grows slice by slice, and each slice adds what its screens need.
+
+:::takeaways
+1. **The database is an adapter.** Behind repository ports, PostgreSQL versus SQLite is a reversible decision, not a foundation stone.
+2. **Choose from the scope, not from taste.** One machine and zero setup: SQLite. Hosted, several writers, real users: PostgreSQL.
+3. **Model first.** The ER diagram, tables, state machines and DTO mapping are written before the SQL, and the notes in the model become constraints, rules and tests.
+4. **Plain, numbered SQL migrations, never edited after merge.** You review the exact SQL that production runs.
+5. **Enforce the rules twice.** Services check them for a clear message; the database enforces them against bugs and races. Adapters turn violations into the contract's error codes.
+6. **Test repositories against the real database.** In Docker locally, as a service container in CI.
+:::
+
+Next, [Part 5](/blog/ci-cd-framework) takes all of this from your machine to production: one
+`justfile`, GitHub Actions, Docker and the hosts.
