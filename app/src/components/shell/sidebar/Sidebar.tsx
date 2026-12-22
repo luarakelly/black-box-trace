@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { Aside, Button, Input, Stack, Text, useToggle } from "@luarakelly/intrinsic-ui";
 import { ChevronDown, Search } from "lucide-react";
@@ -29,6 +29,48 @@ export type SidebarProps = {
   // extension slot
   children?: React.ReactNode;
 };
+
+/** chip lists wrap like text up to this many rows, then scroll sideways instead of growing taller */
+const MAX_CHIP_ROWS = 3;
+
+/**
+ * Chips that wrap normally while they fit in MAX_CHIP_ROWS rows. When they would need more, the row of chips
+ * gets just wide enough to fit in that many rows, and scrolls sideways (global.css .chip-scroller).
+ * `fitKey` changes when the chips do, so they are measured again.
+ */
+function ChipRows({ children, fitKey }: { children: ReactNode; fitKey: string }) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+    const rows = () => new Set(Array.from(inner.children, (c) => (c as HTMLElement).offsetTop)).size;
+    let lastWidth = -1;
+    const fit = () => {
+      const available = outer.clientWidth;
+      if (available === lastWidth) return; // only a change of width can change the rows
+      lastWidth = available;
+      inner.style.width = "";
+      let width = available;
+      for (let i = 0; rows() > MAX_CHIP_ROWS && i < 60; i++) {
+        width = Math.ceil(width * 1.08);
+        inner.style.width = `${width}px`;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(outer);
+    return () => observer.disconnect();
+  }, [fitKey]);
+
+  return (
+    <div ref={outerRef} className="chip-scroller">
+      <div ref={innerRef} className="chip-rows">{children}</div>
+    </div>
+  );
+}
 
 export function Sidebar({
   totalCount,
@@ -115,7 +157,8 @@ export function Sidebar({
           {tagsLabel}
         </Text>
 
-        <Stack direction="row" wrap="wrap" gap="2">
+        {/* at most three rows, then they scroll sideways, so the column never grows tall */}
+        <ChipRows fitKey={allTags.join("|")}>
           {allTags.map((tag) => {
             const isActive = activeTags.includes(tag);
 
@@ -135,7 +178,7 @@ export function Sidebar({
               </Button>
             );
           })}
-        </Stack>
+        </ChipRows>
 
         {activeTags.length > 0 && onClearTags && (
           <Button

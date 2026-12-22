@@ -333,6 +333,7 @@ code {
 
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px; /* the same bar when it scrolls sideways */
 }
 
 ::-webkit-scrollbar-track {
@@ -674,12 +675,11 @@ code {
 @container (min-width: 59.01rem) { .listing-columns { --layout-cols: var(--side-w) minmax(0, 1fr); } }
 /* Side by side, the filters column stays put once it reaches the top while the list scrolls, and leaves
    with the list's end (sticky inside the grid). It sits under the site header while that is showing,
-   near the top when the header slides away, and scrolls on its own only if it is taller than the screen. */
+   near the top when the header slides away. It never scrolls on its own: the chip lists scroll sideways. */
 @container (min-width: 59.01rem) {
   .listing-columns > aside {
     top: calc(var(--sticky-top, 4rem) + 1.5rem); align-self: start;
-    max-height: calc(100dvh - var(--sticky-top, 4rem) - 3rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
-    transition: top 250ms ease, max-height 250ms ease;
+    transition: top 250ms ease;
   }
   .filters-toggle { display: none; }
 }
@@ -742,6 +742,15 @@ code {
 .timeline-title { margin: 0; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 500; }
 .about-tech { border-bottom: 0; }
 .tech-group { margin: 0; font-size: 0.85rem; font-weight: 500; color: var(--foreground-muted); }
+/* the sidebar's chip lists (tags, tech): they wrap up to three rows, then scroll sideways (Sidebar.tsx
+   ChipRows sets the inner width), with the app's scrollbar */
+.chip-scroller { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+.chip-rows { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.5rem; }
+.chip-scroller::-webkit-scrollbar-track { background: transparent; }
+/* browsers without the ::-webkit-scrollbar styles get the closest standard look */
+@supports not selector(::-webkit-scrollbar) {
+  .chip-scroller { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+}
 .tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
 .tech-tag {
   font-family: var(--font-mono); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 0.3rem;
