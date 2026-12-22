@@ -623,6 +623,31 @@ code {
 }
 .about-scene { width: 100%; aspect-ratio: 16 / 9; max-height: 26rem; }
 
+/* a 3D scene while it loads (ScenePoster): a still picture of its first frame laid over it, and a small spinner
+   in the corner; both fade into the live scene. The canvases are transparent, so are the pictures. */
+.scene-shell { position: relative; width: 100%; }
+.scene-poster { position: absolute; inset: 0; z-index: 3; transition: opacity 400ms ease, visibility 400ms; }
+.scene-poster[data-ready="true"] { opacity: 0; visibility: hidden; }
+.scene-poster { overflow: hidden; border-radius: 14px; }
+.scene-poster img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a soft green wave sweeps across the picture until the animation starts */
+.scene-poster::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+  transform: translateX(-100%); animation: scene-wave 1.8s ease-in-out infinite;
+}
+@keyframes scene-wave { to { transform: translateX(270%); } }
+/* only transform animates, so it keeps turning while the page is busy building the scene */
+.scene-spinner {
+  position: absolute; right: 0.9rem; bottom: 0.9rem; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent);
+  animation: scene-spin 0.9s linear infinite;
+}
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .scene-spinner { animation-duration: 2.4s; } .scene-poster::after { animation: none; opacity: 0; } }
+/* a scene has loaded on this browser before: no spinner and no wave, just the picture until the scene is ready */
+[data-scenes-seen] .scene-spinner, [data-scenes-seen] .scene-spinner-label, [data-scenes-seen] .scene-poster::after { display: none; }
+
 /* contact form */
 /* the form's layout (Stack, Grid, FormField) comes from the components' props */
 .field { min-width: 0; }

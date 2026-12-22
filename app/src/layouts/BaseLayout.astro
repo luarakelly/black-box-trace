@@ -57,6 +57,12 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
       } catch {
         document.documentElement.dataset.theme = "dark";
       }
+      // a 3D scene has loaded here before (ScenePoster): its loading spinner is not needed again
+      try {
+        if (localStorage.getItem("scenes-seen")) document.documentElement.dataset.scenesSeen = "";
+      } catch {
+        // storage blocked: the spinner shows
+      }
     </script>
   </head>
 

@@ -562,6 +562,8 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
     ? Promise.resolve(finish())
     : loadAvatar().then(() => { if (!destroyed && !done && o.autoplay !== false) replay(); })
       .catch((err) => { globalThis.console?.error('hero scene: avatar failed to load', err); if (!destroyed) finish(); }); // no model: go straight to the summary
+  // the model is in (or failed, and the summary shows): the page can take its loading cover away
+  ready.then(() => { if (!destroyed) o.onReady?.(); });
 
   return {
     replay, skip: finish, ready,

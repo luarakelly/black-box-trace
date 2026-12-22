@@ -12,6 +12,8 @@ export type HeroSceneOptions = {
   reducedMotion?: boolean;
   autoplay?: boolean;
   preserveDrawingBuffer?: boolean;
+  /** called once the model is in (or failed to load): the scene is worth looking at */
+  onReady?: () => void;
 };
 
 export type HeroSceneHandle = {

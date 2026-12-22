@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { ScenePoster } from "../../shell/scene-loading/ScenePoster";
 
 type Props = {
   githubUser?: string;
@@ -13,10 +15,12 @@ type SceneHandle = { destroy(): void };
 
 /**
  * The 3D hero. three.js and the model load only in the browser, after the page is interactive,
- * so the server renders just this terminal-sized placeholder (no layout shift, no WebGL on the server).
+ * so the server renders just this terminal-sized placeholder (no layout shift, no WebGL on the server),
+ * showing a still picture of the scene's first frame, with a spinner, until the model is in.
  */
 export default function HeroScene({ githubUser = "", repos = [], accent = "#10b981", greeting, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -37,9 +41,13 @@ export default function HeroScene({ githubUser = "", repos = [], accent = "#10b9
         THREE,
         { GLTFLoader, MeshoptDecoder, RoomEnvironment, RoundedBoxGeometry },
         el,
-        { githubUser, repos, accent, ...(greeting ? { greeting } : {}) },
+        { githubUser, repos, accent, ...(greeting ? { greeting } : {}), onReady: () => setReady(true) },
       );
       (el as HTMLDivElement & { __heroScene?: SceneHandle }).__heroScene = handle;
+    }).catch((err: unknown) => {
+      // three.js or WebGL unavailable: take the cover away rather than spin forever
+      globalThis.console?.error("hero scene failed to start", err);
+      if (!cancelled) setReady(true);
     });
 
     return () => {
@@ -51,11 +59,9 @@ export default function HeroScene({ githubUser = "", repos = [], accent = "#10b9
   }, [githubUser, repos.join(","), accent, greeting]);
 
   return (
-    <div
-      ref={ref}
-      className={["hero-scene", className].filter(Boolean).join(" ")}
-      data-hero-scene
-      style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}
-    />
+    <div className="scene-shell" style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}>
+      <div ref={ref} className={["hero-scene", className].filter(Boolean).join(" ")} data-hero-scene />
+      <ScenePoster ready={ready} src="/hero/poster.webp" tallSrc="/hero/poster-tall.webp" />
+    </div>
   );
 }
