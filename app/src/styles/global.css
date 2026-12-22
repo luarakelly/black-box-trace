@@ -568,6 +568,18 @@ code {
 .project-filter-list { flex: 1; background: var(--surface-solid); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
 .project-filter-option { width: 100%; justify-content: flex-start; padding: 0.45rem 0.6rem; border-radius: 0.3rem; }
 .project-filter-option:hover, .project-filter-option:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* a demo video: a play button in the middle of the image, above the card's opener */
+.project-play {
+  position: absolute; top: 50%; left: 50%; z-index: 2; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 4rem; height: 4rem; padding: 0 0 0 0.2rem; border-radius: 999px; cursor: pointer;
+  color: #fff; background: rgb(0 0 0 / 0.55); border: 1px solid rgb(255 255 255 / 0.45);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  transition: transform 150ms ease, background 150ms ease, color 150ms ease;
+}
+.project-play:hover, .project-play:focus-visible { transform: translate(-50%, -50%) scale(1.08); background: rgb(0 0 0 / 0.75); color: var(--accent); }
+/* playing: the player takes the media spot at the video's own shape */
+.project-preview.is-playing { aspect-ratio: 16 / 9; background: #000; }
+.project-preview.is-playing iframe { display: block; width: 100%; height: 100%; border: 0; }
 /* the details modal: the media edge to edge, as wide as a large card */
 .project-modal { width: min(48rem, 100% - 2 * var(--space-4)); border: 1px solid var(--border); }
 .project-modal .modal-content { padding: 0; }

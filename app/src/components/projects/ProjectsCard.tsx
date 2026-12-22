@@ -23,7 +23,7 @@ const STATUS_BADGE: Record<string, ProjectCardInfo["badges"]> = {
 };
 
 /** The card's and the modal's information for a project. */
-export function toCardInfo(project: ProjectCardData, onOpen?: () => void): ProjectCardInfo {
+export function toCardInfo(project: ProjectCardData, onOpen?: () => void, onPlay?: () => void): ProjectCardInfo {
   const badges = [
     ...(STATUS_BADGE[project.status] ?? []),
     ...(project.featured ? [{ label: "Featured", tone: "featured" as const }] : []),
@@ -33,6 +33,7 @@ export function toCardInfo(project: ProjectCardData, onOpen?: () => void): Proje
     description: project.description,
     relatedHref: project.relatedCount > 0 ? `/blog?project=${project.slug}` : undefined,
     onOpen,
+    onPlay,
     image: project.cover,
     imageAlt: `${project.title} preview`,
     stack: project.stack,
@@ -44,6 +45,6 @@ export function toCardInfo(project: ProjectCardData, onOpen?: () => void): Proje
 }
 
 /** A project on the projects page, as the same card as the featured projects on the home page. */
-export function ProjectCard({ project, onOpen }: { project: ProjectCardData; onOpen: () => void }) {
-  return <Card project={toCardInfo(project, onOpen)} />;
+export function ProjectCard({ project, onOpen, onPlay }: { project: ProjectCardData; onOpen: () => void; onPlay: () => void }) {
+  return <Card project={toCardInfo(project, onOpen, onPlay)} />;
 }

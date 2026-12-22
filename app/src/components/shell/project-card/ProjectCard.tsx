@@ -1,4 +1,4 @@
-import { ArrowRight, CirclePlay, Code2, SquareArrowOutUpRight } from "lucide-react";
+import { ArrowRight, Code2, Play, SquareArrowOutUpRight } from "lucide-react";
 
 import { Button, Card, Image, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
@@ -12,12 +12,15 @@ export type ProjectCardInfo = {
   /** opens the project's details: a click handler (the projects page's modal) or a link to it (the home page) */
   onOpen?: () => void;
   openHref?: string;
+  /** opens the details and starts the demo video: the play button on the image (only when `video` exists) */
+  onPlay?: () => void;
   /** preview image under public/, 2:1; without one the card shows a placeholder */
   image?: string;
   imageAlt?: string;
   /** a few main technologies, shown as chips */
   stack: string[];
-  /** the live project, a demo video and the source; each icon shows only when the link exists */
+  /** the live project and the source, as icons, and a demo video, as a play button on the image;
+      each shows only when its link exists */
   live?: string;
   video?: string;
   github?: string;
@@ -53,6 +56,17 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
             <Code2 size={40} strokeWidth={1.25} />
           </span>
         )}
+        {/* a demo video: a play button in the middle of the image opens the details and plays it */}
+        {project.video && project.onPlay && (
+          <button type="button" className="project-play" onClick={project.onPlay} aria-label={`Play the ${project.title} demo video`}>
+            <Play size={26} aria-hidden="true" />
+          </button>
+        )}
+        {project.video && !project.onPlay && project.openHref && (
+          <a className="project-play" href={`${project.openHref}&play=1`} aria-label={`Play the ${project.title} demo video`}>
+            <Play size={26} aria-hidden="true" />
+          </a>
+        )}
         {/* status badges sit on the image, in its top-left corner */}
         {project.badges && project.badges.length > 0 && (
           <List direction="row" className="card-badges" aria-label="Status">
@@ -76,11 +90,6 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
           {project.live && (
             <Button as="a" href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
               <SquareArrowOutUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          )}
-          {project.video && (
-            <Button as="a" href={project.video} {...external} className="icon-action" aria-label={`${project.title}: demo video`} title="Demo video">
-              <CirclePlay size={20} strokeWidth={1.75} aria-hidden="true" />
             </Button>
           )}
           {project.github && (
