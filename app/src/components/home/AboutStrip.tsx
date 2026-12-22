@@ -20,7 +20,7 @@ export function AboutStrip({ scene, form }: { scene?: React.ReactNode; form?: Re
           learn, and that is how Black Box Trace was born. These days I divide my time between coding, climbing
           and sewing.
         </Text>
-        <Button as="a" href="/about" className="arrow-link">
+        <Button as="a" href="/portfolio" className="arrow-link">
           Learn more <ArrowRight size={16} aria-hidden="true" />
         </Button>
       </Stack>
