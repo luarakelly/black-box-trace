@@ -27,7 +27,7 @@
     "@astrojs/sitemap": "^3.7.2",
     "@fontsource-variable/geist": "^5.2.8",
     "@fontsource-variable/geist-mono": "^5.2.7",
-    "@luarakelly/intrinsic-ui": "https://github.com/luarakelly/intrinsic-ui/releases/download/v0.3.1/luarakelly-intrinsic-ui-0.3.1.tgz",
+    "@luarakelly/intrinsic-ui": "https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "astro": "^6.3.1",
