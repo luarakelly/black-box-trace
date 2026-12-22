@@ -1,0 +1,244 @@
+---
+title: "Designing a Project Framework: The Feature Loop"
+subtitle: "From an idea for a feature to a finished vertical slice, and back again for the next one."
+description: "The loop that ties the series together: define a feature through an interview, write its five documents and its contracts, then build it one vertical slice at a time through every layer, with a clear definition of done and docs that record what really happened."
+date: 2026-10-12
+tags:
+  - process
+  - architecture
+  - dev-tools
+series: "Designing a Project Framework"
+part: 6
+featured: false
+draft: false
+---
+
+## Where the Layers Meet
+
+The previous parts each took one layer: the [interface](/blog/frondend-dev-framework), the
+[server](/blog/backend-server-framework), the [database](/blog/database-framework) and the
+[pipeline](/blog/ci-cd-framework). A real feature crosses all of them at once. This part is the
+loop that builds one, and it repeats for every feature until the project is done:
+
+:::pipeline[The feature loop]
+::step[Define]{icon="messages-square" items="interview, then scope and slices"}
+::step[Document]{icon="file-text" items="five documents per feature"}
+::step[Contract]{icon="file-braces" items="schemas, paths, ports"}
+::step[Build]{icon="hammer" items="one vertical slice at a time"}
+::step[Record]{icon="notebook-pen" items="what reality changed"}
+:::
+
+Every example is real, from Twinora Lab's **Areas** feature: the rooms of an industrial facility,
+which an engineer lists, searches, creates and edits, and which get a 3D scan processed in the
+background.
+
+---
+
+## 1 · Define: An Interview, Not a Spec
+
+A feature starts as a sentence. The first step turns it into decisions, and it does that by asking
+questions rather than by writing a spec from scratch.
+
+### Read before asking
+
+Don't ask what you can read. Before any question, read:
+
+- the app's scope rule, its "out of scope" list and its build order
+- the architecture and the file system, to know where things go
+- the contracts README: conventions, problem codes, which ports exist
+- **one finished feature as the template** for depth and format
+- only the parts of other features this one touches
+- the mockups, described element by element
+
+### Then ask, a few questions at a time
+
+At most four questions per round, each with two to four concrete options and a recommended one. A
+blank "what do you want?" gets a vague answer. "Should search be in the URL? (Recommended: yes, so
+a shared link shows the same list)" gets a decision. The interview covers:
+
+| Topic | The questions |
+|---|---|
+| **Who and why** | which roles use it, what problem it solves, what "done" looks like for them |
+| **Scope** | what's in and what's explicitly out; whether the app creates, edits, deletes or only views here (checked against the scope rule) |
+| **Screens and routes** | pages, URLs, what's in the URL, entry points, empty, loading and error states |
+| **Mockup elements** | for each one: built now, or shown disabled with "Coming soon" because a later feature owns it? |
+| **Data** | entities, relations to existing tables, states and transitions, computed or stored |
+| **Background work** | does it need a pipeline stage, a job, a worker, events? |
+| **Rules and edge cases** | validation, uniqueness, conflicts, permissions, what happens on delete |
+| **Dependencies** | which slices must exist first, what other features must change |
+
+The interview ends with a summary: the scope in five to ten bullets, the routes, the decisions, and
+the proposed slices. Nothing is written until that summary is approved.
+
+---
+
+## 2 · Document: Five Files per Feature
+
+Part 1 introduced the five documents. Here they are as a sequence, because each one feeds the next:
+
+:::layers{note="Each document is written from the one above it, and the slices are where they all meet."}
+::layer[use-cases.md]{icon="users" items="who does what: a diagram, then the table of flows"}
+::layer[user-stories.md]{icon="list-checks" items="the acceptance criteria, which become the tests"}
+::layer[data-model.md]{icon="database" items="ER diagram, tables, state machines, DTO ↔ table"}
+::layer[architecture.md]{icon="drafting-compass" items="components, sequences, decisions"}
+::layer[vertical-slices.md]{icon="layers" items="the build plan: one table per slice"}
+:::
+
+### Use cases
+
+A diagram of actors and use cases, then one row per use case. In Twinora's Areas there are two
+actors: the **Engineer** and the **Processing worker**, which is a system actor. Twelve use cases,
+from UC-A1 *Browse areas* to UC-A12 *Choose identification settings*, with the relations a diagram
+shows best: creating an area *includes* importing its equipment list, and uploading a capture
+*extends* creating one.
+
+### User stories
+
+One story per use case or part of one, each with a priority and acceptance criteria written so
+each line can become a test. They're the contract with your future self about what "done" means.
+
+### Data model and architecture
+
+The data model (Part 4) turns the stories' nouns into tables. The architecture document says how
+the pieces talk: a sequence diagram for each interesting flow, and a decisions table recording
+each choice with its reason.
+
+---
+
+## 3 · Contract: The Agreement First
+
+Before any code, the shapes go into the contracts (Part 3): the JSON Schemas for each body, the
+OpenAPI paths, the problem codes, and the hand-written ports. Then they're generated into the
+client's TypeScript types and the server's models.
+
+The contract change is its own commit and its own pull request, before the code that uses it. The
+review then has a simple question to answer: *is this the agreement we want?*, without the noise
+of an implementation.
+
+---
+
+## 4 · Build: One Vertical Slice at a Time
+
+### What a slice is
+
+A slice is the thinnest piece of a feature that works end to end: a contract, a table, a rule, a
+service, an adapter, a route, a screen and its tests. It's thin in scope but goes through every
+layer.
+
+Slices have IDs, and the order is fixed:
+
+| Slice | What it proves |
+|---|---|
+| **S0** walking skeleton | every layer connects: one request from the screen to the database and back |
+| **SH** app shell | the layout, navigation and error handling every page shares |
+| **A1, A2…** a feature's slices | one piece of user value each, in the order the stories need them |
+
+### The slice table
+
+Each slice gets a table in `vertical-slices.md` with a row per layer. This is Twinora's first
+Areas slice, as it was planned:
+
+| Layer | Work |
+|---|---|
+| Contract | `GET /facilities/{facilityId}/areas` → `AreaListResponse`. `area.schema.json` (+ enums, stats, condition) |
+| Migration | `0002_areas.sql`: `area`, `asset` (empty for now) |
+| Domain | `Area` entity, `AreaStatus` enum |
+| Service / ports | `ListAreas` → `services/areas/list_areas.py`. `AreaRepository.list_views` (stats via `GROUP BY`) |
+| Client | `features/areas/hooks/use-areas` (route loader). Components `areas-list/`, `area-card/`, `header/` |
+| Tests | DAO: stats add up. API: 200, unknown facility → 404. Vitest: search. Playwright: seeded areas show |
+
+If a row is empty, the slice is either not vertical or not needed.
+
+### The build order
+
+Inside a slice, the order never changes. Each step has the test that proves it:
+
+:::pipeline
+::step[Contract]{icon="file-braces" items="regenerate types"}
+::step[Migration]{icon="database" items="tables for this slice"}
+::step[Domain + service]{icon="cog" items="unit tests, fakes"}
+::step[Adapter]{icon="plug" items="integration test, real DB"}
+::step[Route]{icon="route" items="API test"}
+::step[Client]{icon="layout-dashboard" items="hook, components, page"}
+::step[Tests]{icon="test-tube" items="Vitest + one Playwright"}
+:::
+
+Inside-out on the server, so every layer is built on one that already has passing tests. Then the
+client, against a server that already works. Each step is small enough that when a test fails, the
+cause is in the last thing you wrote.
+
+### Done means
+
+A slice isn't done when it works on my machine. It's done when:
+
+- `just check` and `just e2e` pass, and the test counts are reported.
+- **Every acceptance criterion of the slice's stories is covered by a test.**
+- The docs are updated wherever reality differs from the plan. In `docs/filesystem.md`, the
+  markers move to ✅ for files that now exist.
+- The contracts README's "ports → implementations" table is updated.
+
+### The git side of a slice
+
+- A new branch, `feat/<slice-ids>-<topic>`, from an up-to-date `main`. Never a commit on `main`.
+- Grouped conventional commits (contracts, server, client, tests, docs), each one staged by
+  explicit path and checked with `git diff --cached --name-only` before committing.
+- A pull request that says what the slice does, which decisions to check, how to test it by hand
+  (commands and clicks), and which checks ran. Then watch CI until it's green.
+
+---
+
+## 5 · Record: What Reality Changed
+
+Plans are wrong in small ways, always. The framework doesn't try to prevent that. It records it,
+in the slice document, as soon as the slice is done. Here's what Twinora's A1 recorded under
+**"Decisions made while building it"** (abridged):
+
+```md
+**Status: ✅ done.** Decisions made while building it:
+
+- No contract change. The repository method is `list_views` (the contract name), not `list_by_facility`.
+- `SqliteAreaRepository` implements the whole `AreaRepository` port (also `get`, `name_taken`,
+  `insert`, `update`, `delete`), so the composition root type-checks against the port.
+  A unique-name violation becomes `Conflict(area_name_taken)` in the DAO.
+- `latestJob` and `thumbnailUrl` are always `null` until migration 0003 (A3) adds
+  `processing_job` and `scene`. The DTO mapping for both already exists and is unit-tested.
+- Search, view and a status filter are in the URL: `?q=`, `?view=list`, `?status=ready`.
+  Routes skip their loaders when only the query string changes, so typing never refetches.
+- Add area, Open 3D, Assets and the ⋯ menu are shown disabled with "Coming soon".
+```
+
+Each of those lines answers a question someone will ask later: *why is this null? why doesn't
+search hit the server? why is that button disabled?* Without the list, the answer lives in one
+person's memory, and then nowhere.
+
+One more line from the same document shows why the list matters over time: "List view was a table…
+removed with the grid / list toggle … (D-47): the areas are always cards." A decision
+was reversed, and the slice document says so, and points to the decision.
+
+---
+
+## Then the Next Slice
+
+The loop goes back to step 4 for the feature's next slice, and to step 1 for the next feature. Each
+time it runs, it's a little faster: the template feature exists, the contracts have conventions,
+the seed data is richer, and the questions have been asked before.
+
+That last point is where the framework is going next. Twinora's interview prompts, PantryLedger's
+playbook and aegent's skills catalog are three versions of the same idea: **the process should
+remember what I decided.** I'm building that into
+[groundwork](https://github.com/luarakelly/groundwork), a terminal tool that runs the stages and
+this loop as questions, writes the documents from templates, and saves what it learns. If I choose
+a file structure for a landing page and say "save it", that's the suggestion next time. If I set up
+a stack it didn't know, it adds that stack to its catalog.
+
+:::takeaways
+1. **Define a feature by interview.** Read first, then ask a few concrete questions at a time with a recommended option, and approve a summary before writing anything.
+2. **Five documents, in order.** Use cases feed stories, stories feed the data model, and the slices are where everything meets.
+3. **The contract is its own pull request.** Review the agreement before the implementation.
+4. **A slice goes through every layer, in a fixed order.** Inside-out on the server, then the client, each step proved by a test before the next.
+5. **Done means every acceptance criterion has a test, and the docs match reality.**
+6. **Record what changed while building.** A short list per slice is what makes a project explainable months later.
+:::
+
+This is the last part of the series for now. Each part will be updated as the framework changes,
+and as groundwork turns it into a tool.

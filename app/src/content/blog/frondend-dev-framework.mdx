@@ -1,9 +1,12 @@
 ---
 title: "Designing a Project Framework: Frontend Walkthrough"
-description: "A stage-by-stage guide to starting a frontend project with clarity — from MVP definition to a working static structure ready for real data."
-date: 2026-05-18
+subtitle: "Structure first, branding last: one UI library for every project, on any screen."
+description: "How I build every interface now: plan the pages, build the layout with intrinsic-ui so it fits any screen size, then add the brand on top. The client's layers, the two passes, and how it carries over to desktop and mobile."
+date: 2026-04-06
 tags:
   - process
+  - frontend
+  - ui-sdk
 series: "Designing a Project Framework"
 part: 2
 featured: false
@@ -12,132 +15,305 @@ draft: false
 
 ## Before You Open Your Editor
 
-The [previous article](/blog/project-framework) introduced the
-framework and its seven stages. This article applies those stages to a frontend project. The
-stages are the same — what changes is what each one looks like when the domain is a user interface.
+[Part 1](/blog/project-framework) introduced the framework: the stages, the documents and one
+structure for every project. This article applies it to the interface.
 
-The examples draw from my own stack: Astro, React, TypeScript, and Vite. Where the approach is
-universal I describe it that way. Where the example is stack-specific, I say so.
+The stages are the same. What changes is that an interface has two very different problems mixed
+together, and most frontend mess comes from solving them at the same time:
 
----
+::::compare
+:::side[Structure]{tone="approach" subtitle="Where things go and how they move"}
+- Which pages exist, and what's on each one
+- How the layout adapts to the room it has
+- What happens when data is loading, empty or broken
+- Keyboard use, labels, focus
+:::
+:::side[Brand]{tone="approach" subtitle="How it looks"}
+- Colours, light and dark themes
+- Fonts and type scale
+- Borders, shadows, hover effects
+- Animations
+:::
+::::
 
-## Stage 1 — Idea: Define the MVP
+So the frontend is built in **two passes**: first the structure, with a layout library that brings
+no visual style, then the brand, on top, in the app's own CSS. The library is
+[intrinsic-ui](/blog/personal-ui-sdk), which I built for exactly this split and now use for every
+interface: this journal, its docs site, and the projects after them.
 
-The Idea stage is covered in the foundation article. From that artocle I would like to hightlight the
-architecture scale decision, which directly affects how much structural investment is worth making
-upfront:
-
-| Scale  | Pattern                    | Rough size      |
-| ------ | -------------------------- | --------------- |
-| Small  | Monolith                   | 5k – 9k lines   |
-| Medium | Modular monolith           | 10k – 50k lines |
-| Large  | Services / micro-frontends | 50k+ lines      |
-
-A small project over-engineered into a modular monolith wastes more time than it saves. Decide
-the scale before designing the structure.
-
-**Black Box Trace: The Lab.** for exmaple. Core actions: user views projects, reads articles, filters by tag and stack.
-Constraints: no authentication, no CMS, no dynamic backend. Scale: medium — enough to justify a
-shared component layer, not enough for a micro-frontend split.
-
----
-
-## Stage 2 — Research
-
-Research ends when you can make architectural decisions — not when you've read everything
-available. A useful test: if you still can't sketch the folder structure after your research,
-you haven't answered the right questions yet.
+The approach itself is language-agnostic: any UI technology can separate structure from brand.
+The examples use React, TypeScript and Vite (or Astro), because that's what the library is written
+for. Where something is React-specific, I say so.
 
 ---
 
-## Stage 3 — Architecture
+## Stage 1 · Idea: From Actions to Pages
 
-Before writing any component code, decide three things: the visual reference, the folder
-structure, and the component strategy.
+The Idea stage gives you the core actions as verbs (Part 1). For an interface, turn them into
+**pages and modals** straight away, because every later decision hangs off that list.
 
-### UI Mockup First
+For this journal: *read an article* is the article page, *browse and filter articles* is the blog
+page, *see what's being built* is the projects page, and *get in touch* is the contact form on the
+About page. Constraints: no login, no CMS, no backend of its own. Size: medium, enough to justify a
+shared layout layer.
 
-Start with a visual. Tools like [Stitch](https://stitch.withgoogle.com) or
-[Figma](https://figma.com) work well. The goal is not a pixel-perfect design — it is a reference
-that answers layout questions before they get buried inside code. A mockup forces you to think
-about responsive behavior, information hierarchy, and component boundaries upfront.
+Then write **one short document per page or modal** (`docs/pages/<page>.md`):
 
-### Folder Structure
+- **Layout:** what's on it, in what order, and what matters most
+- **States:** loading, empty, error, and the normal case
+- **Interactions:** what each control does, and what changes in the URL
 
-Define the folder structure before any real files go in it. The shape of your folders reflects
-the shape of your thinking. For a medium-scale frontend project:
+Writing the empty state down now saves a redesign later. In Twinora's Areas page, "Given the
+facility has no areas, then I see *No areas yet* and an *Add area* button" is an acceptance
+criterion, and so a test, before any component exists.
 
+---
+
+## Stage 3 · Architecture
+
+### Mockups are for layout only
+
+Start with a visual. [Stitch](https://stitch.withgoogle.com) or [Figma](https://figma.com) both
+work. The goal isn't a pixel-perfect design: it's a reference that answers layout questions
+before they get buried in code.
+
+One rule from Twinora: **a mockup is used for layout only.** The app keeps its own colours and
+styles, defined in one place. Mockups drift, get redrawn by different tools and use whatever
+palette the tool picked. If you copy their colours, every screen ends up slightly different.
+
+Two more rules that came from building against mockups:
+- **No pretend features.** An action from the mockup whose feature isn't built yet is shown
+  **disabled, with a "Coming soon" tooltip**. It's still focusable and announced as disabled.
+- **No buttons for things the app will never do.** A mockup is a wish list. The scope rule from
+  Part 1 decides.
+
+### The client's layers
+
+The client has its own layers, and the same rule as the server: **imports go one way.**
+
+:::layers{note="Pages compose features; features use shared; nothing reaches back up."}
+::layer[Pages]{icon="file" items="one folder per route · composes features · no business logic"}
+::layer[Features]{icon="puzzle" items="one folder per feature · components, hooks · a public index"}
+::layer[Shared]{icon="share-2" items="api/ (the only fetch) · app-wide components · generic hooks"}
+::layer[Styles]{icon="palette" items="tokens.css (the only colours) · global.css"}
+:::
+
+This is the client half of Twinora's structure, and the standard for every project:
+
+```txt
+src/client/app/
+  main.tsx                  entry: creates the API client and the router
+  navigation/               routes.tsx (routes, data loaders, breadcrumbs), paths.ts (URL builders)
+  styles/                   tokens.css (the ONLY place colours are defined), global.css
+  shared/
+    api/                    client.ts: the one place that calls fetch, typed from the contracts
+    components/<group>/     app-wide: layout/ (AppShell, Breadcrumbs), sidebar/, dialogs/ …
+    hooks/                  generic: use-media-query, use-debounced-value …
+  features/<feature>/       same name as docs/features/<feature>
+    components/<component>/ one folder per component: header/, area-card/, area-form/ …
+    hooks/                  use-areas, use-create-area … (data through the API interface)
+    index.ts                the feature's public exports: pages import only from here
+  pages/<page>/index.tsx    one folder per route; composes features
 ```
-src/
-  assets/          # images, fonts, static files
-  styles/          # global CSS: color palet, app layer exclusive layout.
-  components/
-    shell/         # app layout, header, footer, navigation, base cards, modals
-    page-name/     # feature components scoped to a specific page
-  pages/           # page-level components
-  hooks/           # shared stateful logic
-  utils/           # pure functions, formatters, helpers
-  contexts/        # React context providers (if applicable)
-```
 
-Empty folders with a `.gitkeep` are fine at this stage. The point is that the structure is
-decided, not filled, in dis stagle you should define what goes where.
+The rules that come with it:
 
-### Component Strategy
+- **A feature never imports another feature.** They meet in a page, or through a route.
+- **Only `shared/api` talks to the network.** Everything else uses an `<App>Api` interface, so
+  tests pass a fake.
+- **No hand-written API types.** They're generated from the contracts (Part 3), so the client and
+  the server can't drift apart.
+- **Data loads in route loaders,** and URLs come from `navigation/paths.ts`, never typed by hand.
+- **State that belongs in the URL lives in the URL:** the selected item, the search, the filters.
+  In Twinora's Areas page, search, view and status filter are `?q=`, `?view=list` and
+  `?status=ready`. A refresh or a shared link shows exactly the same screen.
 
-Decide how you will handle styling and component composition before writing components. Will you
-use a CSS framework, a token system, or raw CSS? Will components be purely presentational or
-will they own state? Where is the boundary between layout components and feature components?
-
-These decisions made now prevent structural refactors mid-implementation. I like to keep one component
-as the state manager and build small ui components that the manager will use.
+A small static site needs less: this journal has no server, so it has no `shared/api` and no
+contracts. The layer names stay the same, though. What a small project leaves out, it leaves out
+by name.
 
 ---
 
-## Stage 4 — Foundation
+## Pass 1 · Structure, with intrinsic-ui
 
-The Foundation frontend-specific checklist is:
+### Components shouldn't know the screen size
 
-```bash
-npm install --save-dev prettier eslint typescript vitest
-```
+The usual way to make a layout responsive is to ask *"how wide is the screen?"*: breakpoint props,
+`useMediaQuery`, an `isMobile` flag that renders a different tree. That breaks as soon as the
+component lives somewhere other than full width. A card grid in a sidebar on a wide screen is
+"desktop" by the viewport, yet only has 300px of room.
 
-**Prettier:**
+intrinsic-ui asks a different question: **how much room do I actually have?** The browser already
+answers it, through three tools that replace breakpoints:
 
-```json
-// .prettierrc
-{
-  "semi": true,
-  "singleQuote": false,
-  "tabWidth": 2,
-  "trailingComma": "es5",
-  "printWidth": 90
+:::cards
+::card[Wrapping]{icon="text-wrap" text="A row Stack wraps by default. Give items a basis and let them grow: they share the row while they fit, and stack when they don't."}
+::card[Auto-fit grids]{icon="layout-grid" text="Grid with minColumnWidth fits as many columns as it can, each at least that wide."}
+::card[Minimums and growth]{icon="move-horizontal" text="A sidebar with a preferred width, beside content that grows 999 times faster and has a minimum. When the content would get too narrow, the row wraps."}
+:::
+
+Components built this way work in a page, a sidebar, a modal or a dashboard tile, unchanged. On a
+phone, a tablet, a 4K screen or a resizable desktop window, the layout follows the room it gets.
+**Spacing and type are fluid too:** `gap="4"` is a `clamp()`, 1rem on a phone growing smoothly to
+1.5rem on a large screen.
+
+The library's golden rules:
+
+1. `Stack` by default, `Grid` for collections. Most layout is one-dimensional.
+2. No `isMobile`, no breakpoint props, no layout switching. If you think you need one, the layout
+   is probably missing a `basis`, a `minWidth` or a `wrap`.
+3. Each layer imports only from the layer below it.
+4. Responsiveness comes from layout, never from conditional rendering.
+
+### What to use for what
+
+The library has its own layers: tokens, then primitives, then semantic wrappers, then patterns.
+The first pass builds every page from these and nothing else:
+
+| You need | Use |
+|---|---|
+| A row or a column | `Stack` (with `direction`, `gap`, `align`, `wrap`), `Flex` for the rare low-level case |
+| Cards, galleries, tiles | `Grid` with `minColumnWidth`, or `Collection` (the same grid as a real `<ul>`) |
+| A width limit | `Container` |
+| Page regions | `Header` (sticky, can hide on scroll), `Footer`, `Section`, `Article`, `Aside`, `Hero` |
+| Content | `Card`, `List`, `Navigation`, `Steps`, `Text`, `Tag`, `Image` |
+| Forms | `FormField` (label, hint and error connected for screen readers), `Input`, `Select`, `Textarea`, `Button` |
+| Overlays and data | `Modal`, `Dropdown`, `Table` (sortable, scrolls sideways when narrow), `Pagination`, `TableOfContents` |
+| Feedback | `Empty`, `ErrorState`, `Loader`, `ProgressBar`, `Success`, `Toast` |
+| Behaviour | `useHookCollection` (search, filter, paginate), `useHideOnScroll`, `useElementSize`, `useReturn`, `useScrollSpy`, `useInstallPWA` |
+
+Here's a real component from this journal, the Tech & Tools section of the About page. Every
+layout decision is a prop. There's no media query anywhere, and it reflows from one column on a
+phone to several on a wide screen:
+
+```tsx
+export function TechAndTools() {
+  return (
+    <Section className="about-section about-tech" aria-labelledby="tech-tools">
+      <Text as="h2" id="tech-tools" className="home-h2 section-heading">Tech &amp; Tools</Text>
+      <Collection minColumnWidth="min(100%, 26rem)" gap="5" className="about-steps">
+        {TECH.map(({ group, items }) => (
+          <Stack key={group} gap="2">
+            <Text as="h3" className="tech-group">{group}</Text>
+            <List direction="row" className="tag-list">
+              {items.map((item) => <li key={item} className="tech-tag">{item}</li>)}
+            </List>
+          </Stack>
+        ))}
+      </Collection>
+    </Section>
+  );
 }
 ```
 
-**ESLint** (flat config, TypeScript + React):
+And the blog page's search, tag filter and pagination are one hook. Any change goes back to page
+one, and the counts update together:
 
-```js
-// eslint.config.js
-import js from "@eslint/js";
-import tseslint from "typescript-eslint";
-
-export default tseslint.config(
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  {
-    rules: {
-      "@typescript-eslint/no-unused-vars": "warn",
-      "@typescript-eslint/no-explicit-any": "warn",
-    },
-  },
-);
+```tsx
+const list = useHookCollection(posts, {
+  search: step.search({ keys: ["title", "description", "tags"] }),
+  tags: step.filter({ key: "tags", mode: "and" }),
+  page: step.paginate({ perPage: POSTS_PER_PAGE }),
+});
 ```
 
-**TypeScript** (Vite + React):
+### Build every state, unstyled
+
+Pass 1 is done when every page works with the browser's default look: the normal case, the empty
+state, the error state and the loading state, with keyboard use, labels and focus all correct.
+Resize the window from 320px to full width and nothing overflows. If the page works now, the brand
+can't break it.
+
+---
+
+## Pass 2 · Brand, on Top
+
+### Why the passes don't fight
+
+The second pass only works if the library never fights it. That's the rule intrinsic-ui is built
+on: **a component's defaults never override your classes.** Every default the library has (the
+gap of a `Stack`, the look of a `Button`, the backdrop of a `Modal`) lives in zero-specificity
+CSS, `:where(.stack)`, `:where(.button)`, so any class of yours wins. Only the props you pass
+become inline styles.
+
+So Pass 2 never needs `!important`, never needs to wrap a component to restyle it, and never
+changes the structure.
+
+### One place for colours
+
+All colours live in one file, `styles/tokens.css`, as CSS variables. The library ships no colours
+of its own. A few components read a small set of variables, so the app defines them once:
+
+```css
+:root {
+  --foreground: #fafafa;
+  --foreground-muted: #a1a1aa;
+  --surface-solid: #111113;
+  --border: #27272a;
+  --border-color: var(--border);
+  --accent: #10b981;
+  --danger: #ef4444;
+}
+
+/* Light theme: set by the theme toggle (data-theme on <html>) */
+:root[data-theme="light"] {
+  --surface-solid: #faf8f3;
+  --foreground: #1f1c17;
+  --accent: #2f5d4c;
+}
+```
+
+Those values are this journal's, abridged. Light and dark themes are one block of overrides, and
+no component changes.
+
+### What's left for the app's CSS
+
+After Pass 1, the app's CSS holds the brand and nothing else. When I counted this journal's
+stylesheet, the most common properties were `background`, `color`, `border`, `transition` and
+`font-family`, which is to say colours, lines, motion and type. The layout stayed in props.
+
+There's a limit, and it's worth knowing: inline styles can't express `:hover`, `:focus-visible`,
+media queries, `::before`, `@keyframes` or `prefers-reduced-motion`. Those always belong in CSS,
+and that's fine. They're part of the brand.
+
+---
+
+## Web, Desktop and Mobile
+
+The structure-first approach works for any interface. How much of intrinsic-ui comes along
+depends on what renders it:
+
+| Target | How | intrinsic-ui |
+|---|---|---|
+| **Web** | React with Vite, or Astro (React islands for the interactive parts) | all of it |
+| **Installable web app** | the same site with a web app manifest; `useInstallPWA` handles the install prompt on every browser | all of it |
+| **Desktop** | a web view shell such as Tauri or Electron around the same client | all of it. A resizable window is exactly the case intrinsic layout is for. |
+| **Mobile** | the same client inside a native shell such as Capacitor, or as an installable web app | all of it |
+| **Native mobile UI** (React Native) | native views, no DOM and no CSS | the components don't apply. The layers, the two passes and the "no breakpoints" thinking still do. |
+
+The library is honest about the split too. Its CSS (tokens, utility classes, defaults) works
+without React. Its `/dom` entry has framework-free helpers (scroll, element size, install prompt,
+scroll spy), and only the components need React.
+
+---
+
+## Stage 4 · Foundation
+
+The frontend foundation, set up before any feature, and run through the `justfile` so it's the same
+command locally and in CI (Part 5):
+
+| Tool | Job | Command |
+|---|---|---|
+| **TypeScript** (strict) | types | `just typecheck` |
+| **ESLint** (flat config) with a boundary rule | code rules, and the layer rule: pages → features → shared | `just lint` |
+| **Prettier** | formatting | `just format` |
+| **Vitest + Testing Library** | unit and component tests, with a fake API | `just test` |
+| **Playwright** | one browser test per slice | `just e2e` |
+| **Vite** or **Astro** | dev server and build | `just dev`, `just build` |
+
+The TypeScript base, strict, with the `@/` alias the layers use:
 
 ```json
-// tsconfig.json
 {
   "compilerOptions": {
     "target": "ESNext",
@@ -148,89 +324,89 @@ export default tseslint.config(
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
-  },
-  "include": ["src"]
+    "paths": { "@/*": ["./src/client/app/*"] }
+  }
 }
 ```
 
-**Package scripts** — standardized names regardless of what runs underneath:
+The package scripts keep standard names, whatever runs underneath, and the `justfile` calls them:
 
 ```json
 {
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "lint": "eslint . --ext .ts,.tsx",
-    "format": "prettier --write .",
-    "test": "vitest"
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "format": "prettier --write ."
   }
 }
 ```
 
-Before moving on, verify all four commands exit cleanly on an empty project. If any fail, fix
-them now.
+Before moving on, all of them must pass on the empty project. If any fails, fix it now.
 
 ---
 
-## Stage 5 — Implementation
+## Stage 5 · Implementation
 
-Implementation happens in two distinct passes. Mixing them is one of the most common sources of
-unnecessary complexity.
+Each feature is built as vertical slices (Part 6). On the client, a slice goes through the two
+passes in this order: **hook, components, page and route, tests.**
 
-### Pass 1 — Static Structure with Mock Data
+### First with mock data
 
-Build the entire interface against static mock data first.
-
-Create a `mockup/` folder inside `src/` and populate it with data that has the exact shape your
-components will eventually receive from a real source. If a page lists blog posts, write a
-`mockup/posts.ts` file. If a project card needs a status field, that field exists in the mock.
+Build the slice's interface against mock data shaped exactly like the real data. When the server
+exists, the shape comes from the generated contract types, so the mock can't be wrong. Before it
+exists, write the mock with the fields the page document says it shows.
 
 ```ts
-// src/mockup/posts.ts
-export const posts = [
+// tests/client/fixtures/posts.ts
+export const posts: PostSummary[] = [
   {
-    slug: "first-post",
-    title: "From Idea to System",
-    description: "How I started building my development journal.",
-    date: "2026-05-11",
-    tags: ["process", "meta"],
-    readTime: 4,
+    slug: "project-framework",
+    title: "Designing a Project Framework: The Foundation",
+    description: "One process, one set of documents and one structure.",
+    date: "2026-02-16",
+    tags: ["process", "dev-tools"],
+    readTime: 9,
   },
 ];
 ```
 
-Build the layout against this data. Verify that layouts, component composition, responsive
-behavior, and navigation all work correctly before any real data source exists. Add utilities
-and unit tests as you build them:
+Verify the layout, the states and the navigation against it. Write each utility's test when you
+write the utility, while the context is still fresh. Retroactive tests almost never cover the
+cases that matter.
 
-```ts
-// src/utils/formatDate.test.ts
-import { describe, it, expect } from "vitest";
-import { formatDate } from "./formatDate";
+### Then with real data
 
-describe("formatDate", () => {
-  it("formats ISO string to readable date", () => {
-    expect(formatDate("2026-05-11")).toBe("May 11, 2026");
-  });
-});
-```
+Replace the mock with the real source: the route loader calls the `<App>Api` interface, and only
+`shared/api` knows it's `fetch`. The interface already exists and already works. You're replacing
+the data source, not redesigning the screen.
 
-Write the test when you write the utility. The context is still fresh. Retroactive testing
-increses the risk of forgetting to test some import part. Believe-me, I know it is hard to not just
-move on to the next task, but it realy pays off doing the tests when it is still fresh code.
+### Done means
 
-### Pass 2 — Replace Mock Data with Real Logic
-
-Once the static structure is verified, progressively replace mock data with real sources: API
-calls, CMS queries, file-system reads. The interface already exists and already works. You are
-replacing the data source, not redesigning the structure.
+- Vitest covers the slice's components and hooks, against a fake API.
+- One Playwright test walks the slice's main path in a real browser.
+- Loading, empty and error states exist and have tests.
+- Everything is reachable by keyboard and labelled.
+- No colour is defined outside `tokens.css`.
 
 ---
 
-## Stages 6 and 7 — Documentation and Reflection
+## Stages 6 and 7 · Documentation and Reflection
 
-Both are covered in the foundation article and apply here without change. The short version:
-documentation is written continuously, but focues on the final version of the code.
-Reflection is what turns a finished project into an improved starting point for the next one.
+Both are covered in Part 1 and apply here unchanged. Two frontend-specific habits: keep the page
+documents true when a screen changes, and when a layout needed a workaround, ask whether the
+library is missing something. That's how intrinsic-ui grew. `Modal`, `Tag` and `Table` exist
+because a project needed them twice.
+
+:::takeaways
+1. **Separate structure from brand.** Build every page with the default look first. If it works unstyled, the brand can't break it.
+2. **Ask how much room a component has, not how wide the screen is.** Wrapping, auto-fit grids and minimum widths handle every screen size without a single breakpoint.
+3. **Defaults must never override your classes.** That one rule is what lets the brand go on top without fighting the layout library.
+4. **One file for colours.** Themes become a block of variable overrides, and mockups can't leak their palette in.
+5. **Pages compose, features don't know each other, only one place calls fetch.** The client's layers are what keep a growing interface easy to change.
+:::
+
+Next, [Part 3](/blog/backend-server-framework) moves to the other side of the contracts: the
+backend server.

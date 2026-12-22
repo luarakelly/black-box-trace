@@ -1,10 +1,12 @@
 ---
 title: "Designing a Project Framework: The Foundation"
-description: "How I stopped starting projects differently every time and built a repeatable process for moving from idea to finished work."
-date: 2026-05-14
+subtitle: "One process, one set of documents and one structure, so no project starts from zero again."
+description: "How I stopped starting projects differently every time: the stages and their gates, the documents each one produces, and the monorepo structure with hexagonal layers I now reuse for every project, in any language."
+date: 2026-02-16
 tags:
   - process
   - dev-tools
+  - architecture
 series: "Designing a Project Framework"
 part: 1
 featured: false
@@ -17,136 +19,332 @@ Every project I started began differently.
 
 Some were over-planned. I spent weeks designing architecture before writing a single line of code,
 only to discover mid-implementation that the design didn't fit the actual problem. Others were
-under-planned. I jumped straight into building, made fast early progress, then hit a wall when
-the structure couldn't support what I was trying to add.
+under-planned. I jumped straight into building, made fast early progress, then hit a wall when the
+structure couldn't support what I was trying to add.
 
 Most stalled for the same reason: the next step wasn't obvious.
 
-Not because I didn't know how to build things. But because I hadn't decided, before starting,
-what "done" looked like, what the project's constraints were, or what order things should happen in.
+Not because I didn't know how to build things. But because I hadn't decided, before starting, what
+"done" looked like, what the project's constraints were, or what order things should happen in.
 Every project reinvented its own process, and that reinvention had a cost.
 
-I started building a framework — not for any specific project, but for _how I build anything_.
+So I built a framework. It isn't for any one project: it's for _how I build anything_. It has
+three parts, and this series covers each one in depth:
+
+:::cards
+::card[A process]{icon="route" text="Stages with a clear exit condition. You move on when the current stage is resolved, not when you feel like it."}
+::card[A set of documents]{icon="file-text" text="The same documents in every project: scope, use cases, user stories, vertical slices, data model, architecture, decisions."}
+::card[One structure]{icon="layers" text="A monorepo with hexagonal layers. Each layer has one job and the same name in every project, whatever the language."}
+:::
+
+The framework grew out of real projects. **Twinora Lab** (a 3D digital twin of industrial
+facilities: a React client, a FastAPI server and background pipelines) is where the documents and
+the structure matured. **PantryLedger** (a Rust pantry tracker on PostgreSQL) is where the
+architecture playbook and the testing strategy took shape. **aegent** (a local development
+assistant) is where the process became a machine-readable file with phases and approval gates. This
+journal and the **intrinsic-ui** library are where the frontend side was tested.
 
 ---
 
 ## The Stages
 
-The framework moves a project through seven stages. Each one has a clear entry point and a clear
-exit condition. You don't move forward until the current stage is resolved.
+The framework moves a project through eight stages, starting at zero. Each one has a clear entry
+point, a clear output and a **gate**: a question you must be able to answer before moving on.
 
-### Idea
+:::pipeline[From an idea to a finished project]
+::step[0 · Scope]{icon="target" items="What kind of project, how big, how rigorous"}
+::step[1 · Idea]{icon="lightbulb" items="Actions, constraints, users"}
+::step[2 · Research]{icon="search" items="Bounded: enough to decide"}
+::step[3 · Architecture]{icon="drafting-compass" items="Documents, structure, contracts"}
+::step[4 · Foundation]{icon="hammer" items="Tooling and CI pass on an empty project"}
+::step[5 · Implementation]{icon="code" items="One vertical slice at a time"}
+::step[6 · Documentation]{icon="book-open" items="Continuous, then assembled"}
+::step[7 · Reflection]{icon="refresh-cw" items="Improve the framework"}
+:::
 
-Every project starts here, but most ideas are too vague to act on directly. The goal of this stage
-is not to validate the idea — it's to define it precisely enough that the next stage can begin.
+### Stage 0 · Scope
 
-That means answering three questions before moving on:
+Before defining the idea, decide what kind of project this is and how much process it deserves.
+This stage came from PantryLedger's architecture playbook. It's the one I used to skip, and
+skipping it is why small tools got enterprise documentation and serious projects got none.
+
+Answer these:
+
+- **What kind of project is it?** A new product, a prototype, an internal tool, a replacement, or
+  an extension of something that exists.
+- **Who is it for?** Who uses it, who owns it, where does it run, and is there a deadline?
+- **What's risky?** Sensitive data, outside services, and decisions that can't be undone later.
+- **How rigorous should it be?** Short notes for a low-risk tool. Diagrams, decision records and
+  a threat analysis for something with real users or real data.
+- **What size is it?** This decides how much upfront architecture is worth doing:
+
+| Size | Expected code | Shape |
+|---|---|---|
+| **Small** | 5k–9k lines | one app. The core layers can share one package. |
+| **Medium** | 10k–50k lines | a modular monolith: one package per layer, features as modules |
+| **Large** | 50k+ lines | several apps and pipelines, with shared code extracted into packages |
+
+Over-engineering a small project is as costly as under-engineering a large one.
+
+**Produces:** a short scope note. **Gate:** can you say what kind of application this is, how big
+it is, and who approves trade-offs?
+
+### Stage 1 · Idea
+
+Most ideas are too vague to act on directly. The goal of this stage is not to validate the idea:
+it's to define it precisely enough that the next stage can begin. Three questions:
 
 **What are the core user actions?** Write them as verbs. Not "the user can see their profile" but
-"the user views, edits, and deletes their profile." Verbs force specificity. Nouns let you defer it.
+"the user views, edits and deletes their profile". Verbs force specificity. Nouns let you defer it.
 
-**What are the constraints?** What does this project explicitly not do? Constraints are as important
-as features. A project without defined limits will expand until it collapses under its own scope.
+**What are the constraints?** What does this project explicitly not do? Constraints are as
+important as features. A project without defined limits will expand until it collapses under its
+own scope. Twinora writes this down as a **scope rule**: the Lab only *views* facilities, and areas
+are the only thing it creates. Every feature request is checked against that one sentence.
 
-**What is the scale?** I classify projects into three sizes based on expected lines of code:
-small (monolith, 5k–9k lines), medium (modular monolith, 10k–50k lines), or large (services,
-50k+ lines). The size determines how much upfront architecture is worth doing. Over-engineering
-a small project is as costly as under-engineering a large one.
+**Who are the users, and what are their roles?** One user or several? Do they see the same things?
 
-### Research
+**Produces:** the README's first paragraph and a list of actions and constraints. **Gate:** could
+someone unfamiliar with the idea explain who benefits and what changes for them?
 
-Once the idea is defined, this stage is about identifying what you don't know. What patterns apply
-here? What tradeoffs exist in the stack you're considering? What have others tried and where did
+### Stage 2 · Research
+
+Once the idea is defined, this stage is about identifying what you don't know. Which patterns
+apply? What tradeoffs exist in the stack you're considering? What have others tried, and where did
 they get stuck?
 
 Research is bounded. It ends when you have enough information to make architectural decisions,
-not when you've read everything available. The goal is to reduce uncertainty, not eliminate it.
+not when you've read everything available. One rule from Twinora: **check the current version of
+every tool you name** in the package registry. Versions written from memory are usually out of
+date by the time the project starts.
 
-### Architecture
+**Gate:** can you sketch the folder structure? If not, you haven't answered the right questions.
 
-This is where you decide how the project is structured before writing production code. Domain
-(frontend, backend, or both), folder structure, data flow, key abstractions.
+### Stage 3 · Architecture
 
-The output of this stage is not code — it is a plan specific enough that implementation can
-begin without making structural decisions on the fly. For a medium-scale project, this might mean
-a UI mockup, a database schema, and a defined folder structure. For a small project, it might just
-be a rough component map and a list of utilities you know you'll need.
+This is where you decide how the project is structured before writing production code. The
+output is not code: it's a plan specific enough that implementation never has to make a structural
+decision on the fly. In practice the plan is a set of documents, written in this order:
 
-### Foundation
+1. **The project's docs:** `README.md`, `docs/architecture.md`, `docs/tech-stack.md` (with
+   verified versions and the reason for each choice), and one decision record per real decision
+   (`docs/adr/0001-….md`).
+2. **The app's scope:** `apps/<app>/docs/README.md`, with the scope rule, the "out of scope" list,
+   the feature index, the build order and the definition of done.
+3. **Five documents per feature,** in `docs/features/<feature>/` (more on these below).
+4. **The file system:** `docs/filesystem.md`, the full tree with one comment per folder and a
+   legend: ✅ exists · 🎯 MVP · ○ later.
+5. **The contracts:** the shapes that cross between client and server, written before either side.
+
+**Gate:** could someone implement the first slice without asking you a structural question?
+
+### Stage 4 · Foundation
 
 Foundation is the stage most developers skip or rush through, and it's where most technical debt
 originates.
 
 This is where you set up everything that every future line of code depends on: the repository,
-version control, formatter, linter, TypeScript configuration, package scripts, and the initial
-folder structure with placeholders in place of real implementation.
+the formatter, the linter, the type checker, the test runner, the task runner, the CI pipeline,
+the Docker image and the initial folders.
 
-The rule here is that the foundation should be complete before any feature work starts. That means
-running `lint`, `format`, `build`, and `test` all pass on an otherwise empty project. If they
-don't, you're building features on unstable ground.
+The rule is that **the foundation is complete before any feature work starts**: lint, format,
+typecheck, test and build all pass on an otherwise empty project, locally and in CI. If they
+don't, you're building features on unstable ground. Part 5 of this series covers this stage.
 
-### Implementation
+**Gate:** does `just check` pass, and does the first push run a green pipeline?
 
-This is where the actual work happens — but it happens in a specific order.
+### Stage 5 · Implementation
 
-First, build the static structure. Add mock data for anything that will eventually come from an
-API or database, and build the interface or logic against that mock data first. This separates
-structural correctness from data correctness, and it means you can verify that the shape of
-the application is right before any real data exists.
+This is where the actual work happens, but it happens in a specific order: **one vertical slice
+at a time**. A slice is the thinnest piece of a feature that works end to end, through every layer,
+from the database to the screen.
 
-Then, progressively replace mock data with real logic: API calls, hooks, services, database
-queries. Add utilities and unit tests as you go, not at the end. Testing added retroactively
-almost never covers the cases that actually matter.
+The first slice is always **S0, the walking skeleton**: the smallest path through every layer,
+proving that they connect. Then **SH, the app shell**: the layout, navigation and error handling
+every page shares. Then one feature at a time.
 
-Features are tracked as issues from the start. Before implementing anything, write it down. This
-keeps scope visible and prevents the project from silently expanding while you're heads-down
-in code.
+Within the interface, build the static structure first, against mock data shaped exactly like the
+real data. Then replace the mock data with real calls. This separates structural correctness from
+data correctness. Part 6 covers the loop in detail.
 
-### Documentation
+**Gate:** every acceptance criterion of the slice's stories has a passing test.
 
-Documentation written after implementation is documentation that describes what the code ended
-up being, not what it was intended to be. The difference matters.
+### Stage 6 · Documentation
 
-The most useful documentation is written continuously — a sentence in a commit message, a comment
-on an unexpected decision, a README section updated the moment a setup step changes. By the time
-implementation is complete, documentation should require assembly, not authorship.
+Documentation written after implementation describes what the code ended up being, not what it
+was intended to be. The difference matters.
 
-### Reflection
+The most useful documentation is written continuously: a sentence in a commit message, a comment
+on an unexpected decision, a README section updated the moment a setup step changes. Twinora goes
+one step further. Each finished slice gets a short **"Decisions made while building it"** list in
+its slice document, recording where reality differed from the plan. By the time implementation is
+complete, documentation should need assembly, not authorship.
+
+### Stage 7 · Reflection
 
 The final stage is the one most easily skipped because the project feels done. It isn't.
 
-Reflection is where you ask: what did the plan get right? Where did the estimate break down?
-What would you do differently? What did you learn that should change how the next project starts?
+Reflection is where you ask: what did the plan get right? Where did the estimate break down? What
+would you do differently? What did you learn that should change how the next project starts?
 
-Without this stage, each project is a closed loop. With it, the framework itself improves over time.
+Without this stage, each project is a closed loop. With it, the framework itself improves over
+time. Stage 0, the testing strategy and the "Decisions made while building it" lists all came
+from reflections on earlier projects.
+
+---
+
+## The Documents
+
+The same documents appear in every project. That's the point: you never wonder what to write, or
+where a decision is recorded.
+
+### Five documents per feature
+
+| Document | What it holds |
+|---|---|
+| `use-cases.md` | a diagram, then a table: ID, use case, actor, precondition, main flow, alternatives |
+| `user-stories.md` | "As a… I want… so that…", with Given/When/Then acceptance criteria and a priority |
+| `vertical-slices.md` | one table per slice, with a row for each layer: Contract, Migration, Domain, Service, Adapters, Client, Tests |
+| `data-model.md` | the ER diagram, the tables, the state machines, and which contract maps to which table |
+| `architecture.md` | components, sequence diagrams, and a decisions table with the reason for each |
+
+**Names tie them together.** Each feature gets a prefix: in Twinora, Areas is **A**. Use case
+UC-A3, user story US-A3 and slice A3 are the same piece of work, seen from three sides. Priorities
+are **M** (must, the MVP), **S** (should) and **C** (could).
+
+**The acceptance criteria are the tests.** This is the rule that makes the documents worth
+writing. Here is a real story from Twinora's Areas feature:
+
+```md
+## US-A2 Find an area by name (M) · UC-A2
+
+- When I type "pump", then only areas whose name contains "pump" (any case) are shown,
+  and the URL has `?q=pump`.
+- Typing doesn't lose characters and doesn't reload data from the server.
+- Given nothing matches, then I see "No areas match 'pump'".
+```
+
+Each line becomes one automated test. PantryLedger takes it further: every criterion has an ID
+(**1.1**, **1.2**…), the test is named after it, and a letter says which kind of test covers it
+(**U** unit, **C** contract, **A** API, **D** database constraint, **M** manual check).
+
+### Decision records
+
+An ADR (architecture decision record) is a short file: the context, the decision and its
+consequences. Twinora has twelve of them, from "language-neutral contracts" to "where the
+pipeline server runs". The value isn't the format. It's that six months later, "why is it like
+this?" has an answer that doesn't depend on anyone's memory.
+
+---
+
+## One Structure for Every Project
+
+The most expensive decision I used to repeat was the structure. Now there's one, and every project
+uses it: **a monorepo with hexagonal (ports and adapters) layers**. It's defined in terms of
+responsibilities, not languages, so the same structure works for a Python server, a Rust server or
+a Java server.
+
+### The monorepo
+
+One repository, one top-level folder for each kind of code. A folder is created only when its
+first real file exists.
+
+| Folder | Responsibility |
+|---|---|
+| `apps/<app>/` | one application: its client and/or its server |
+| `packages/<name>/` | code shared by two or more apps. Extracted only when a second user exists. |
+| `pipelines/<stage>/` | background processing, one entry point per stage |
+| `infra/docker/` | Dockerfiles and local services. Never app code. |
+| `data/` (git-ignored) | runtime files: uploads, cache |
+| `tests/fixtures/` | small, repeatable test data |
+| `docs/` | architecture, file system, tech stack, CI/CD, decision records |
+
+### The layers inside an app
+
+:::layers{note="Dependencies point down, towards the domain. Nothing in the core knows about the web, the database or any framework."}
+::layer[Driving adapters]{icon="plug" items="api/ routes and controllers · CLI commands · message consumers"}
+::layer[Composition root]{icon="workflow" items="dependencies/ binds every port to its adapter"}
+::layer[Services]{icon="cog" items="services/<feature>/ implement the inbound ports"}
+::layer[Ports]{icon="cable" items="inbound: the use cases · outbound: what the core needs"}
+::layer[Driven adapters]{icon="database" items="adapters/outbound/ database, storage, outside APIs"}
+::layer[Domain]{icon="box" items="domain/ entities, value objects, rules"}
+::layer[Contracts]{icon="file-braces" items="<app>_contracts/ schemas and API spec, no logic"}
+:::
+
+| Layer | Responsibility | May depend on |
+|---|---|---|
+| **Contracts** | the shapes that cross a boundary: request and response types, the API spec, events, error codes | nothing |
+| **Domain** | entities, value objects, business rules. Pure code. | nothing |
+| **Ports** | interfaces. *Inbound:* the use cases the core offers. *Outbound:* what the core needs from outside. | domain |
+| **Services** | carry out the use cases: apply domain rules, call outbound ports | domain, ports |
+| **Driving adapters** | turn HTTP requests, CLI commands or messages into calls on inbound ports | inbound ports, contracts |
+| **Driven adapters** | implement outbound ports with real technology | ports, domain |
+| **Composition root** | the only place that knows everything: it wires ports to adapters | everything |
+
+The client has its own three layers: **pages → features → shared**, never the other way. Part 2
+covers them.
+
+### The same layers in any language
+
+A layer is a responsibility. How it shows up depends on the language, and so does how the
+dependency rule is enforced:
+
+| Stack | A layer becomes | The rule is enforced by |
+|---|---|---|
+| **Rust** (PantryLedger) | one crate per layer in a Cargo workspace | Cargo itself: a forbidden import doesn't compile |
+| **Python + FastAPI** (Twinora) | packages, with ports as `Protocol` classes | `mypy --strict`, and import-linter in CI |
+| **TypeScript + Express** | workspace packages or folders, with ports as interfaces | a boundary lint rule (eslint-plugin-boundaries) |
+| **Java** | Maven or Gradle modules | module dependencies, or ArchUnit tests |
+
+PantryLedger shows the strongest version. Its `pantry-business` crate (entities, rules, ports,
+services) depends on nothing inside the project, and its `Cargo.toml` is the proof: "because each
+rule is a `Cargo.toml` dependency, a violation does not compile".
+
+---
+
+## Working in Gates
+
+The stages are run as **gates**, and each gate is a branch and a pull request:
+
+1. **Interview.** The questions of the stage, a few at a time, each with concrete options and a
+   recommended one. Keep going until the draft can be written without guessing.
+2. **Draft.** Write the stage's documents.
+3. **Review.** Read them as a pull request, then change or approve.
+4. **Approve.** Merge, and only then start the next gate.
+
+For Twinora the gates were: docs (`docs/foundation`), then the file system (`docs/filesystem`),
+then the app shell contracts (`feat/contracts-app-shell`). Each one was a pull request I reviewed
+before anything was built on it.
 
 ---
 
 ## Lessons Learned
 
-**Not every project needs the same depth at every stage.** A small tool you're building for
-yourself moves through Research and Architecture in an afternoon. A medium-scale project might
-spend a week in Architecture alone. The stages are fixed; the time spent in each one scales
-with the project.
-
-**Documentation is easiest when it's continuous.** The longer you wait to write something down,
-the more context you've lost. A sentence written now is worth a paragraph written next week.
-
-**Frameworks should remove decisions, not create them.** The point of having a process is that
-you stop reinventing it. If following the framework requires more effort than not following it,
-the framework has too much friction and needs to be simplified.
-
-**The Foundation stage is non-negotiable.** Every shortcut taken there becomes a tax paid later,
-usually at the worst possible moment — mid-implementation, when momentum matters most.
+:::takeaways
+1. **Not every project needs the same depth at every stage.** A small tool moves through Research and Architecture in an afternoon; a medium project might spend a week in Architecture alone. The stages are fixed. The time spent in each scales with the project, and Stage 0 decides how much.
+2. **The structure should be decided once, not per project.** Making the same structural decisions every time was the biggest waste. One structure with fixed layer names removed it.
+3. **The acceptance criteria are the tests.** Written that way, user stories stop being paperwork and become the test plan.
+4. **Documentation is easiest when it's continuous.** A sentence written now is worth a paragraph written next week.
+5. **Frameworks should remove decisions, not create them.** If following the framework takes more effort than not following it, it has too much friction and needs to be simplified.
+6. **The Foundation stage is non-negotiable.** Every shortcut taken there becomes a tax paid later, usually mid-implementation, when momentum matters most.
+:::
 
 ---
 
 ## What This Enables
 
 The value of a framework is not that it makes projects easier. It's that it makes them more
-predictable. You still do the same work. But you stop losing time to process decisions that
-should have been made once and reused forever.
+predictable. You still do the same work, but you stop losing time to process decisions that should
+have been made once and reused forever.
 
-The next two articles apply this framework concretely: first to a frontend project, then to a
-backend project. The stages stay the same. What changes is what each stage looks like when
-the domain is specific.
+The rest of this series applies the framework layer by layer:
+
+- **Part 2 · Frontend:** layout first with intrinsic-ui, branding last, any screen size.
+- **Part 3 · The backend server:** hexagonal layers, contracts first, and tests with fakes.
+- **Part 4 · The database:** PostgreSQL or SQLite, the data model, migrations and repositories.
+- **Part 5 · CI/CD:** one `justfile`, GitHub Actions, Docker, and where each app is hosted.
+- **Part 6 · The feature loop:** from a user story to a finished vertical slice, and on to the next.
+
+I'm also turning the process into a tool: [groundwork](https://github.com/luarakelly/groundwork),
+a terminal program that asks the questions of each stage and writes the documents, the structure
+and the pipeline from templates.

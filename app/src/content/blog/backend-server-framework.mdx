@@ -1,0 +1,367 @@
+---
+title: "Designing a Project Framework: The Backend Server"
+subtitle: "Hexagonal layers, contracts first, and a core that never meets a framework."
+description: "How I build every backend now: contracts written before either side, ports and adapters with one job per layer, errors with codes, and tests that run without a database. With real code from a Python server and a Rust server."
+date: 2026-05-25
+tags:
+  - process
+  - backend
+  - architecture
+series: "Designing a Project Framework"
+part: 3
+featured: false
+draft: false
+---
+
+## The Other Side of the Contracts
+
+[Part 2](/blog/frondend-dev-framework) built the interface against a typed API it never sees: only
+`shared/api` knows there's a network. This part builds what's on the other end.
+
+Every backend I build now has the same shape, whatever the language: **hexagonal layers**, also
+called ports and adapters. The business core sits in the middle and knows nothing about HTTP,
+databases or frameworks. Everything outside talks to it through ports.
+
+The examples come from two real servers:
+- **Twinora Lab:** Python and FastAPI. Its Areas feature lists, creates and edits the rooms of an
+  industrial facility.
+- **PantryLedger:** Rust, on PostgreSQL, where each layer is its own crate.
+
+The same structure in two languages is the point. Part 1 showed how each layer maps onto other
+stacks, including Node.js with Express and Java.
+
+---
+
+## Stage 3 · Architecture: Contracts First
+
+Before either side exists, write down the shapes that cross between them. In Twinora, that
+decision is recorded as its first ADR, *Language-neutral contracts (JSON Schema + OpenAPI),
+generated code*. The context in one line: "If the shapes are hand-written twice, they drift apart
+and the bug only shows up at runtime."
+
+The decision:
+
+- **Contracts are grouped per feature,** in `apps/lab/lab_contracts/<feature>/`, plus `shared/`.
+- **Request and response bodies are JSON Schemas** in `<feature>/dtos/`.
+- **Endpoints are OpenAPI 3.1,** one `paths.yaml` per feature, all listed by one `openapi.yaml`.
+- **The code is generated:** TypeScript types for the client (openapi-typescript) and Pydantic
+  models for the server (datamodel-code-generator), into a git-ignored `generated/` folder.
+- **Ports are hand-written** Python `Protocol` classes. Only the server implements them, so they
+  don't need to be language-neutral.
+- **The server is tested against the contract:** Schemathesis runs against the API to prove it
+  matches `openapi.yaml`. FastAPI's own generated OpenAPI is not the source of truth.
+
+```txt
+apps/lab/lab_contracts/
+  openapi.yaml               index only: lists every feature's paths and schemas
+  shared/
+    dtos/                    problem.schema.json (errors), envelopes
+    ports/                   errors.py, platform.py (clock, ids, events), storage.py
+  areas/
+    dtos/                    area.schema.json, area-list-response.schema.json …
+    http/                    paths.yaml, components.yaml
+    ports/                   inbound.py, outbound/ (records, persistence, equipment)
+    events/
+  codegen/                   gen.mjs: bundle → types → models
+  generated/                 git-ignored
+```
+
+The payoff: a contract change is one edit followed by regeneration, and the type errors on both
+sides show every place that has to change. The cost: the JSON Schema subset must be one both
+generators handle well, so no `if/then/else`, and `oneOf` only with a discriminator.
+
+### Errors are part of the contract
+
+Every error leaves the server in the same shape: `application/problem+json` (RFC 9457) with a
+machine-readable `code`. The client never parses an error message. It switches on `code`:
+`area_not_found`, `area_name_taken`, `validation_failed`. The list of codes lives in the contracts
+README, next to the schemas.
+
+---
+
+## The Layers, in Real Code
+
+Here is one use case, *list the areas of a facility*, through every layer of Twinora's server.
+
+:::pipeline[One request, through every layer]
+::step[Route]{icon="plug" items="api/routes/areas.py"}
+::step[Inbound port]{icon="cable" items="ListAreas (Protocol)"}
+::step[Service]{icon="cog" items="AreaQueries"}
+::step[Outbound port]{icon="cable" items="AreaRepository"}
+::step[Adapter]{icon="database" items="SqliteAreaRepository"}
+:::
+
+### The inbound port: what the core offers
+
+The use case is an interface in the contracts, with the HTTP route and the errors it may raise in
+its docstring:
+
+```python
+class ListAreas(Protocol):
+    """GET /facilities/{facility_id}/areas
+
+    Raises: NotFound(facility_not_found)
+    """
+
+    def list_areas(self, facility_id: str) -> AreaListResponse: ...
+```
+
+### The outbound port: what the core needs
+
+The service needs areas from somewhere. It says so with an interface, and never learns where they
+come from:
+
+```python
+class AreaRepository(Protocol):
+    def list_views(self, facility_id: str) -> Sequence[AreaView]:
+        """Areas of a facility with stats, latest job and thumbnail key; sorted by lower(name)."""
+        ...
+
+    def get(self, area_id: str) -> AreaRecord | None: ...
+
+    def name_taken(self, facility_id: str, name: str, *, except_area_id: str | None = None) -> bool:
+        """Case-insensitive; `except_area_id` lets an area keep its own name on update."""
+        ...
+
+    def insert(self, area: AreaRecord) -> None: ...
+```
+
+### The service: the use case itself
+
+The service implements the inbound port, using only the outbound ports and the domain:
+
+```python
+class AreaQueries(ListAreas, GetArea):
+    def __init__(self, areas: AreaRepository, facilities: FacilityRepository) -> None:
+        self._areas = areas
+        self._facilities = facilities
+
+    def list_areas(self, facility_id: str) -> AreaListResponse:
+        """Sorted by name, case-insensitive (the repository's order). Search is client-side (MVP)."""
+        require_facility(self._facilities, facility_id)
+        return AreaListResponse(
+            facility_id=facility_id, items=[area_to_dto(view) for view in self._areas.list_views(facility_id)]
+        )
+```
+
+`area_to_dto` turns each record into a domain entity first, then into the DTO. Its docstring says
+why: "Record → entity (checks the domain rules) → DTO." Data never reaches the client without
+passing the domain's rules.
+
+### The domain: rules, and nothing else
+
+The `Area` entity and its value objects are plain dataclasses. They hold the rules from the
+feature's data model, and import nothing but the standard library:
+
+```python
+NAME_MAX_LENGTH = 80
+DESCRIPTION_MAX_LENGTH = 500
+ROOM_TYPES = frozenset(
+    {"mechanical", "electrical", "process", "utility", "control", "storage", "office", "other"}
+)
+
+@dataclass(frozen=True)
+class AreaStats:
+    """Counts over the area's assets. The three conditions add up to the asset count."""
+    asset_count: int = 0
+    healthy: int = 0
+    attention: int = 0
+    unknown: int = 0
+    # … __post_init__ rejects negative counts and conditions that don't add up
+```
+
+### The driving adapter: HTTP in, port out
+
+The route knows HTTP and the inbound port, and nothing else. It never imports the service: the
+port arrives through dependency injection.
+
+```python
+@router.get(
+    "/facilities/{facilityId}/areas",
+    operation_id="listAreas",
+    summary="All areas of a facility (with stats and latest job)",
+)
+def list_areas(
+    facility_id: FacilityId, port: Annotated[ListAreas, Depends(list_areas_port)]
+) -> AreaListResponse:
+    return port.list_areas(facility_id)
+```
+
+### The composition root: the only place that knows everything
+
+`dependencies/container.py` builds the real adapters, hands them to the services, and exposes the
+services as ports (abridged):
+
+```python
+areas = SqliteAreaRepository(open_db)
+area_queries = AreaQueries(areas, facilities)
+# …
+return Container(
+    list_areas=area_queries,
+    get_area=area_queries,
+    create_area=area_commands,
+    # …
+)
+```
+
+Swapping SQLite for PostgreSQL changes one line here and one adapter, and nothing else. Part 4
+does exactly that.
+
+---
+
+## The Dependency Rules
+
+These are Twinora's rules, and the standard for every server:
+
+| Layer | May import | Must not import |
+|---|---|---|
+| `<app>_contracts/` | generated DTOs, the standard library | anything in `src/` |
+| `domain/` | the standard library, shared core packages | services, adapters, api, frameworks |
+| `services/` | domain, the feature's ports, generated DTOs | adapters, api |
+| `adapters/outbound/` | outbound ports, shared ports, outside SDKs | services, api |
+| `api/` | inbound ports, generated DTOs | services, adapters (they arrive through `dependencies/`) |
+| `dependencies/`, `main.py` | everything | — |
+
+A rule that isn't checked is a suggestion. In Python, the ports are checked with `mypy --strict`
+and the imports with import-linter. In Rust, the compiler does it.
+
+### The same layers in Rust
+
+PantryLedger splits its server into crates, so every rule is a line in a `Cargo.toml`:
+
+| Crate | Role | May depend on |
+|---|---|---|
+| `pantry-business` | entities, rules, ports, services | nothing inside the project |
+| `pantry-infrastructure` | adapters that implement ports | `business` |
+| `pantry-api-types` | JSON types shared by the server and the desktop app | nothing inside the project |
+| `pantry-api` | the HTTP API (axum) and the composition root | `business`, `infrastructure`, `api-types` |
+
+A port is a trait in the business crate:
+
+```rust
+/// Port: can a dependency (the database) be reached right now?
+#[async_trait]
+pub trait HealthProbe: Send + Sync {
+    async fn check(&self) -> Result<(), ProbeError>;
+}
+```
+
+And the adapter in the infrastructure crate implements it with real technology:
+
+```rust
+#[async_trait]
+impl HealthProbe for PgHealthProbe {
+    async fn check(&self) -> Result<(), ProbeError> {
+        sqlx::query("SELECT 1")
+            .execute(&self.pool)
+            .await
+            .map(|_| ())
+            .map_err(|error| ProbeError(error.to_string()))
+    }
+}
+```
+
+If the business crate ever tried to use `sqlx`, it wouldn't compile: the crate doesn't have that
+dependency.
+
+---
+
+## Work That Doesn't Fit in a Request
+
+Some work is too slow for a request. Twinora turns uploaded scans into 3D scenes, which takes
+minutes. The structure has a place for it:
+
+| Path | Triggered by | Lives in |
+|---|---|---|
+| **Fast path** | a request, or live data (MQTT, websockets) | `api/`, plus messaging adapters |
+| **Slow path** | an upload or a change: queued, then processed in the background | `background_workers/` and `pipelines/<stage>/`, one entry point per stage |
+
+The request only enqueues a job and returns. A worker runs the stages, each one cached by the hash
+of its input, and records progress in the database. The client polls the job's state. Each stage
+is a separate folder with one entry point, so a stage can be run, tested and re-run on its own.
+
+---
+
+## Testing the Layers
+
+The layers exist so each one can be tested on its own, quickly.
+
+| What | Tested with | Speed |
+|---|---|---|
+| **Domain** | plain unit tests | milliseconds |
+| **Services** | unit tests with **fakes**: in-memory implementations of the outbound ports, in `tests/server/fakes/` | milliseconds |
+| **Adapters** | integration tests against the real thing: a real database, real temp folders | seconds |
+| **Routes** | API tests through the HTTP layer: status codes, problem codes | seconds |
+| **The whole API** | Schemathesis against `openapi.yaml` | seconds to minutes |
+
+### Stubs, fakes and contract tests
+
+PantryLedger's testing strategy draws a line I now use everywhere:
+
+- **A stub** is a port with canned answers (`StubProbe`). It has no behaviour of its own.
+- **A fake** is a service with simple logic on top of stub ports. `FakeHealthService` asks its
+  probe and maps the answer.
+- **A contract test** (also called a port compliance suite) is one set of rules for an interface,
+  run against every implementation of it.
+
+The rules run on the fake first, before any database or real service exists. Later the same rules
+run on the real service, and then on the real adapters. A fake that drifts from the real thing
+fails the same rules the real thing passes. Rules never run on stubs: a stub only says what the
+test told it to, so a rule run on it would check nothing.
+
+```txt
+tests_base/src/
+├── stubs/      stub_probe.rs ...          canned ports
+├── fakes/      fake_health_service.rs     service contracts with simple logic, built on stubs
+└── contracts/  health_service.rs          the rules
+```
+
+---
+
+## Building a Slice on the Server
+
+Every vertical slice (Part 6) goes through the server in the same order:
+
+:::pipeline
+::step[Contract]{icon="file-braces" items="schema, paths, ports; regenerate"}
+::step[Migration]{icon="database" items="the tables the slice needs"}
+::step[Domain + service]{icon="cog" items="unit tests with fakes"}
+::step[Adapter]{icon="plug" items="integration test, real database"}
+::step[Route]{icon="route" items="errors as problem codes"}
+:::
+
+A contract change is committed separately, before the code that uses it, so the pull request
+shows the agreement first.
+
+## Stage 4 · Foundation
+
+| Job | Python | Rust |
+|---|---|---|
+| Workspace | uv workspace (hatchling) | Cargo workspace |
+| Lint | ruff | clippy |
+| Format | ruff format | rustfmt |
+| Types and boundaries | mypy `--strict`, import-linter | the compiler, crate dependencies |
+| Tests | pytest, Schemathesis | cargo test |
+
+Each one is a `just` recipe (`just lint`, `just typecheck`, `just test`), and `just check` runs
+them all, the same way locally and in CI (Part 5).
+
+### Configuration and secrets
+
+All configuration comes from environment variables, read in one `config` module at startup and
+passed down through the composition root. Nothing else reads the environment. Secrets live only in
+a git-ignored `.env`, with a committed `.env.example` listing every variable without its value.
+An error message or a log line never contains a credential: PantryLedger's `ProbeError` says so in
+its doc comment.
+
+:::takeaways
+1. **Write the contracts before either side.** One edit, regenerate, and the compiler shows both sides what changed.
+2. **The core never meets a framework.** Domain and services import only the standard library and ports, so they're tested in milliseconds and survive a framework change.
+3. **One place knows everything.** The composition root wires ports to adapters; swapping a database touches one adapter and one line.
+4. **Errors are part of the contract.** One problem+json shape with a code means the client handles errors by code, not by parsing text.
+5. **Check the rules with a tool.** mypy and import-linter in Python, crate dependencies in Rust. A rule nobody checks erodes.
+6. **Run the same rules on fakes and real implementations.** That's what stops a fake from quietly lying.
+:::
+
+Next, [Part 4](/blog/database-framework) plugs a real database into the outbound ports: PostgreSQL
+or SQLite, the data model, migrations and repositories.
