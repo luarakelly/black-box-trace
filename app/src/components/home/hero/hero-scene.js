@@ -567,6 +567,7 @@ export function mountHeroScene(THREE, addons, container, opts = {}) {
 
   return {
     replay, skip: finish, ready,
+    startTime: START, // the frame the animation starts from: the loading picture shows it (scripts/scene-posters.mjs)
     tune(view) { Object.assign(endView, view); resize(); pose(done ? T.end : START); renderer.render(scene, camera); }, // for testing
     renderAt(t, cam, at) { pose(t); if (cam) { camera.position.set(...cam); camera.lookAt(...at); } renderer.render(scene, camera); }, // for testing
     destroy() {

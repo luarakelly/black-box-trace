@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "posters": "node scripts/scene-posters.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
