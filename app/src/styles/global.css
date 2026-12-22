@@ -583,6 +583,8 @@ code {
 /* the details modal: the media edge to edge, as wide as a large card */
 .project-modal { width: min(48rem, 100% - 2 * var(--space-4)); border: 1px solid var(--border); }
 .project-modal .modal-content { padding: 0; }
+/* the page behind the modal is blurred */
+.project-modal::backdrop { background: rgb(0 0 0 / 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .project-modal .project-preview { border-radius: 0; }
 .project-modal .tech-chips { flex-wrap: wrap; overflow: visible; }
 .project-links { padding-right: 0.75rem; border-right: 1px solid var(--border); }
