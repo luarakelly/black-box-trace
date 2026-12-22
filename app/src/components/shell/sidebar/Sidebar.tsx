@@ -153,9 +153,21 @@ export function Sidebar({
 
       {/* TAGS */}
       <Stack gap="2">
-        <Text className="font-mono text-xs text-muted">
-          {tagsLabel}
-        </Text>
+        {/* the heading, with "clear filters" on the same row, on the right */}
+        <Stack direction="row" align="center" justify="space-between" gap="3" wrap="nowrap">
+          <Text className="font-mono text-xs text-muted">
+            {tagsLabel}
+          </Text>
+
+          {activeTags.length > 0 && onClearTags && (
+            <Button
+              onClick={onClearTags}
+              className="font-mono text-xs text-muted"
+            >
+              ✕ clear filters
+            </Button>
+          )}
+        </Stack>
 
         {/* at most three rows, then they scroll sideways, so the column never grows tall */}
         <ChipRows fitKey={allTags.join("|")}>
@@ -179,15 +191,6 @@ export function Sidebar({
             );
           })}
         </ChipRows>
-
-        {activeTags.length > 0 && onClearTags && (
-          <Button
-            onClick={onClearTags}
-            className="font-mono text-xs text-muted"
-          >
-            ✕ clear filters
-          </Button>
-        )}
       </Stack>
       </Stack>
       </div>
