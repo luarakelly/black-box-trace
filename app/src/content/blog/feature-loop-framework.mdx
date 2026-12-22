@@ -2,7 +2,7 @@
 title: "Designing a Project Framework: The Feature Loop"
 subtitle: "From an idea for a feature to a finished vertical slice, and back again for the next one."
 description: "The loop that ties the series together: define a feature through an interview, write its five documents and its contracts, then build it one vertical slice at a time through every layer, with a clear definition of done and docs that record what really happened."
-date: 2026-12-22
+date: 2026-10-12
 tags:
   - process
   - architecture
@@ -194,7 +194,7 @@ in the slice document, as soon as the slice is done. Here's what Twinora's A1 re
 **"Decisions made while building it"** (abridged):
 
 ```md
-**Status: ✅ done (2026-11-18).** Decisions made while building it:
+**Status: ✅ done.** Decisions made while building it:
 
 - No contract change. The repository method is `list_views` (the contract name), not `list_by_facility`.
 - `SqliteAreaRepository` implements the whole `AreaRepository` port (also `get`, `name_taken`,
@@ -212,8 +212,8 @@ search hit the server? why is that button disabled?* Without the list, the answe
 person's memory, and then nowhere.
 
 One more line from the same document shows why the list matters over time: "List view was a table…
-removed with the grid / list toggle on 2026-11-29 (D-47): the areas are always cards." A decision
-was reversed, and the slice document says when, and points to the decision.
+removed with the grid / list toggle … (D-47): the areas are always cards." A decision
+was reversed, and the slice document says so, and points to the decision.
 
 ---
 
