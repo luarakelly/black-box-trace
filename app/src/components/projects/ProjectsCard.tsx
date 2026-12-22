@@ -10,6 +10,9 @@ export type ProjectCardData = {
   cover?: string;
   github?: string;
   demo?: string;
+  video?: string;
+  /** how many published articles belong to the project */
+  relatedCount: number;
 };
 
 /** only these states get a badge; planning and paused projects show none */
@@ -19,25 +22,29 @@ const STATUS_BADGE: Record<string, ProjectCardInfo["badges"]> = {
   completed: [{ label: "Shipped", tone: "shipped" }],
 };
 
-/** A project on the projects page, as the same card as the featured projects on the home page. */
-export function ProjectCard({ project }: { project: ProjectCardData }) {
+/** The card's and the modal's information for a project. */
+export function toCardInfo(project: ProjectCardData, onOpen?: () => void, onPlay?: () => void): ProjectCardInfo {
   const badges = [
     ...(STATUS_BADGE[project.status] ?? []),
     ...(project.featured ? [{ label: "Featured", tone: "featured" as const }] : []),
   ];
-  return (
-    <Card
-      project={{
-        title: project.title,
-        description: project.description,
-        href: `/projects/${project.slug}`,
-        image: project.cover,
-        imageAlt: `${project.title} preview`,
-        stack: project.stack,
-        live: project.demo,
-        github: project.github,
-        badges,
-      }}
-    />
-  );
+  return {
+    title: project.title,
+    description: project.description,
+    relatedHref: project.relatedCount > 0 ? `/blog?project=${project.slug}` : undefined,
+    onOpen,
+    onPlay,
+    image: project.cover,
+    imageAlt: `${project.title} preview`,
+    stack: project.stack,
+    live: project.demo,
+    video: project.video,
+    github: project.github,
+    badges,
+  };
+}
+
+/** A project on the projects page, as the same card as the featured projects on the home page. */
+export function ProjectCard({ project, onOpen, onPlay }: { project: ProjectCardData; onOpen: () => void; onPlay: () => void }) {
+  return <Card project={toCardInfo(project, onOpen, onPlay)} />;
 }

@@ -1,4 +1,7 @@
-import { Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { useEffect, useRef, useState } from "react";
+
+import { Button, Dropdown, Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Check, ChevronDown } from "lucide-react";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ArticleRow } from "../shell/article-row/ArticleRow";
@@ -10,22 +13,52 @@ type Post = {
   date: string;
   tags: string[];
   readTime: number;
+  project?: string;
 };
 
 type Props = {
   posts: Post[];
+  /** projects that have posts: the PROJECT filter's chips */
+  projects?: { value: string; label: string }[];
 };
 
 const POSTS_PER_PAGE = 4;
 
-export function BlogSection({ posts }: Props) {
-  // search, then tags (a post needs every chosen tag), then pages; any change goes back to page 1
+export function BlogSection({ posts, projects = [] }: Props) {
+  // project (one at a time), then search, then tags (a post needs every chosen tag), then pages;
+  // any change goes back to page 1
   const list = useHookCollection(posts, {
+    project: step.filter({ key: "project", multiple: false }),
     search: step.search({ keys: ["title", "description", "tags"] }),
     tags: step.filter({ key: "tags", mode: "and" }),
     page: step.paginate({ perPage: POSTS_PER_PAGE }),
   });
-  const { search, tags, page } = list;
+  const { project, search, tags, page } = list;
+
+  // the project filter lives in the URL (?project=<slug>), so a project's "Related articles" link opens
+  // the blog already filtered, and the filtered list can be shared. Read once on load, then kept in step.
+  const urlRead = useRef(false);
+  const setProject = project.set;
+  useEffect(() => {
+    if (urlRead.current) return; // once: the hook's setter is a new function on every render
+    const slug = new URLSearchParams(window.location.search).get("project");
+    if (slug && projects.some((p) => p.value === slug)) setProject([slug]);
+    urlRead.current = true;
+  }, [projects, setProject]);
+  const activeProject = project.active[0];
+  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const chooseProject = (value: string | null) => {
+    if (value === null) project.clear();
+    else project.set([value]);
+    setProjectMenuOpen(false);
+  };
+  useEffect(() => {
+    if (!urlRead.current) return;
+    const url = new URL(window.location.href);
+    if (activeProject) url.searchParams.set("project", activeProject);
+    else url.searchParams.delete("project");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [activeProject]);
 
   return (
     // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
@@ -46,7 +79,56 @@ export function BlogSection({ posts }: Props) {
         activeTags={tags.active}
         onTagToggle={tags.toggle}
         onClearTags={tags.hasActive ? tags.clear : undefined}
-      />
+        extraActiveFilters={project.active.length}
+      >
+        {/* PROJECT: added to the sidebar as its children; one button that opens the list of projects */}
+        {projects.length > 0 && (
+          <Stack gap="2">
+            <Text id="project-filter-label" className="font-mono text-xs text-muted">PROJECT</Text>
+            <Dropdown
+              open={projectMenuOpen}
+              onOpenChange={setProjectMenuOpen}
+              className="project-filter"
+              contentClassName="project-filter-menu"
+              trigger={
+                <Button
+                  aria-haspopup="menu"
+                  aria-expanded={projectMenuOpen}
+                  aria-labelledby="project-filter-label project-filter-value"
+                  className={[
+                    "filter-chip project-filter-button text-sm border rounded-md gap-2",
+                    project.hasActive ? "text-accent border-accent" : "text-muted",
+                  ].join(" ")}
+                >
+                  <span id="project-filter-value">
+                    {projects.find((p) => p.value === activeProject)?.label ?? "All projects"}
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" className="filters-chevron" />
+                </Button>
+              }
+              content={
+                <Stack gap="1" className="project-filter-list border rounded-md p-1">
+                  {[{ label: "All projects", value: null }, ...projects].map(({ label, value }) => {
+                    const checked = value === null ? !project.hasActive : project.isActive(value);
+                    return (
+                      <Button
+                        key={label}
+                        role="menuitemradio"
+                        aria-checked={checked}
+                        onClick={() => chooseProject(value)}
+                        className={["project-filter-option text-sm gap-2", checked ? "text-accent" : ""].join(" ")}
+                      >
+                        <Check size={14} aria-hidden="true" style={{ visibility: checked ? "visible" : "hidden" }} />
+                        {label}
+                      </Button>
+                    );
+                  })}
+                </Stack>
+              }
+            />
+          </Stack>
+        )}
+      </Sidebar>
 
       <Stack gap="4">
         {page.results.length > 0 ? (

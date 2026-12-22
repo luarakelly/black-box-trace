@@ -2,8 +2,9 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { ProjectsHeader } from "../../components/projects/ProjectsHeader";
 import { ProjectsSection } from "../../components/projects/ProjectsSection";
-import { getProjects } from "../../lib/content";
+import { getProjects, getPublishedPosts } from "../../lib/content";
 
+const posts = await getPublishedPosts();
 const projects = (await getProjects()).map((p) => ({
   slug: p.id,
   title: p.data.title,
@@ -12,6 +13,8 @@ const projects = (await getProjects()).map((p) => ({
   stack: p.data.stack,
   github: p.data.github,
   demo: p.data.demo,
+  video: p.data.video,
+  relatedCount: posts.filter((post) => post.data.project === p.id).length,
   featured: p.data.featured,
   cover: p.data.cover,
 }));

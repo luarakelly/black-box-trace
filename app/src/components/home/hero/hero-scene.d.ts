@@ -12,12 +12,16 @@ export type HeroSceneOptions = {
   reducedMotion?: boolean;
   autoplay?: boolean;
   preserveDrawingBuffer?: boolean;
+  /** called once the model is in (or failed to load): the scene is worth looking at */
+  onReady?: () => void;
 };
 
 export type HeroSceneHandle = {
   replay(): void;
   skip(): void;
   ready: Promise<void>;
+  /** the animation time it starts from (the avatar sitting at the desk) */
+  startTime: number;
   renderAt(t: number, cam?: [number, number, number], at?: [number, number, number]): void;
   destroy(): void;
 };

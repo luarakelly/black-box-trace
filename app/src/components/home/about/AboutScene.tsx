@@ -1,13 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { ScenePoster } from "../../shell/scene-loading/ScenePoster";
 
 type SceneHandle = { destroy(): void };
 
 /**
  * The About scene (her photo, with the things she does floating around her). three.js and the photo load
- * only in the browser, once the section is near the viewport.
+ * only in the browser, once the section is near the viewport; until the photo is in, a still picture of
+ * the settled scene shows, with a spinner.
  */
 export default function AboutScene({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -20,7 +24,10 @@ export default function AboutScene({ className }: { className?: string }) {
       import("./about-scene.js"),
     ]).then(([THREE, { RoomEnvironment }, { mountAboutScene }]) => {
       if (cancelled) return;
-      handle = mountAboutScene(THREE, { RoomEnvironment }, el);
+      handle = mountAboutScene(THREE, { RoomEnvironment }, el, { onReady: () => setReady(true) });
+    }).catch((err: unknown) => {
+      globalThis.console?.error("about scene failed to start", err);
+      if (!cancelled) setReady(true);
     });
     return () => {
       cancelled = true;
@@ -28,5 +35,10 @@ export default function AboutScene({ className }: { className?: string }) {
     };
   }, []);
 
-  return <div ref={ref} className={["about-scene", className].filter(Boolean).join(" ")} />;
+  return (
+    <div className="scene-shell">
+      <div ref={ref} className={["about-scene", className].filter(Boolean).join(" ")} />
+      <ScenePoster ready={ready} src="/about/poster.webp" />
+    </div>
+  );
 }

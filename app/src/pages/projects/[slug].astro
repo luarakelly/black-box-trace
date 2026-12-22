@@ -1,29 +1,12 @@
 ---
-import { render } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-
-import { Article, Text } from "@luarakelly/intrinsic-ui";
+// The written project pages are gone: a project's details open in a modal on the projects page.
+// Old links (/projects/<slug>) still arrive there, with that project open.
 import { getProjects } from "../../lib/content";
 
 export async function getStaticPaths() {
   const projects = await getProjects();
-
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
-  }));
+  return projects.map((project) => ({ params: { slug: project.id } }));
 }
 
-const { project } = Astro.props;
-
-const { Content } = await render(project);
+return Astro.redirect(`/projects?project=${Astro.params.slug}`);
 ---
-
-<BaseLayout title={project.data.title} description={project.data.description}>
-  <Article gap="8" className="post-body max-w-lg mx-auto px-6 py-12">
-    <Text as="h1" className="text-4xl font-mono leading-tight">
-      {project.data.title}
-    </Text>
-    <Content />
-  </Article>
-</BaseLayout>

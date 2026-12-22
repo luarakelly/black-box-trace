@@ -143,7 +143,8 @@ export function mountAboutScene(THREE, addons, container, opts = {}) {
     photo.scale.set(PHOTO_H * (tex.image.width / tex.image.height), PHOTO_H, 1);
     photo.visible = true;
     if (!raf) renderer.render(scene, camera);
-  }).catch((err) => { globalThis.console?.error('about scene: photo failed to load', err); });
+    o.onReady?.();
+  }).catch((err) => { globalThis.console?.error('about scene: photo failed to load', err); if (!destroyed) o.onReady?.(); });
 
   function pose(t) {
     placeItems(t);

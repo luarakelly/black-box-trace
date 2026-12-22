@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Collection, Empty, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Button, Collection, Empty, Modal, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
-import { ProjectCard, type ProjectCardData } from "./ProjectsCard";
+import { ProjectCard, toCardInfo, type ProjectCardData } from "./ProjectsCard";
+import { PROJECT_DETAILS_TITLE_ID, ProjectDetails } from "./ProjectDetails";
 import { isInProgress } from "../../lib/content-utils";
 
 type Project = ProjectCardData;
@@ -40,6 +41,39 @@ export function ProjectsSection({ projects }: Props) {
     page: step.paginate({ perPage: PROJECTS_PER_PAGE }),
   });
   const { status, search, tech, page } = list;
+
+  // the open project's details, in a modal; kept in the URL (?project=<slug>) so a link can open it
+  // (the home page's cards, an article's related project) and Back or a shared link shows the same thing
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  // opened with the play button (or ?play=1): the demo video starts at once
+  const [playOnOpen, setPlayOnOpen] = useState(false);
+  const openProject = projects.find((p) => p.slug === openSlug);
+  const open = (slug: string, play = false) => {
+    setPlayOnOpen(play);
+    setOpenSlug(slug);
+  };
+  const close = () => {
+    setOpenSlug(null);
+    setPlayOnOpen(false);
+  };
+  const urlRead = useRef(false);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("project");
+    if (slug && projects.some((p) => p.slug === slug)) {
+      setPlayOnOpen(params.get("play") === "1");
+      setOpenSlug(slug);
+    }
+    urlRead.current = true;
+  }, [projects]);
+  useEffect(() => {
+    if (!urlRead.current) return;
+    const url = new URL(window.location.href);
+    if (openSlug) url.searchParams.set("project", openSlug);
+    else url.searchParams.delete("project");
+    url.searchParams.delete("play"); // only says how to open; the address keeps just the project
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [openSlug]);
 
   return (
     // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
@@ -96,7 +130,7 @@ export function ProjectsSection({ projects }: Props) {
           {page.results.length > 0 ? (
             <Collection className="projects-grid">
               {page.results.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
+                <ProjectCard key={project.slug} project={project} onOpen={() => open(project.slug)} onPlay={() => open(project.slug, true)} />
               ))}
             </Collection>
           ) : (
@@ -119,6 +153,18 @@ export function ProjectsSection({ projects }: Props) {
           )}
         </Stack>
       </Section>
+
+      <Modal open={!!openProject} onClose={close} aria-labelledby={PROJECT_DETAILS_TITLE_ID} className="project-modal">
+        {openProject && (
+          <ProjectDetails
+            key={openProject.slug}
+            project={toCardInfo(openProject)}
+            relatedCount={openProject.relatedCount}
+            autoPlay={playOnOpen}
+            onClose={close}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
