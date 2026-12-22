@@ -120,7 +120,7 @@ The rules that come with it:
 
 - **A feature never imports another feature.** They meet in a page, or through a route.
 - **Only `shared/api` talks to the network.** Everything else uses an `<App>Api` interface, so
-  tests pass a fake.
+  a test can swap in a fake when the real server can't be used yet.
 - **No hand-written API types.** They're generated from the contracts (Part 3), so the client and
   the server can't drift apart.
 - **Data loads in route loaders,** and URLs come from `navigation/paths.ts`, never typed by hand.
@@ -307,7 +307,7 @@ command locally and in CI (Part 5):
 | **TypeScript** (strict) | types | `just typecheck` |
 | **ESLint** (flat config) with a boundary rule | code rules, and the layer rule: pages → features → shared | `just lint` |
 | **Prettier** | formatting | `just format` |
-| **Vitest + Testing Library** | unit and component tests, with a fake API | `just test` |
+| **Vitest + Testing Library** | unit and component tests | `just test` |
 | **Playwright** | one browser test per slice | `just e2e` |
 | **Vite** or **Astro** | dev server and build | `just dev`, `just build` |
 
@@ -385,7 +385,8 @@ the data source, not redesigning the screen.
 
 ### Done means
 
-- Vitest covers the slice's components and hooks, against a fake API.
+- Vitest covers the slice's components and hooks. A fake API stands in only where the real server
+  can't be used yet; the Playwright test always runs against the real one.
 - One Playwright test walks the slice's main path in a real browser.
 - Loading, empty and error states exist and have tests.
 - Everything is reachable by keyboard and labelled.
