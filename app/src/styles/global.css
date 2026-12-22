@@ -557,6 +557,15 @@ code {
 .project-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-foot { position: relative; z-index: 2; }
 .project-card:has(.project-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the blog's PROJECT filter: a button as wide as the sidebar, and its menu under it */
+.project-filter { display: flex; width: 100%; }
+.project-filter > div:first-child { width: 100%; }
+.project-filter-button { width: 100%; justify-content: space-between; }
+.project-filter-button[aria-expanded="true"] .filters-chevron { transform: rotate(180deg); }
+.project-filter-menu { width: 100%; margin-top: 0.35rem; }
+.project-filter-list { flex: 1; background: var(--surface-solid); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+.project-filter-option { width: 100%; justify-content: flex-start; padding: 0.45rem 0.6rem; border-radius: 0.3rem; }
+.project-filter-option:hover, .project-filter-option:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 /* the details modal: the media edge to edge, as wide as a large card */
 .project-modal { width: min(48rem, 100% - 2 * var(--space-4)); border: 1px solid var(--border); }
 .project-modal .modal-content { padding: 0; }

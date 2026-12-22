@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { Button, Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Button, Dropdown, Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Check, ChevronDown } from "lucide-react";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
 import { ArticleRow } from "../shell/article-row/ArticleRow";
@@ -45,6 +46,12 @@ export function BlogSection({ posts, projects = [] }: Props) {
     urlRead.current = true;
   }, [projects, setProject]);
   const activeProject = project.active[0];
+  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const chooseProject = (value: string | null) => {
+    if (value === null) project.clear();
+    else project.set([value]);
+    setProjectMenuOpen(false);
+  };
   useEffect(() => {
     if (!urlRead.current) return;
     const url = new URL(window.location.href);
@@ -74,28 +81,51 @@ export function BlogSection({ posts, projects = [] }: Props) {
         onClearTags={tags.hasActive ? tags.clear : undefined}
         extraActiveFilters={project.active.length}
       >
-        {/* PROJECT: added to the sidebar as its children, like the projects page's STATUS */}
+        {/* PROJECT: added to the sidebar as its children; one button that opens the list of projects */}
         {projects.length > 0 && (
           <Stack gap="2">
-            <Text className="font-mono text-xs text-muted">PROJECT</Text>
-            <Stack direction="row" wrap="wrap" gap="2">
-              {[{ label: "All", value: null }, ...projects].map(({ label, value }) => {
-                const pressed = value === null ? !project.hasActive : project.isActive(value);
-                return (
-                  <Button
-                    key={label}
-                    onClick={() => (value === null ? project.clear() : project.set([value]))}
-                    aria-pressed={pressed}
-                    className={[
-                      "filter-chip text-sm border rounded-md",
-                      pressed ? "text-accent border-accent" : "text-muted",
-                    ].join(" ")}
-                  >
-                    {label}
-                  </Button>
-                );
-              })}
-            </Stack>
+            <Text id="project-filter-label" className="font-mono text-xs text-muted">PROJECT</Text>
+            <Dropdown
+              open={projectMenuOpen}
+              onOpenChange={setProjectMenuOpen}
+              className="project-filter"
+              contentClassName="project-filter-menu"
+              trigger={
+                <Button
+                  aria-haspopup="menu"
+                  aria-expanded={projectMenuOpen}
+                  aria-labelledby="project-filter-label project-filter-value"
+                  className={[
+                    "filter-chip project-filter-button text-sm border rounded-md gap-2",
+                    project.hasActive ? "text-accent border-accent" : "text-muted",
+                  ].join(" ")}
+                >
+                  <span id="project-filter-value">
+                    {projects.find((p) => p.value === activeProject)?.label ?? "All projects"}
+                  </span>
+                  <ChevronDown size={16} aria-hidden="true" className="filters-chevron" />
+                </Button>
+              }
+              content={
+                <Stack gap="1" className="project-filter-list border rounded-md p-1">
+                  {[{ label: "All projects", value: null }, ...projects].map(({ label, value }) => {
+                    const checked = value === null ? !project.hasActive : project.isActive(value);
+                    return (
+                      <Button
+                        key={label}
+                        role="menuitemradio"
+                        aria-checked={checked}
+                        onClick={() => chooseProject(value)}
+                        className={["project-filter-option text-sm gap-2", checked ? "text-accent" : ""].join(" ")}
+                      >
+                        <Check size={14} aria-hidden="true" style={{ visibility: checked ? "visible" : "hidden" }} />
+                        {label}
+                      </Button>
+                    );
+                  })}
+                </Stack>
+              }
+            />
           </Stack>
         )}
       </Sidebar>
