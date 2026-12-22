@@ -3,9 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 import { BlogHeader } from "../../components/blog/BlogHeader";
 import { BlogSection } from "../../components/blog/BlogSection";
-import { getPublishedPosts, toPostSummary } from "../../lib/content";
+import { getProjectsWithPosts, getPublishedPosts, toPostSummary } from "../../lib/content";
 
 const posts = (await getPublishedPosts()).map(toPostSummary);
+const projects = await getProjectsWithPosts();
 ---
 
 <BaseLayout
@@ -13,5 +14,5 @@ const posts = (await getPublishedPosts()).map(toPostSummary);
   description="Engineering notes from the lab: building systems, full-stack architecture and tools."
 >
   <BlogHeader />
-  <BlogSection client:load posts={posts} />
+  <BlogSection client:load posts={posts} projects={projects} />
 </BaseLayout>

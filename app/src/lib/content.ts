@@ -11,6 +11,8 @@ export type PostSummary = {
   date: string;
   tags: string[];
   readTime: number;
+  /** the project it belongs to (a projects slug), if any */
+  project?: string;
 };
 
 /** Published (non-draft) posts, newest first. */
@@ -31,7 +33,15 @@ export function toPostSummary(post: CollectionEntry<"blog">): PostSummary {
     date: post.data.date.toISOString(),
     tags: post.data.tags,
     readTime: readingTime(post.body),
+    project: post.data.project,
   };
+}
+
+/** The projects that have published posts, as filter options for the blog: slug and title. */
+export async function getProjectsWithPosts(): Promise<{ value: string; label: string }[]> {
+  const posts = await getPublishedPosts();
+  const used = new Set(posts.map((p) => p.data.project).filter(Boolean));
+  return (await getProjects()).filter((p) => used.has(p.id)).map((p) => ({ value: p.id, label: p.data.title }));
 }
 
 export async function getProjects(): Promise<CollectionEntry<"projects">[]> {
