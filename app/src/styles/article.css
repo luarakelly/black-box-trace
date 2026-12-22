@@ -92,7 +92,9 @@
 .article-body pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 0.7rem; border: 1px solid var(--border); font-size: 0.875rem; line-height: 1.6; }
 .article-body pre code { font-family: var(--font-mono); }
 .article-body table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.article-body :is(th, td) { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+.article-body :is(th, td) { padding: 0.55rem clamp(0.4rem, 2vw, 0.75rem); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+/* a long path or code name in a cell breaks only when the table has no room (phones), so it never widens the page; words stay whole */
+.article-body td code { overflow-wrap: anywhere; }
 .article-body th { font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--foreground-muted); }
 .article-body hr { border: 0; border-top: 1px solid var(--border); margin-block: 1rem; }
 .article-body > blockquote { padding-left: 1rem; border-left: 3px solid var(--accent); color: var(--foreground-muted); }
