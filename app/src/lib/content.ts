@@ -16,7 +16,11 @@ export type PostSummary = {
 /** Published (non-draft) posts, newest first. */
 export async function getPublishedPosts(): Promise<CollectionEntry<"blog">[]> {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  // same date: the later part of a series first, so the order never depends on the file system
+  return posts.sort(
+    (a, b) =>
+      b.data.date.getTime() - a.data.date.getTime() || (b.data.part ?? 0) - (a.data.part ?? 0),
+  );
 }
 
 export function toPostSummary(post: CollectionEntry<"blog">): PostSummary {
