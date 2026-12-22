@@ -48,6 +48,7 @@ const projects = defineCollection({
     ).default([]),
     github: z.url().optional(),
     demo: z.url().optional(),
+    video: z.url().optional(),   // a demo video: a link on the card, and later embedded in the details
     featured: z.boolean().default(false),
     cover: z.string().optional(),
   }),

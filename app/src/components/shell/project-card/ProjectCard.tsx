@@ -7,8 +7,11 @@ import { GithubIcon } from "../icons";
 export type ProjectCardInfo = {
   title: string;
   description: string;
-  /** where "Explore project" goes */
-  href: string;
+  /** where "Related articles" goes (the blog, filtered to this project); without it the link is left out */
+  relatedHref?: string;
+  /** opens the project's details: a click handler (the projects page's modal) or a link to it (the home page) */
+  onOpen?: () => void;
+  openHref?: string;
   /** preview image under public/, 2:1; without one the card shows a placeholder */
   image?: string;
   imageAlt?: string;
@@ -26,12 +29,20 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /**
  * A project as a card: preview image, title, a two-line description, tech chips, and a footer with
- * icon links and "Explore project". Used for the featured projects on the home page and on the projects page.
+ * icon links and "Related articles". Used for the featured projects on the home page and on the projects page.
+ * The title opens the project's details, and covers the whole card so a click anywhere opens them; the
+ * footer's links sit above it.
  * The title keeps to one line and the description to two; the tech chips stay on one line and scroll
  * sideways when they don't fit.
  */
 export function ProjectCard({ project }: { project: ProjectCardInfo }) {
-  const isExternal = /^https?:/.test(project.href);
+  const title = project.onOpen ? (
+    <button type="button" className="project-open" onClick={project.onOpen}>{project.title}</button>
+  ) : project.openHref ? (
+    <a className="project-open" href={project.openHref}>{project.title}</a>
+  ) : (
+    project.title
+  );
   return (
     <Card className="project-card h-full">
       <div className="project-preview">
@@ -52,7 +63,7 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
         )}
       </div>
       <Stack gap="3" className="px-4 pt-4 grow">
-        <Text as="h3" className="font-mono text-lg font-medium clamp-1" title={project.title}>{project.title}</Text>
+        <Text as="h3" className="font-mono text-lg font-medium clamp-1" title={project.title}>{title}</Text>
         <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
         <List direction="row" className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
@@ -78,10 +89,12 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
             </Button>
           )}
         </Stack>
-        <Button as="a" href={project.href} className="arrow-link text-sm" {...(isExternal ? external : {})}>
-          Explore project <ArrowRight size={14} aria-hidden="true" />
-          <span className="sr-only">: {project.title}</span>
-        </Button>
+        {project.relatedHref && (
+          <Button as="a" href={project.relatedHref} className="arrow-link text-sm">
+            Related articles <ArrowRight size={14} aria-hidden="true" />
+            <span className="sr-only">: {project.title}</span>
+          </Button>
+        )}
       </Stack>
     </Card>
   );

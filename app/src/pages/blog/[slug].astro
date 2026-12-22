@@ -22,7 +22,7 @@ const { title, subtitle, description, date, project } = post.data;
 
 const link = (p: (typeof posts)[number]) => ({ href: `/blog/${p.id}`, title: p.data.title });
 const projectEntry = project ? await getEntry("projects", project) : undefined;
-const projectLink = projectEntry && { href: `/projects/${projectEntry.id}`, title: projectEntry.data.title };
+const projectLink = projectEntry && { href: `/projects?project=${projectEntry.id}`, title: projectEntry.data.title };
 
 const reading = readingNext(posts, post);
 const next =
