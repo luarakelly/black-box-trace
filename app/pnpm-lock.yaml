@@ -23,6 +23,21 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.2.7
         version: 5.2.7
+      '@fontsource/barlow':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/big-shoulders':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/caveat':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/jersey-20':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/kalam':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@luarakelly/intrinsic-ui':
         specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz
         version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -796,6 +811,21 @@ packages:
 
   '@fontsource-variable/geist@5.2.8':
     resolution: {integrity: sha512-cJ6m9e+8MQ5dCYJsLylfZrgBh6KkG4bOLckB35Tr9J/EqdkEM6QllH5PxqP1dhTvFup+HtMRPuz9xOjxXJggxw==}
+
+  '@fontsource/barlow@5.3.1':
+    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
+
+  '@fontsource/big-shoulders@5.3.1':
+    resolution: {integrity: sha512-95TIfiLDfl050Ww2xmA7tzzs0UszfLTE6USP9IgfQ+fwU8fGFRd/vFCJk+A6YBwJnJ0udfxVkPimR/nX/1KduA==}
+
+  '@fontsource/caveat@5.3.1':
+    resolution: {integrity: sha512-iLWolDy4/kxYfQBOOfiTDNqTCKuGon5sU29GDXPyYJbR3FZABOpjQf+FTnEFhv7yCIY6klQZ1ex6oBi3umnSsQ==}
+
+  '@fontsource/jersey-20@5.3.1':
+    resolution: {integrity: sha512-/HOwWbW2O4geMgA/2Obq1Dvzqay74HGf7Do1GOsZsQLD/ZJGFeS/2bhPEBYU0yIPSASNmPDya49AtEECzMDwng==}
+
+  '@fontsource/kalam@5.3.1':
+    resolution: {integrity: sha512-QpaS1JPtB6h3nSMars+m4XQzTmPFzIjLbpufaRO1V3CuLLbYFkCnw2T75BoHvGsvAveIM/0FMV9K9NnayEDtZw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4365,6 +4395,16 @@ snapshots:
   '@fontsource-variable/geist-mono@5.2.7': {}
 
   '@fontsource-variable/geist@5.2.8': {}
+
+  '@fontsource/barlow@5.3.1': {}
+
+  '@fontsource/big-shoulders@5.3.1': {}
+
+  '@fontsource/caveat@5.3.1': {}
+
+  '@fontsource/jersey-20@5.3.1': {}
+
+  '@fontsource/kalam@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

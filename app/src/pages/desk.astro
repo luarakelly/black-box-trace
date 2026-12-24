@@ -1,0 +1,99 @@
+---
+import "../styles/desk.css";
+import { SITE } from "../lib/site";
+
+// The 3D desk: a page of its own, shown on the home page in a frame (components/home/DeskHero.tsx). It fills
+// the window and has its own keyboard and Esc handling, which a frame keeps apart from the site's.
+// The markup is the overlay; components/desk/desk-hud.js drives it and loads the scene (desk-scene.js).
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- the home page is the page to find; this one is what it shows in its frame -->
+    <meta name="robots" content="noindex" />
+    <title>{`${SITE.owner}'s desk`}</title>
+    <meta name="description" content="Freelance web developer in Helsinki. Pick a drive, open the notebook or leave a voice message." />
+  </head>
+
+  <body class="loading">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div id="vg"></div>
+
+    <!-- the loading screen: a counter and a bar (components/desk/loader.js) -->
+    <div id="ld" role="progressbar" aria-label="Loading the workshop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="ldn" aria-hidden="true"><i></i><i></i><i>0</i><b>%</b></div>
+      <div id="ldb" aria-hidden="true"></div>
+      <p id="lds">Opening the workshop</p>
+    </div>
+
+    <div id="hud">
+      <h1 class="sr">My desk</h1>
+      <div class="tr">
+        <button class="chip" id="m1" aria-pressed="false" aria-label="Music">♫ <span>Play music</span></button>
+        <button class="chip" id="m2" hidden>Next song</button>
+      </div>
+      <!-- for the keyboard: the same things as clicking on the desk; shown only while one has focus -->
+      <nav class="nav" aria-label="Things on the desk">
+        <button class="chip" data-do="poster">Freelancing and prices</button>
+        <button class="chip" data-do="notes">How I work</button>
+        <button class="chip" data-do="cv">CV</button>
+        <button class="chip" data-do="notebook">About me</button>
+        <button class="chip" data-do="computer">Computer</button>
+        <button class="chip" data-do="contact">Voice message</button>
+      </nav>
+    </div>
+    <div id="tip"></div>
+
+    <div class="mode" role="group" aria-label="How to look around">
+      <button id="mf" aria-pressed="true">Free hands</button>
+      <button id="mt" aria-pressed="false">Quick tour</button>
+    </div>
+    <div id="tn" role="group" aria-label="Quick tour" hidden>
+      <button id="tb" aria-label="Previous stop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"></path></svg>
+      </button>
+      <p aria-live="polite"><b></b><span></span></p>
+      <button id="tf" aria-label="Next stop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg>
+      </button>
+    </div>
+    <button id="ts" hidden>Stop tour</button>
+    <div class="hint" id="hint"></div>
+
+    <!-- the first song plays in YouTube's own player -->
+    <div id="yt" hidden>
+      <div><span>Garota de Ipanema</span><button id="ytx" aria-label="Stop the music">×</button></div>
+      <div id="ytf"></div>
+    </div>
+
+    <!-- the computer's screen, laid over the laptop when it is opened -->
+    <div id="os" role="dialog" aria-label="Computer">
+      <div class="mb">
+        <button class="bk" id="bk">← Desk</button>
+        <span class="nm" id="nm">{SITE.owner}</span>
+        <button id="m3" aria-pressed="false" aria-label="Music">♫</button>
+        <button id="fs" aria-label="Full screen">⤢</button>
+        <span id="ck"></span>
+      </div>
+      <div class="dt" id="dt"></div>
+    </div>
+
+    <!-- the phone: the voice message -->
+    <div id="ph" role="dialog" aria-label="Leave a voice message"><div class="tp" id="tp"></div></div>
+
+    <!-- the quick tour's pointer and its speech bubble -->
+    <div class="say" id="say"></div>
+    <svg id="cur" viewBox="0 0 30 38" aria-hidden="true">
+      <path d="M2 2v28l7-6 5 12 6-3-5-11h10z" fill="#fff" stroke="#14201b" stroke-width="2.6" stroke-linejoin="round"></path>
+    </svg>
+
+    <!-- the freelancing plans in words, for screen readers (filled in by the script) -->
+    <div class="sr" id="txt"></div>
+
+    <script>
+      import "../components/desk/desk-hud.js";
+    </script>
+  </body>
+</html>

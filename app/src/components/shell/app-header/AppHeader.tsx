@@ -2,7 +2,7 @@ import { useRef } from "react";
 
 import { Button, Header, Navigation, Stack, Text, useElementSize } from "@luarakelly/intrinsic-ui";
 
-import { Box } from "lucide-react";
+import { Monitor } from "lucide-react";
 
 import { SITE } from "../../../lib/site";
 import { HeaderControls } from "./HeaderControls";
@@ -16,7 +16,6 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/projects", label: "Projects" },
-  { href: "/portfolio", label: "Portfolio" },
 ];
 
 export function AppHeader({ currentPath }: Props) {
@@ -43,10 +42,12 @@ export function AppHeader({ currentPath }: Props) {
       wrap="wrap"
     >
       {/* LEFT / BRAND */}
-      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name}, home`}>
-        <Box className="text-accent" size={30} strokeWidth={1.6} aria-hidden="true" />
+      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, home`}>
+        <Monitor className="text-accent" size={28} strokeWidth={1.6} aria-hidden="true" />
         {/* not an h1: each page has its own h1, a page should have exactly one */}
-        <Text className="text-md font-semibold brand-name">{SITE.name}</Text>
+        <Text className="brand-name">
+          {SITE.name} <span className="brand-by">by {SITE.owner}</span>
+        </Text>
       </Button>
 
       {/* CENTER / NAV: the current page is green with an underline */}

@@ -17,7 +17,7 @@ export function AppFooter() {
       gap="4"
       className="site-footer font-mono px-4 py-4 border-t"
     >
-      <Text className="text-sm text-muted">© {year} {SITE.name}</Text>
+      <Text className="text-sm text-muted">© {year} {SITE.owner} · {SITE.name}</Text>
 
       <Navigation aria-label="Elsewhere" gap="4">
         <Button as="a" className="footer-link text-sm" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</Button>

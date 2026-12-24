@@ -5,22 +5,26 @@ import "../styles/global.css";
 
 import { AppHeader } from "../components/shell/app-header/AppHeader";
 import { AppFooter } from "../components/shell/app-footer/AppFooter";
+import { SITE } from "../lib/site";
 
 type Props = {
   /** Page title; the site name is appended. Omit on the home page. */
   title?: string;
   description?: string;
+  /** full width: the page's sections set their own width (the home page) */
+  wide?: boolean;
 };
 
 const {
   title,
-  description = "Black Box Trace: The Lab, an engineering journal about building systems and sharing the process.",
+  description = `${SITE.name}, by ${SITE.owner}: building systems and sharing the process.`,
+  wide = false,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
 // the service worker only runs on the built site: in dev it would serve stale files
 const registerServiceWorker = import.meta.env.PROD;
-const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Trace: The Lab";
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.owner}`;
 ---
 
 <html lang="en">
@@ -30,11 +34,11 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#09090b" />
-    <meta name="apple-mobile-web-app-title" content="BlackBox" />
+    <meta name="theme-color" content="#12211a" />
+    <meta name="apple-mobile-web-app-title" content="Workstation" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <link rel="alternate" type="application/rss+xml" title="Black Box Trace: The Lab" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: by ${SITE.owner}`} href="/rss.xml" />
 
     <title>{fullTitle}</title>
 
@@ -57,19 +61,15 @@ const fullTitle = title ? `${title} | Black Box Trace: The Lab` : "Black Box Tra
       } catch {
         document.documentElement.dataset.theme = "dark";
       }
-      // a 3D scene has loaded here before (ScenePoster): its loading spinner is not needed again
-      try {
-        if (localStorage.getItem("scenes-seen")) document.documentElement.dataset.scenesSeen = "";
-      } catch {
-        // storage blocked: the spinner shows
-      }
+      // things may start hidden and move in when they are scrolled to, only when motion is welcome and this ran
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
     </script>
   </head>
 
   <body id="top" class="app-shell">
     <AppHeader currentPath={currentPath} client:load />
 
-    <main class="page-shell">
+    <main class={wide ? undefined : "page-shell"}>
       <slot />
     </main>
 

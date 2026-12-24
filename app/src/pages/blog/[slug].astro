@@ -36,7 +36,7 @@ const next =
      Narrower screens move the right column under the article, then the contents above it. -->
 <BaseLayout title={title} description={description}>
   <article class="article">
-    <div class="article-grid">
+    <div class="article-grid sheet">
       <ArticleHeader title={title} subtitle={subtitle ?? description} date={date} readTime={readingTime(post.body)} />
       <div class="article-toc-col">
         {headings.some((h) => h.depth === 2) && <TableOfContents headings={headings} />}
