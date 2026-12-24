@@ -33,7 +33,7 @@ export default function ContactForm() {
         body: JSON.stringify({
           access_key: ACCESS_KEY,
           subject: `[${topic}] ${title}`,
-          from_name: "Black Box Trace contact form",
+          from_name: "My Workstation contact form",
           name: data.get("name"),
           email: data.get("email"),
           topic,

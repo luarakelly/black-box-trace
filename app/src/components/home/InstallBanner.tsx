@@ -1,4 +1,4 @@
-import { Box, Check, Download } from "lucide-react";
+import { Check, Download, Monitor } from "lucide-react";
 
 import { Button, Card, Stack, Text, useInstallPWA, useToggle } from "@luarakelly/intrinsic-ui";
 
@@ -24,16 +24,16 @@ export function InstallBanner() {
 
   return (
     <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="install-banner" aria-labelledby="install-title">
-      {/* the app icon, drawn as a solid black tile so the banner's green glow never shows through it */}
+      {/* the app icon */}
       <span className="install-icon" aria-hidden="true">
-        <Box size={34} strokeWidth={1.6} />
+        <Monitor size={34} strokeWidth={1.6} />
       </span>
       <Stack gap="2" className="install-copy">
         <Text as="h2" id="install-title" className="install-title">
-          Take the Lab with you<span className="text-accent">.</span>
+          Take my workstation with you<span className="text-accent">.</span>
         </Text>
         <Text className="text-body text-sm text-muted leading-relaxed">
-          Install Black Box Trace as an app to follow how the projects evolve and read the articles, one tap
+          Install it as an app to follow how the projects evolve and read the articles, one tap
           from your home screen. Pages you've opened stay available offline.
         </Text>
         <Text as="p" className="install-notes font-mono text-xs">Free · No account · Works offline</Text>
@@ -41,7 +41,7 @@ export function InstallBanner() {
       <Stack gap="2" className="install-action">
         {status === "installed" ? (
           <Text as="p" className="install-done" role="status">
-            <Check size={16} aria-hidden="true" /> Installed: find BlackBox with your apps.
+            <Check size={16} aria-hidden="true" /> Installed: find Workstation with your apps.
           </Text>
         ) : (
           <Button

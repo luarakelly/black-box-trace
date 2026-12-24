@@ -1,6 +1,6 @@
-# Black Box Trace: The Lab
+# My Workstation: by Luara Silva
 
-Engineering journal and portfolio, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
+My portfolio and engineering journal, built with Astro 6, React 19 and MDX, deployed to Cloudflare.
 
 Layout components come from [intrinsic-ui](https://github.com/luarakelly/intrinsic-ui)
 ([docs](https://luarakelly.github.io/intrinsic-ui/)), installed from its GitHub Releases. To

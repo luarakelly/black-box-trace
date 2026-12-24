@@ -1,6 +1,6 @@
 // Contact links and files shared by the header, footer and home page.
 export const SITE = {
-  name: "Black Box Trace: The Lab",
+  name: "My Workstation",
   repo: "https://github.com/luarakelly/black-box-trace",
   url: "https://engineering-journal.lua-kellly.workers.dev",
   owner: "Luara Silva",
