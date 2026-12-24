@@ -28,6 +28,7 @@ export default defineConfig({
         '@luarakelly/intrinsic-ui', 'lucide-react',
         'three', 'three/addons/loaders/GLTFLoader.js', 'three/addons/libs/meshopt_decoder.module.js',
         'three/addons/environments/RoomEnvironment.js', 'three/addons/geometries/RoundedBoxGeometry.js',
+        'three/addons/loaders/EXRLoader.js',
       ],
     },
   },
