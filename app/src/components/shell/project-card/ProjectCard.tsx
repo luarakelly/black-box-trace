@@ -48,6 +48,8 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
   );
   return (
     <Card className="project-card h-full">
+      {/* the hook it hangs from on the pegboard */}
+      <span className="peg-hook" aria-hidden="true" />
       <div className="project-preview">
         {project.image ? (
           <Image src={project.image} alt={project.imageAlt ?? ""} width={960} height={480} objectFit="cover" style={{ width: "100%", height: "100%" }} />

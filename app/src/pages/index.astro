@@ -1,22 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { HomeHero } from "../components/home/HomeHero";
-import { FocusAreas } from "../components/home/FocusAreas";
+import { DeskHero } from "../components/home/DeskHero";
+import { TechStrap } from "../components/home/TechStrap";
 import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
-import { AboutStrip } from "../components/home/AboutStrip";
+import { ConnectSection } from "../components/home/ConnectSection";
 import { InstallBanner } from "../components/home/InstallBanner";
-import AboutScene from "../components/home/about/AboutScene";
 import ContactForm from "../components/home/ContactForm";
-import HeroScene from "../components/home/hero/HeroScene";
+import RevealOnScroll from "../components/home/RevealOnScroll";
+import StrapSpeed from "../components/home/StrapSpeed";
 import { getPublishedPosts, toPostSummary } from "../lib/content";
-import { SITE } from "../lib/site";
 
 const posts = await getPublishedPosts();
 
-// repos listed as milestones in the 3D scene's terminal (details are fetched live from GitHub)
-const milestoneRepos = ["black-box-trace", "intrinsic-ui", "twinora-lab"];
-
-// The Lab itself is not listed: the hero already introduces it
 const featured: HomeProject[] = [
   {
     title: "Twinora Lab",
@@ -45,17 +40,24 @@ const featured: HomeProject[] = [
 const latestPosts = posts.slice(0, 4).map(toPostSummary);
 ---
 
+<!-- The desk fills the first screen; the strap of tools runs across the whole page; the rest sits in the
+     page's column. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
 <BaseLayout
-  description="Black Box Trace: The Lab, Luara Silva's engineering journal and portfolio. Full-stack systems, local AI, industrial digital twins and predictive maintenance."
+  wide
+  description="Black Box Trace: The Lab, Luara Silva's engineering journal and portfolio. Explore my desk in 3D, my projects and my articles. Full-stack systems, local AI, industrial digital twins and automation."
 >
-  <HomeHero>
-    <HeroScene slot="scene" client:visible githubUser={SITE.githubUser} repos={milestoneRepos} />
-  </HomeHero>
-  <FocusAreas />
-  <WorkAndWriting projects={featured} posts={latestPosts} />
-  <InstallBanner client:visible />
-  <AboutStrip>
-    <AboutScene slot="scene" client:visible />
-    <ContactForm slot="form" client:visible />
-  </AboutStrip>
+  <DeskHero />
+  <TechStrap />
+  <div class="page-shell home-sections">
+    <WorkAndWriting projects={featured} posts={latestPosts} />
+    <div data-reveal><InstallBanner client:visible /></div>
+    <ConnectSection>
+      <ContactForm slot="form" client:visible />
+    </ConnectSection>
+  </div>
+  <StrapSpeed client:idle />
+  <RevealOnScroll
+    client:idle
+    selector=".home-sections :is(.section-heading, .section-link, .project-card, .postit, .connect .tape, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
+  />
 </BaseLayout>

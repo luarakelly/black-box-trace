@@ -132,7 +132,7 @@ export function BlogSection({ posts, projects = [] }: Props) {
 
       <Stack gap="4">
         {page.results.length > 0 ? (
-          <List gap="0" className="article-list">
+          <List gap="0" className="article-list sheet">
             {page.results.map((post) => (
               <ArticleRow key={post.slug} post={post} details />
             ))}

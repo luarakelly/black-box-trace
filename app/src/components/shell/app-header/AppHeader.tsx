@@ -16,7 +16,6 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/blog", label: "Blog" },
   { href: "/projects", label: "Projects" },
-  { href: "/portfolio", label: "Portfolio" },
 ];
 
 export function AppHeader({ currentPath }: Props) {

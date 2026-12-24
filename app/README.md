@@ -49,13 +49,19 @@ The deploy needs two repository secrets (Settings → Secrets and variables → 
 `.github/dependabot.yml` opens weekly pull requests for dependency and GitHub Action
 updates; CI checks each one before you merge it.
 
-## Home page 3D scene
+## The 3D desk (home page hero)
 
-The animated intro on the home page (`src/components/home/hero/`) uses three.js, loaded only on the
-home page and only in the browser. The character is `public/hero/avatar.glb`: the "Michelle" model
-from the three.js examples (a Mixamo character), with its animation removed and its geometry and
-textures compressed. It is animated in code (walk, wave, sit, type) by aiming its bones, so any
-Mixamo-rigged `.glb` can replace it.
+The home page opens on my desk in 3D: a page of its own, `src/pages/desk.astro` (at `/desk`), shown in a
+frame. Its code is in `src/components/desk/`, built with the rest of the site (three.js is loaded only there,
+after its loading screen is up):
 
-The scene's terminal lists the repos named in `milestoneRepos` (`src/pages/index.astro`), with
-their description, language and last push fetched live from the GitHub API (no token needed).
+- `config.js`: the settings and texts: the freelancing plans and prices, the floppy drives, the computer's
+  apps, the song, the care fee period. `CFG.ready` lists the finished freelance projects; to finish another,
+  put its page in `public/desk/sites/<id>.html` and add its id there. Until then its card says "Coming soon".
+- `desk-scene.js`: the scene; `desk-hud.js`: everything laid over it (music, computer, phone, quick tour);
+  `games.js`, `sound.js`, `cv.js`, `loader.js`: the games, the generated sounds, the CV, the loading screen.
+- The textures are in `src/assets/desk/`. The workshop light (`workshop.exr`) is a CC0 HDRI from Poly Haven,
+  by way of `@pmndrs/assets`.
+- Voice messages need the small Worker in `workers/voice/` (its README says how to set it up).
+
+The green wall behind the whole site (`public/wall.webp`) is the desk's own pegboard texture.
