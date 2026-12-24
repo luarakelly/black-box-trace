@@ -1,0 +1,4 @@
+# The desk phone's voice messages: a Worker of its own, deployed apart from the site (see README.md).
+name = "desk-phone"
+main = "voice-worker.js"
+compatibility_date = "2026-12-01"

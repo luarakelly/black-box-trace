@@ -36,6 +36,8 @@ export default defineConfig(
   },
   // the service worker runs in its own scope (self, caches, clients), not in a page
   { files: ["public/sw.js"], languageOptions: { globals: globals.serviceworker } },
+  // Cloudflare Workers (workers/): the same worker scope, with fetch, Response and console
+  { files: ["workers/**/*.js"], languageOptions: { globals: globals.serviceworker } },
   // build scripts run in Node, and hand some of their code to the browser they drive
   { files: ["scripts/**/*.mjs"], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 );
