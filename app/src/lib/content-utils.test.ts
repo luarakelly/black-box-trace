@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isInProgress, projectProgress, readingNext, readingTime } from "./content-utils";
+import { formatDate, isInProgress, projectProgress, readingNext, readingTime } from "./content-utils";
 
 describe("isInProgress", () => {
   it("treats both 'active' and 'in-progress' as in progress", () => {
@@ -10,6 +10,12 @@ describe("isInProgress", () => {
 
   it("does not count other statuses", () => {
     for (const s of ["planning", "completed", "paused"]) expect(isInProgress(s)).toBe(false);
+  });
+});
+
+describe("formatDate", () => {
+  it("shows the day, the short month and the year", () => {
+    expect(formatDate("2026-12-14")).toBe("14 Dec 2026");
   });
 });
 

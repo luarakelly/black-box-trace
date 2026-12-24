@@ -3,9 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../../lib/content";
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+import { formatDate } from "../../../lib/content-utils";
 
 /**
  * An article as a row: date and read time on the left, the title, and an arrow. With `details` it

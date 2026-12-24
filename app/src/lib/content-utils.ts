@@ -8,6 +8,11 @@ export function isInProgress(status: string): boolean {
 }
 
 /** Reading time in whole minutes at ~200 words/minute; never less than 1. */
+/** A post's date as it is shown on the site: "14 Dec 2026". */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export function readingTime(body: string | undefined): number {
   const words = (body ?? "").trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
