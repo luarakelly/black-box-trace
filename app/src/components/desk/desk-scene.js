@@ -153,7 +153,8 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
   await step();
   /* wall + desk */
   const wall = mesh(new T.PlaneGeometry(26, 11.7), std(0xffffff, .74, 0, {map: pic(jPeg, 13.2, 5.94, 1), normalMap: pic(jPegN, 13.2, 5.94)}), 0, 4.6, -2.6); S.add(wall, mesh(new T.PlaneGeometry(26, 11.7), new T.MeshBasicMaterial({color: 0x04110b, transparent: true, opacity: .4, alphaMap: pic(jGrime, 1.6, 1.4), depthWrite: false}), 0, 4.6, -2.592));
-  const desk = mesh(rbox(24, .36, 9.6, .07), std(0xffffff, 1, 0, {map: pic(jWood, 2.2, 1.9, 1), normalMap: pic(jWoodN, 2.2, 1.9), roughnessMap: pic(jWoodR, 2.2, 1.9), normalScale: new T.Vector2(.9, .9)}), 0, -.18, 2.2); S.add(desk); const under = mesh(new T.PlaneGeometry(26, 6), new T.MeshBasicMaterial({color: 0x050807}), 0, -3.3, 6.6); S.add(under);
+  const desk = mesh(rbox(24, .36, 9.6, .07), std(0xffffff, 1, 0, {map: pic(jWood, 2.2, 1.9, 1), normalMap: pic(jWoodN, 2.2, 1.9), roughnessMap: pic(jWoodR, 2.2, 1.9), normalScale: new T.Vector2(.9, .9)}), 0, -.18, 2.2); S.add(desk); // the desk's front, in the same wood, down past the bottom of the view: the hero ends on wood, not in the dark
+  const under = mesh(new T.PlaneGeometry(26, 6), std(0xb8b8b8, 1, 0, {map: pic(jWood, 2.2, .55, 1), normalMap: pic(jWoodN, 2.2, .55)}), 0, -3.3, 6.6); S.add(under);
 
   // soft contact shadows: darkness where things touch the desk and where the wall meets it
   const soft = tex(128, 128, x => { const q = x.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, '#000'); q.addColorStop(.55, '#0009'); q.addColorStop(1, '#0000'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); }), softM = new T.MeshBasicMaterial({map: soft, color: 0x120803, transparent: true, opacity: .62, depthWrite: false, toneMapped: false});
@@ -388,7 +389,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < 1.05; layNotes(tall); R.setPixelRatio(Math.min(devicePixelRatio, [tall ? 1.75 : 2, 1.35, 1][slow])); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
     for (const k in O) { const o = O[k]; if (o.home) continue; const p = tall ? o.tall : o.wide; o.rig.visible = !!p; if (!p) continue; o.p = p; o.rig.position.set(p[0], p[1], p[2]); o.rig.rotation.set(0, p[3] || 0, p[4] || 0); o.sc = (tall && o.sTall) || o.s; o.rig.scale.setScalar(o.sc); }
     if (tall) { camL.set(0, 1.7, 1.3); const d = Math.max(4.9 / (2 * tan * cam.aspect), 9.7 * H / (H - 96) / (2 * tan)); camP.set(0, 1.7 + d * .47, 1.3 + d * .883); } else { const lo = H < 580, wd = W / H > 2, ly = lo || wd ? 2.0 : 2.1; camL.set(0, ly, 0); const d = Math.max((wd ? 14.6 : 13.7) / (2 * tan * cam.aspect), (lo ? 7 : 6.75) / (2 * tan)); camP.set(0, ly + d * .15, d * .988); }
-    desk.position.z = tall ? 2.2 : W / H > 2 ? -1.95 : -1.05; under.position.z = desk.position.z + 4.55; LG.position.set(0, tall ? 5.9 : 4.83, tall ? .9 : .3); draw(0);
+    desk.position.z = tall ? 2.2 : W / H > 2 ? -1.95 : -1.05; under.position.z = desk.position.z + 4.81; LG.position.set(0, tall ? 5.9 : 4.83, tall ? .9 : .3); draw(0);
   }
   /* the desktop as seen from the desk; the live one is HTML laid over the glass */
   let icons = []; const wpI = new Image(); wpI.onload = () => { paint(); draw(0); }; wpI.src = WP;
