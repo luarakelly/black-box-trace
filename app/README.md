@@ -62,6 +62,7 @@ after its loading screen is up):
   `games.js`, `sound.js`, `cv.js`, `loader.js`: the games, the generated sounds, the CV, the loading screen.
 - The textures are in `src/assets/desk/`. The workshop light (`workshop.exr`) is a CC0 HDRI from Poly Haven,
   by way of `@pmndrs/assets`.
-- Voice messages need the small Worker in `workers/voice/` (its README says how to set it up).
+- The phone writes down what is said (the browser's speech-to-text) and emails the words with the contact
+  form's Web3Forms key (`PUBLIC_WEB3FORMS_KEY`); without the key it opens the visitor's email app instead.
 
 The green wall behind the whole site (`public/wall.webp`) is the desk's own pegboard texture.
