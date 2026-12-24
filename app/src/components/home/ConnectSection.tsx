@@ -16,8 +16,10 @@ export function ConnectSection({ form }: { form?: React.ReactNode }) {
       </Stack>
       <Stack direction="row" wrap="wrap" gap="7" align="stretch">
         <div className="connect-photo">
-          <Image src="/about/luara.webp" alt={`${SITE.owner}, smiling`} width={509} height={601} loading="lazy" className="connect-me" />
-          <span className="shelf" aria-hidden="true" />
+          <span className="connect-pic">
+            <Image src="/about/luara.webp" alt={`${SITE.owner}, smiling`} width={509} height={601} loading="lazy" className="connect-me" />
+            <span className="shelf" aria-hidden="true" />
+          </span>
         </div>
         <div className="connect-form">{form}</div>
       </Stack>

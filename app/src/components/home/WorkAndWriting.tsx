@@ -25,28 +25,30 @@ function SectionTitle({ id, title, href, linkLabel }: { id: string; title: strin
 
 /**
  * Featured projects, hung on the wall, and the latest articles, on sticky notes, side by side. Each column has a flex basis, so they
- * sit next to each other when both fit and stack when they don't.
+ * sit next to each other when both fit and stack when they don't. Together they fill a screen, centred on it.
  */
 export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; posts: PostSummary[] }) {
   return (
-    <Stack direction="row" gap="7" className="py-7" align="flex-start">
-      <Section aria-labelledby="featured-projects" gap="5" style={{ flex: "3 1 36rem", minWidth: 0 }}>
-        <SectionTitle id="featured-projects" title="Featured Projects" href="/projects" linkLabel="View all projects" />
-        <Collection minColumnWidth="min(100%, 16rem)" gap="5">
-          {projects.map((p) => (
-            <ProjectCard key={p.title} project={p} />
-          ))}
-        </Collection>
-      </Section>
+    <div className="work-writing">
+      <Stack direction="row" gap="7" className="py-7" align="flex-start">
+        <Section aria-labelledby="featured-projects" gap="5" style={{ flex: "3 1 36rem", minWidth: 0 }}>
+          <SectionTitle id="featured-projects" title="Featured Projects" href="/projects" linkLabel="View all projects" />
+          <Collection minColumnWidth="min(100%, 16rem)" gap="5">
+            {projects.map((p) => (
+              <ProjectCard key={p.title} project={p} />
+            ))}
+          </Collection>
+        </Section>
 
-      <Section aria-labelledby="latest-articles" gap="5" style={{ flex: "2 1 20rem", minWidth: 0 }}>
-        <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" linkLabel="View all articles" />
-        <List gap="4" className="postits">
-          {posts.map((post) => (
-            <PostIt key={post.slug} post={post} />
-          ))}
-        </List>
-      </Section>
-    </Stack>
+        <Section aria-labelledby="latest-articles" gap="5" style={{ flex: "2 1 20rem", minWidth: 0 }}>
+          <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" linkLabel="View all articles" />
+          <List gap="4" className="postits">
+            {posts.map((post) => (
+              <PostIt key={post.slug} post={post} />
+            ))}
+          </List>
+        </Section>
+      </Stack>
+    </div>
   );
 }

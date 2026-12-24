@@ -421,7 +421,12 @@ code {
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 
 /* the desk fills the first screen, leaving the strap's heading in sight under it */
-.desk-hero { position: relative; height: calc(100svh - var(--header-h, 4rem) - 4.75rem); min-height: 26rem; background: #0c1712; }
+/* The home page is three screen-high sections (the desk, the work, Let's Connect) with two shorter banners
+   between them (the strap, the install banner). The desk fills the screen under the header and ends on the
+   desk's wooden front, straight onto the wall. */
+:root { --header-h: 4.25rem; }
+.site-header { min-height: var(--header-h); }
+.desk-hero { position: relative; height: calc(100svh - var(--header-h)); min-height: 26rem; background: #0c1712; }
 .desk-hero iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* Tech & Tools: a woven strap over the wall, stitched along both edges */
@@ -438,7 +443,7 @@ code {
 .strap-roll { display: flex; width: max-content; animation: strap 60s linear infinite; }
 .strap:hover .strap-roll { animation-play-state: paused; }
 .strap ul { display: flex; flex: none; margin: 0; padding: clamp(1.4rem, 2.4vw, 2.2rem) 0; list-style: none; }
-.strap li { font: 400 clamp(3rem, 7vw, 6.5rem) / 0.85 var(--font-display); white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
+.strap li { font: 400 clamp(2.6rem, 5.6vw, 5.5rem) / 0.85 var(--font-display); white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
 @keyframes strap { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .strap-roll { animation: none; width: auto; }
@@ -446,7 +451,8 @@ code {
   .strap ul + ul { display: none; }
   .strap li { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 }
-.home-sections { padding-top: 2.5rem; }
+.home-sections { padding-top: 0; }
+.work-writing { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 
 /* every section title on the home page has the same size */
 .section-heading, .home-h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3.2rem); font-weight: 400; line-height: 1; }
@@ -560,17 +566,19 @@ code {
 .postit a:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
 
 /* Let's Connect: the photo on a shelf and the form, side by side when both fit */
-.connect { padding-block: 2.5rem 4rem; }
+.connect { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 2rem; }
 .connect-head { margin-bottom: 1.75rem; }
-.connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-/* the shelf is a little wider than my arms, the same on both sides */
-.connect-photo .connect-me { display: block; width: 92%; height: auto; margin-inline: auto; }
+.connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+/* the photo is only as tall as the screen leaves room for, beside the title; the shelf is a little wider
+   than my arms, the same on both sides */
+.connect-pic { display: block; width: fit-content; max-width: 100%; }
+.connect-photo .connect-me { display: block; width: auto; max-width: 92%; height: auto; max-height: calc(100svh - 12rem); margin-inline: auto; }
 /* the form sits straight on the wall, as tall as the photo: the message box takes the room that is left */
 .connect-form { flex: 1 1 24rem; min-width: 0; display: flex; }
 .connect-form > *, .connect-form .contact-form { flex: 1; min-width: 0; }
 .connect-form .contact-form { display: flex; flex-direction: column; min-height: 100%; }
 .connect-form .field:has(textarea) { flex: 1; display: flex; flex-direction: column; }
-.connect-form .field textarea { flex: 1; min-height: 10rem; }
+.connect-form .field textarea { flex: 1; min-height: 6rem; }
 .connect-form .field .form-field-label { color: var(--foreground); font-size: 0.95rem; }
 [data-theme="light"] .connect-form :is(input, select, textarea) { background-color: var(--paper); color: #1f1c17; border-color: #cbc1ac; }
 [data-theme="light"] .connect-form :is(input, textarea)::placeholder { color: #575043; opacity: 1; }
