@@ -27,8 +27,13 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const mix = (a, b, t) => a + (b - a) * t;
 
+/* Phones have far less graphics memory than computers: on a touch screen the desk draws lighter (no edge
+   smoothing, softer texture filtering, smaller shadows). LITE is set when the graphics crashed once on this
+   device (see createDesk): then the desk draws with no shadows and at the screen's own resolution. */
+const PHONE = matchMedia('(pointer:coarse)').matches, LITE = sessionStorage.getItem('desk-lite') === '1', ANISO = PHONE || LITE ? 4 : 12;
+
 let imgN = 0, imgD = 0; const imgOk = () => { imgD++; };
-const TL = new T.TextureLoader(), pic = (src, rx = 1, ry = 1, color) => { imgN++; const t = TL.load(src, imgOk, undefined, imgOk); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 12; if (color) t.colorSpace = T.SRGBColorSpace; return t; };
+const TL = new T.TextureLoader(), pic = (src, rx = 1, ry = 1, color) => { imgN++; const t = TL.load(src, imgOk, undefined, imgOk); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; if (color) t.colorSpace = T.SRGBColorSpace; return t; };
 const suede = pic(jSuede, 3, 3), scuff = pic(jScuff, 1, 1), knit = pic(jKnit, 16, 7), grit = pic(jSuede, 1.5, 1.5);
 const M = {
   white: new T.MeshStandardMaterial({color: 0xd2d1ca, roughness: .66, bumpMap: grit, bumpScale: .5}), enamel: new T.MeshPhysicalMaterial({color: 0x0b0c0d, roughness: .42, metalness: .1, clearcoat: .8, clearcoatRoughness: .22, bumpMap: scuff, bumpScale: .5}), plank: new T.MeshStandardMaterial({map: pic(jWood, .28, .25, 1), normalMap: pic(jWoodN, .28, .25), roughness: .7}),
@@ -139,11 +144,13 @@ const notebookPages = () => [
   page(11, (x, w, h, k) => { k.t('Next page:', 100, 300, 130); k.t('your project?', 100, 440, 150, G1); k.p('Tell me what you do and what your website should help with.', 104, 590, 780, 48); k.p('Leave me a voice message on the phone, or write to', 104, 800, 780, 48); x.fillStyle = INK; x.font = `700 50px ${HAND}`; x.fillText(SITE.email, 104, 940); k.t('Luara', 560, 1170, 170, BLU, -.08); }, {plain: 1, bg: '#f7edcb'})
 ];
 
-export async function createDesk({canvas, disks, plans, onPick, onHover, still = false, onProgress = () => {}}) {
+export async function createDesk({canvas, disks, plans, onPick, onHover, still = false, onProgress = () => {}, onLost = () => {}}) {
+  // when the graphics crash (out of memory), try once more in the lighter mode, then give up and say so
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (LITE) onLost('the graphics ran out of memory'); else { sessionStorage.setItem('desk-lite', '1'); location.reload(); } });
   // the scene is built in steps, and the page gets a moment to draw the loading bar between them
   let ready = false, steps = 0; const rest = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 60); }), step = () => { onProgress('build', ++steps / 9); return rest(); };
-  const R = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
-  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.22; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  const R = new T.WebGLRenderer({canvas, antialias: !PHONE && !LITE, powerPreference: 'high-performance'});
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.22; R.shadowMap.enabled = !LITE; R.shadowMap.type = T.PCFShadowMap;
   const S = new T.Scene(); S.background = new T.Color(0x0b1512); S.fog = new T.Fog(0x0b1512, 20, 40);
   const cam = new T.PerspectiveCamera(28, 1, .05, 80), pm = new T.PMREMGenerator(R); const hu = await (await fetch(HDR)).arrayBuffer(), hd = new EXRLoader().parse(hu), ht = new T.DataTexture(hd.data, hd.width, hd.height, hd.format, hd.type); ht.colorSpace = T.LinearSRGBColorSpace; ht.minFilter = ht.magFilter = T.LinearFilter; ht.flipY = false; ht.needsUpdate = true; ht.mapping = T.EquirectangularReflectionMapping; S.environment = pm.fromEquirectangular(ht).texture;
   const sun = new T.DirectionalLight(0xffe9d2, 1); sun.position.set(-4.2, 8.6, 6.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -6, near: 1, far: 26}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 5; S.add(sun, sun.target);
@@ -386,7 +393,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
   let slow = 0, fN = 0, fT = 0; if (matchMedia('(pointer:coarse)').matches) for (const l of [sun, spot]) l.shadow.mapSize.set(1024, 1024);
   const camP = new T.Vector3(), camL = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), QI = new T.Quaternion(), QL = new T.Quaternion().setFromEuler(new T.Euler(-LA, 0, 0)), tan = Math.tan(14 * Math.PI / 180);
   function size() {
-    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < 1.05; layNotes(tall); R.setPixelRatio(Math.min(devicePixelRatio, [tall ? 1.75 : 2, 1.35, 1][slow])); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < 1.05; layNotes(tall); R.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, [tall ? 1.75 : 2, 1.35, 1][slow], PHONE ? 1.5 : 2)); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
     for (const k in O) { const o = O[k]; if (o.home) continue; const p = tall ? o.tall : o.wide; o.rig.visible = !!p; if (!p) continue; o.p = p; o.rig.position.set(p[0], p[1], p[2]); o.rig.rotation.set(0, p[3] || 0, p[4] || 0); o.sc = (tall && o.sTall) || o.s; o.rig.scale.setScalar(o.sc); }
     if (tall) { camL.set(0, 1.7, 1.3); const d = Math.max(4.9 / (2 * tan * cam.aspect), 9.7 * H / (H - 96) / (2 * tan)); camP.set(0, 1.7 + d * .47, 1.3 + d * .883); } else { const lo = H < 580, wd = W / H > 2, ly = lo || wd ? 2.0 : 2.1; camL.set(0, ly, 0); const d = Math.max((wd ? 14.6 : 13.7) / (2 * tan * cam.aspect), (lo ? 7 : 6.75) / (2 * tan)); camP.set(0, ly + d * .15, d * .988); }
     desk.position.z = tall ? 2.2 : W / H > 2 ? -1.95 : -1.05; under.position.z = desk.position.z + 4.81; LG.position.set(0, tall ? 5.9 : 4.83, tall ? .9 : .3); draw(0);

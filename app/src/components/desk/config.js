@@ -5,7 +5,7 @@ import { SITE } from '../../lib/site';
 export const HOME = location.origin + '/';
 export const CFG={
  mail:SITE.email,
- voiceUrl:'',            // the voice worker's address once it is live (workers/voice/README.md)
+ formKey:import.meta.env.PUBLIC_WEB3FORMS_KEY, // the contact form's Web3Forms key: what is said on the phone is emailed the same way, as text
  song:{name:'Garota de Ipanema',id:'v5DZ5clg-bg'}, // plays from YouTube: Stan Getz and João Gilberto, 1964
  ready:['garage'],       // finished projects. The other cards say 'Coming soon' until their page is in sites/
  tour:['garage'],        // projects the quick tour may show. Add 'pannuhuone' and 'outlethouse' when they are ready
