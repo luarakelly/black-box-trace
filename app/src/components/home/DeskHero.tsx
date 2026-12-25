@@ -12,14 +12,15 @@ import { Hello } from "./Hello";
 const SLIDES = [{ id: "desk", name: "My desk", text: "Work, prices, about me and contact, in a few pictures.", href: "/portfolio" }, ...TOUR];
 const seconds = (id: string) => (id === "hello" ? 8 : 6); // the introduction has more to read
 
-/** One view of the desk, by day and in the evening: global.css shows the one of the current theme. */
-function View({ id, on }: { id: string; on: boolean }) {
+/** One view of the desk, by day and in the evening: global.css shows the one of the current theme. The first one
+ * is what everyone sees first, so it loads straight away; the others only when they are next. */
+function View({ id, on, first }: { id: string; on: boolean; first: boolean }) {
   return (
     <div className="hero-view" data-on={on || undefined} aria-hidden="true">
       {(["evening", "day"] as const).map((time) => (
         <picture key={time} className={`hero-${time}`}>
           <source media="(max-aspect-ratio: 1/1)" srcSet={`/desk/views/${time}-${id}-tall.webp`} />
-          <img src={`/desk/views/${time}-${id}.webp`} alt="" loading="lazy" decoding="async" />
+          <img src={`/desk/views/${time}-${id}.webp`} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} decoding="async" />
         </picture>
       ))}
     </div>
@@ -105,7 +106,7 @@ export function DeskHero() {
       }}
     >
       {title}
-      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} />))}
+      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} first={i === 0} />))}
 
       <div className="hero-dock">
         <div className="hero-bar" onPointerEnter={() => setRest(true)} onPointerLeave={() => setRest(false)}>
