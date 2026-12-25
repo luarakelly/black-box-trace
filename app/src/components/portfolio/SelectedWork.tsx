@@ -1,6 +1,6 @@
 import { Section, Stack, Text } from "@luarakelly/intrinsic-ui";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 type Work = { name: string; kind: string; what: string; did: string; tech: string; image: string; alt: string; href: string };
 
@@ -35,25 +35,18 @@ const WORK: Work[] = [
     alt: "The Mursu Sushi ordering site",
     href: "/projects?project=mursu-sushi",
   },
-  {
-    name: "intrinsic-ui",
-    kind: "Open source",
-    what: "React building blocks for pages that fit any screen by themselves. This site uses them.",
-    did: "Library, documentation, releases",
-    tech: "React, TypeScript, GitHub Actions",
-    image: "/projects/intrinsic-ui.webp",
-    alt: "The intrinsic-ui documentation site",
-    href: "/projects?project=personal-ui-sdk",
-  },
 ];
 
-/** Four projects, each answering the same three questions: what it is, what I did, with what. */
+/** Three projects in one row, each card as wide as the home page's, answering the same three questions: what it
+ * is, what I did, with what. The tape under the title goes to all the others. */
 export function SelectedWork() {
   return (
-    <Section id="work" className="pf-section" aria-labelledby="pf-work">
+    <Section id="work" className="pf-section pf-work-area" aria-labelledby="pf-work">
       <Stack gap="2" className="connect-head">
         <Text as="h2" id="pf-work" className="section-heading">Selected work</Text>
-        <Text as="p" className="tape text-sm">Four projects, four kinds of problem</Text>
+        <a className="tape text-sm section-link" href="/projects">
+          See all projects <ArrowRight size={14} aria-hidden="true" />
+        </a>
       </Stack>
       <ul className="pf-works">
         {WORK.map((w) => (
