@@ -489,11 +489,11 @@ code {
 .hero-step:focus-visible, .hero-3d:focus-visible, .hero-back:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
 .hero-next { background: var(--tube); color: var(--paper); } .hero-next:hover { background: var(--tube-hover); }
 .hero-pause { width: 2.5rem; color: #575043; }
-.hero-words { flex: 1; min-width: 0; padding: 0.55rem 0.6rem; min-height: 4.6rem; }
+.hero-words { flex: 1; min-width: 0; padding: 0.55rem 0.6rem; min-height: 4.6rem; display: flex; flex-direction: column; justify-content: center; }
 .hero-words p { margin: 0; }
 .hero-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; font: 600 1.216rem/1.12 var(--font-display); letter-spacing: -0.035em; }
 .hero-words .hero-text { margin-top: 0.2rem; font: 500 0.95rem/1.35 var(--font-sans); color: #3d3a31; text-wrap: pretty; }
-.hero-text a { color: #1c5842; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.hero-more { color: #1c5842; font: 650 0.95rem/1.35 var(--font-sans); letter-spacing: normal; text-decoration: underline; text-underline-offset: 3px; }
 .hero-dots { display: inline-flex; gap: 0.3rem; } .hero-dots i { width: 0.5rem; height: 0.5rem; background: #bdb59f; } .hero-dots i[data-on] { background: var(--tube); }
 .hero-3d, .hero-back { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper); border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
 .hero-3d { padding: 0 1.4rem; min-height: 3.4rem; } .hero-3d:hover { background: var(--tube-hover); }

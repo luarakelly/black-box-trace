@@ -9,7 +9,9 @@ import { TOUR } from "../../lib/tour";
 
 import { Hello } from "./Hello";
 
-const SLIDES = [{ id: "desk", name: "My desk", text: "Work, prices, about me and contact, in a few pictures.", href: "/portfolio" }, ...TOUR];
+// the introduction first, then the whole desk (its caption is one line: the name and More), then the tour's stops
+const [HELLO, ...STOPS] = TOUR;
+const SLIDES = [HELLO, { id: "desk", name: "My desk", text: "", href: "/portfolio" }, ...STOPS];
 const seconds = (id: string) => (id === "hello" ? 8 : 6); // the introduction has more to read
 
 /** One view of the desk, by day and in the evening: global.css shows the one of the current theme. The first one
@@ -71,6 +73,11 @@ export function DeskHero() {
   }, []);
 
   const slide = SLIDES[at];
+  const more = (
+    <a className="hero-more" href={slide.href}>
+      More<span className="sr-only"> about: {slide.name}</span>
+    </a>
+  );
   const title = (
     <Text as="h1" className="sr-only">
       {SITE.name}: by {SITE.owner}
@@ -106,7 +113,7 @@ export function DeskHero() {
       }}
     >
       {title}
-      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} first={i === 0} />))}
+      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} first={s.id === "desk"} />))}
 
       <div className="hero-dock">
         <div className="hero-bar" onPointerEnter={() => setRest(true)} onPointerLeave={() => setRest(false)}>
@@ -119,10 +126,9 @@ export function DeskHero() {
               <span className="hero-dots" aria-label={`Picture ${at + 1} of ${SLIDES.length}`} role="img">
                 {SLIDES.map((s, i) => <i key={s.id} data-on={i === at || undefined} />)}
               </span>
+              {!slide.text && more}
             </p>
-            <p className="hero-text">
-              {slide.text} <a href={slide.href}>More<span className="sr-only"> about: {slide.name}</span></a>
-            </p>
+            {slide.text && <p className="hero-text">{slide.text} {more}</p>}
           </div>
           <button type="button" className="hero-step hero-pause" aria-label={playing ? "Pause the pictures" : "Play the pictures"} onClick={() => setPlaying(!playing)}>
             {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
