@@ -860,6 +860,18 @@ a.tape:hover { background: #f3ecd8; }
 .pf-lamp { width: 38%; margin-top: -2.5rem; margin-bottom: 6%; transform-origin: 50% 0; }
 .pf-laptop { width: 94%; margin-bottom: -5.5%; position: relative; z-index: 5; }
 .pf-scene .shelf, .pf-items .shelf { width: 100%; }
+/* side by side, the whole top fits in the screen under the header: the name, the spacing, the lamp and the
+   laptop grow and shrink with the screen's height too */
+@media (min-width: 56rem) {
+  .pf-top { min-height: calc(100svh - var(--header-h)); flex-wrap: nowrap; padding-block: clamp(1.25rem, 4svh, 2.5rem); }
+  .pf-top .tape { margin-top: 0.4rem; }
+  .pf-name { font-size: min(clamp(3.04rem, 2.28rem + 3.8vw, 5.32rem), 10.5svh); margin-top: min(1rem, 1.5svh); }
+  .pf-top .pf-lead { font-size: min(clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem), 2.75svh); margin-block: min(1rem, 1.6svh) min(1.6rem, 2.6svh); padding-block: min(0.9rem, 1.6svh); }
+  .pf-doors { margin-bottom: min(1.6rem, 2.6svh); }
+  .pf-doors .pf-note { padding-top: min(1.1rem, 1.8svh); padding-bottom: min(2.4rem, 4.6svh); }
+  .pf-lamp { width: min(38%, 26svh); margin-top: 0; }
+  .pf-laptop { width: min(94%, 82svh); }
+}
 
 /* sticky notes, in the colours of the ones over the desk */
 .pf-note {
