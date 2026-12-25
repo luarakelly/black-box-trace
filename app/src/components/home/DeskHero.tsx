@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Section, Text } from "@luarakelly/intrinsic-ui";
 
-import { Box, ChevronLeft, ChevronRight, Images, Pause, Play } from "lucide-react";
+import { Box, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 import { SITE } from "../../lib/site";
 import { TOUR } from "../../lib/tour";
@@ -40,8 +40,8 @@ function View({ id, on }: { id: string; on: boolean }) {
  * device. Nothing moves until the visitor asks: the arrow to the right pulses until it is first pressed, and from
  * then on the pictures go on by themselves (unless reduced motion is asked for). The arrows on the sides show while
  * the pointer moves; a click on the picture pauses or plays.
- * "Try the 3D version" swaps them for the desk itself (src/pages/desk.astro, in a frame, so its keyboard,
- * Esc key and full-window layers stay apart from the site's). The 3D is heavy, so nothing of it loads before that.
+ * "Try the 3D version" goes to the desk itself, a page of its own (src/pages/desk.astro). The 3D is heavy, so
+ * nothing of it loads on the home page.
  */
 export function DeskHero() {
   const [at, setAt] = useState(0);
@@ -50,8 +50,6 @@ export function DeskHero() {
   const [playing, setPlaying] = useState(false);
   const [awake, setAwake] = useState(false); // the pointer moved a moment ago: the arrows show
   const [blink, setBlink] = useState(0); // a click paused or played: the sign pulses in the middle
-  const [open, setOpen] = useState(false);
-  const [home, setHome] = useState(true); // the 3D desk shows its own back button while something on it is open
   const [rest, setRest] = useState(false); // something in it has focus, or the pointer is on the dock
   const start = useRef<number | null>(null);
   const sleep = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -74,51 +72,16 @@ export function DeskHero() {
     sleep.current = setTimeout(() => setAwake(false), 2000);
   };
 
-  useEffect(() => {
-    // "Try again" on the desk reloads the page and asks to open it again (desk-hud.js, noDesk)
-    if (sessionStorage.getItem("desk-open")) {
-      sessionStorage.removeItem("desk-open");
-      setOpen(true);
-    }
-    return () => clearTimeout(sleep.current);
-  }, []);
+  useEffect(() => () => clearTimeout(sleep.current), []);
 
   useEffect(() => {
-    if (!playing || open || rest) return;
+    if (!playing || rest) return;
     const t = setTimeout(() => document.hidden || go(at + 1), seconds(SLIDES[at].id) * 1000);
     return () => clearTimeout(t);
     // only these start the wait again: the arrows showing and hiding as the pointer moves must not
-  }, [at, playing, open, rest]);
-
-  useEffect(() => {
-    const hear = (e: MessageEvent) => {
-      if (e.origin === location.origin && typeof e.data?.deskHome === "boolean") setHome(e.data.deskHome);
-    };
-    addEventListener("message", hear);
-    return () => removeEventListener("message", hear);
-  }, []);
+  }, [at, playing, rest]);
 
   const slide = SLIDES[at];
-  const title = (
-    <Text as="h1" className="sr-only">
-      {SITE.name}: by {SITE.owner}
-    </Text>
-  );
-
-  if (open)
-    return (
-      <Section className="desk-hero" aria-label="My desk">
-        {title}
-        <iframe
-          src="/desk"
-          title={`${SITE.owner}'s desk in 3D: explore it freely or take the quick tour`}
-          allow="microphone; autoplay; fullscreen; encrypted-media; picture-in-picture"
-        />
-        <button type="button" className="hero-back" hidden={!home} onClick={() => setOpen(false)}>
-          <Images size={18} aria-hidden="true" /> Pictures
-        </button>
-      </Section>
-    );
 
   return (
     <Section
@@ -147,7 +110,9 @@ export function DeskHero() {
         setBlink((b) => b + 1);
       }}
     >
-      {title}
+      <Text as="h1" className="sr-only">
+        {SITE.name}: by {SITE.owner}
+      </Text>
       {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} />))}
 
       {blink > 0 && (
@@ -177,12 +142,9 @@ export function DeskHero() {
             More<span className="sr-only"> about: {slide.name}</span>
           </a>
         </div>
-        <button type="button" className="hero-3d" onClick={() => {
-            setHome(true);
-            setOpen(true);
-          }}>
+        <a className="hero-3d" href="/desk">
           <Box size={22} aria-hidden="true" /> Try the 3D version
-        </button>
+        </a>
       </div>
     </Section>
   );

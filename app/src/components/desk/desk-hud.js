@@ -115,7 +115,7 @@ function voice(on){const p=$('#ph');if(!on){const w=rec;rec=null;w?.stop();p.cla
 async function send(t,w,V){const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:CFG.formKey,subject:'Message from your portfolio',from_name:'My Workstation desk phone',message:t+(V.blob?'\n\n(Spoken for '+Math.round(V.sec)+' seconds, written down by the browser.)':''),answer_to:w,...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(w)?{email:w}:{})})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.success)throw 0}
 $('#ph').addEventListener('click',e=>{if(e.target==$('#ph'))voice(false)});
 /* ---------- the desk: open and close things ---------- */
-let busy=false,ht=0;const hud=v=>{$('#hud').classList.toggle('off',!v);$('#hud').inert=!v;if(parent!=window)parent.postMessage({deskHome:v},location.origin);mini();if(v)hint('')};
+let busy=false,ht=0;const hud=v=>{$('#hud').classList.toggle('off',!v);$('#hud').inert=!v;mini();if(v)hint('')};
 const mini=()=>{$('.mode').classList.toggle('off',$('#hud').classList.contains('off')||!!tour);$('#tn').hidden=$('#ts').hidden=!tour;document.body.classList.toggle('touring',!!tour)};
 const touch=matchMedia('(hover:none)').matches;
 const hint=t=>{const h=$('#hint');t&&(h.textContent=touch?t.replace(/ ?(or press|Press) Esc/,'').replace('Click','Tap').replace('Click','Tap'):t);h.classList.toggle('on',!!t&&!tour);clearTimeout(ht);ht=setTimeout(()=>h.classList.remove('on'),3800)};
@@ -168,8 +168,8 @@ addEventListener('storage',e=>{if(e.key=='theme')location.reload()});
    loads the whole page from a tap, in the lighter mode: after a graphics crash browsers refuse 3D until then */
 function noDesk(reason){if(document.documentElement.classList.contains('no3d'))return;try{desk?.run(false)}catch{/* its graphics are gone already */}if(tour)stopTour(true);desk=null;console.info('The 3D desk stopped:',reason);
  const again=sessionStorage.getItem('desk-lite')=='1',d=document.createElement('section');d.id='why';d.setAttribute('role','alert');
- d.innerHTML=`<h2>The 3D desk is resting</h2><p>${again?'This browser has turned 3D off for now. Close it completely and open it again, or look at the simple version.':'It asked for more graphics memory than this device had free. Try a lighter one, or look at the simple version.'}</p><div><button type="button">Try again</button><a href="/portfolio" target="_top">Simple version</a></div><details><summary>What happened</summary></details>`;
- d.querySelector('details').append(String(reason));d.querySelector('button').onclick=()=>{sessionStorage.setItem('desk-lite','1');sessionStorage.setItem('desk-open','1');top.location.reload()};
+ d.innerHTML=`<h2>The 3D desk is resting</h2><p>${again?'This browser has turned 3D off for now. Close it completely and open it again, or look at the simple version.':'It asked for more graphics memory than this device had free. Try a lighter one, or look at the simple version.'}</p><div><button type="button">Try again</button><a href="/portfolio">Simple version</a></div><details><summary>What happened</summary></details>`;
+ d.querySelector('details').append(String(reason));d.querySelector('button').onclick=()=>{sessionStorage.setItem('desk-lite','1');location.reload()};
  document.documentElement.classList.add('no3d');document.body.append(d)}
 // the graphics came back by themselves: start once more, lighter
 function backDesk(){if(sessionStorage.getItem('desk-back'))return;sessionStorage.setItem('desk-back','1');sessionStorage.setItem('desk-lite','1');location.reload()}

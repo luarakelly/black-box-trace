@@ -450,7 +450,6 @@ code {
 :root { --header-h: 4.25rem; }
 .site-header { min-height: var(--header-h); }
 .desk-hero { position: relative; height: calc(100svh - var(--header-h)); min-height: 26rem; background: #0c1712; }
-.desk-hero iframe { display: block; width: 100%; height: 100%; border: 0; }
 
 /* the hero's pictures: they fade into each other and move in slowly, like the tour's camera */
 .desk-hero { overflow: hidden; }
@@ -499,7 +498,7 @@ code {
 /* under the pictures: the dots and More in the middle of where the bar was, and Try the 3D version beside them */
 .hero-dock { position: absolute; left: 0; right: 0; bottom: 1.25rem; padding-inline: 1rem; display: grid; grid-template-columns: minmax(0, 38rem) auto; gap: 0.75rem; justify-content: center; align-items: center; }
 .hero-bar { justify-self: center; display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.95rem; background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
-.hero-3d:focus-visible, .hero-back:focus-visible, .hero-side:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
+.hero-3d:focus-visible, .hero-side:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
 .hero-more { color: #1c5842; font: 650 0.95rem/1.35 var(--font-sans); letter-spacing: normal; text-decoration: underline; text-underline-offset: 3px; }
 .hero-dots { display: inline-flex; gap: 0.3rem; } .hero-dots i { width: 0.5rem; height: 0.5rem; background: #bdb59f; } .hero-dots i[data-on] { background: var(--tube); }
 
@@ -517,10 +516,8 @@ code {
 .motion .hero-blink { animation-name: blink-grow; }
 @keyframes blink { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes blink-grow { 0% { opacity: 0; scale: 0.7; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.35; } }
-.hero-3d, .hero-back { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper); border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.hero-3d { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper); border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
 .hero-3d { padding: 0 1.4rem; min-height: 3.4rem; } .hero-3d:hover { background: var(--tube-hover); }
-.hero-back { position: absolute; left: 1rem; top: 1rem; padding: 0 0.9rem; height: 2.75rem; font-size: 1rem; background: var(--paper); color: #1f1c17; }
-.hero-back[hidden] { display: none; }
 @media (max-width: 40rem) {
   .hero-dock { grid-template-columns: minmax(0, 1fr); bottom: 0.9rem; padding-inline: 0.65rem; }
   .hero-3d { min-height: 3rem; }
