@@ -14,6 +14,7 @@ import jWood from '../../assets/desk/wood.jpg?url';
 import jWoodN from '../../assets/desk/wood_n.jpg?url';
 import jWoodR from '../../assets/desk/wood_r.jpg?url';
 import jPeg from '../../assets/desk/peg.jpg?url';
+import jPegDay from '../../assets/desk/peg_day.jpg?url';
 import jPegN from '../../assets/desk/peg_n.jpg?url';
 import jGrime from '../../assets/desk/grime.jpg?url';
 import jKnit from '../../assets/desk/knit.jpg?url';
@@ -31,9 +32,20 @@ const mix = (a, b, t) => a + (b - a) * t;
    smoothing, softer texture filtering, smaller shadows). LITE is set when the graphics crashed once on this
    device (see createDesk): then the desk draws with no shadows and at the screen's own resolution. */
 const PHONE = matchMedia('(pointer:coarse)').matches, LITE = sessionStorage.getItem('desk-lite') === '1', ANISO = PHONE || LITE ? 4 : 12;
+// how much of each picture's size goes to the graphics memory: photos and wood, and the pages that are read
+const PIC = LITE ? .3 : PHONE ? .5 : 1, PAGE = LITE ? .5 : PHONE ? .65 : 1;
+const shrink = (im, k) => { const c = document.createElement('canvas'); c.width = Math.max(4, Math.round(im.width * k)); c.height = Math.max(4, Math.round(im.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c; };
 
 let imgN = 0, imgD = 0; const imgOk = () => { imgD++; };
-const TL = new T.TextureLoader(), pic = (src, rx = 1, ry = 1, color) => { imgN++; const t = TL.load(src, imgOk, undefined, imgOk); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; if (color) t.colorSpace = T.SRGBColorSpace; return t; };
+const TL = new T.TextureLoader(), files = {};
+/* a picture as a texture. The same file used twice (the wood is on the desk, the shelf and the table's front) is
+   loaded and kept in memory once: later uses are clones that share it. */
+const pic = (src, rx = 1, ry = 1, color) => {
+  const key = src + (color ? 'c' : ''); let e = files[key], t;
+  if (e) { t = e.first.clone(); e.all.push(t); if (e.done) t.needsUpdate = true; }
+  else { imgN++; e = files[key] = {all: []}; t = e.first = TL.load(src, x => { if (PIC < 1 && x.image.width > 256) x.image = shrink(x.image, PIC); e.done = true; for (const c of [x, ...e.all]) c.needsUpdate = true; imgOk(); }, undefined, imgOk); }
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = ANISO; if (color) t.colorSpace = T.SRGBColorSpace; return t;
+};
 const suede = pic(jSuede, 3, 3), scuff = pic(jScuff, 1, 1), knit = pic(jKnit, 16, 7), grit = pic(jSuede, 1.5, 1.5);
 const M = {
   white: new T.MeshStandardMaterial({color: 0xd2d1ca, roughness: .66, bumpMap: grit, bumpScale: .5}), enamel: new T.MeshPhysicalMaterial({color: 0x0b0c0d, roughness: .42, metalness: .1, clearcoat: .8, clearcoatRoughness: .22, bumpMap: scuff, bumpScale: .5}), plank: new T.MeshStandardMaterial({map: pic(jWood, .28, .25, 1), normalMap: pic(jWoodN, .28, .25), roughness: .7}),
@@ -109,8 +121,8 @@ function climbing() {
 
 
 /* ---------- painted textures ---------- */
-const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; };
-const PIX = '"Jersey 20",monospace', SANS = '"Geist Variable",sans-serif', MONO = '"Geist Mono Variable",monospace', HAND = 'Kalam,cursive', INK = '#14201b';
+const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(PAGE < 1 && w * h > 3e5 ? shrink(c, PAGE) : c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; };
+const PIX = '"Geist Mono Variable",monospace', SANS = '"Geist Variable",sans-serif', MONO = '"Geist Mono Variable",monospace', HAND = 'Kalam,cursive', INK = '#14201b';
 const wrap = (x, s, X, Y, W, L) => { let l = ''; for (const w of s.split(' ')) { if (x.measureText(l + w).width > W) { x.fillText(l, X, Y); Y += L; l = ''; } l += w + ' '; } x.fillText(l, X, Y); return Y + L; };
 
 /* ---------- the notebook pages: each one is painted once, 1000 x 1340 ---------- */
@@ -137,21 +149,23 @@ const notebookPages = () => [
   page(4, (x, w, h, k) => { k.t('2021', 90, 200, 150, RED); k.t('The first line of code', 90, 320, 96); k.p('Plain JavaScript, small projects and a lot of bugs. Then React.', 94, 444); k.tape(260, 640, 170, -.08); k.tape(760, 640, 170, .06); x.fillStyle = '#101a16'; x.beginPath(); x.roundRect(110, 650, 780, 470, 14); x.fill(); x.font = `500 43px ${MONO}`; [['const', ' me = {', '#5fe0b2'], ['', "  was: 'biologist',", ''], ['', "  now: 'developer',", ''], ['', '  bugs: Infinity', ''], ['', '};', ''], ['while', ' (stuck) read();', '#5fe0b2']].forEach(([a, b, c], i) => { x.fillStyle = c || '#e9efe9'; x.fillText(a, 160, 740 + i * 68); x.fillStyle = '#e9efe9'; x.fillText(b, 160 + x.measureText(a).width, 740 + i * 68); }); k.t('still true', 640, 1250, 76, RED, -.05); k.l(5, RED, 700, 1190, 610, 1010); }),
   page(5, (x, w, h, k) => { k.t('A very long move', 90, 200, 118); k.p('São Paulo to Finland. New language, new trade, much less sun.', 94, 320); x.fillStyle = '#cfe3d2'; for (const P of [[150, 860, 300, 790, 400, 850, 420, 960, 330, 1080, 280, 1140, 235, 1110, 190, 1000], [640, 560, 760, 500, 840, 560, 820, 700, 740, 760, 680, 690]]) { x.beginPath(); x.moveTo((P[0] + P[2]) / 2, (P[1] + P[3]) / 2); for (let i = 2; i < P.length; i += 2) { const a = P[i], b = P[i + 1], c = P[(i + 2) % P.length], d = P[(i + 3) % P.length]; x.quadraticCurveTo(a, b, (a + c) / 2, (b + d) / 2); } x.closePath(); x.fill(); x.strokeStyle = G1; x.lineWidth = 5; x.stroke(); } x.setLineDash([22, 20]); x.strokeStyle = RED; x.lineWidth = 8; x.beginPath(); x.moveTo(330, 1010); x.bezierCurveTo(420, 700, 560, 900, 752, 640); x.stroke(); x.setLineDash([]); k.c(330, 1010, 17, null, RED); k.c(752, 640, 17, null, RED); k.t('São Paulo', 390, 1090, 82); k.t('Finland', 600, 860, 82); k.p('Portuguese, English, Finnish and Spanish: I can ask for coffee in four languages.', 94, 1226, 820, 42); }),
   page(6, (x, w, h, k) => { k.t('2024', 90, 200, 150, RED); k.t('Learning the trade', 90, 320, 104); let y = k.p('Software development studies at Omnia, and an internship at Codemenders in Espoo.', 94, 444); k.t('What I did there', 94, y + 70, 78, G1); y += 150; for (const s of ['Front-end SDK features', 'REST APIs', 'Refactoring old code', 'Mocha tests']) { x.strokeStyle = INK; x.lineWidth = 6; x.strokeRect(100, y - 38, 42, 42); k.l(9, G1, 106, y - 20, 122, y - 2, 156, y - 54); k.p(s, 186, y, 700, 48); y += 92; } k.t('all green!', 600, 1210, 92, RED, -.08); }),
-  page(7, (x, w, h, k) => { k.t('2025', 90, 200, 150, RED); k.t('Back to school', 90, 320, 104); k.p('Software engineering at Metropolia in Helsinki. This time I am the one asking questions.', 94, 444); k.tape(500, 730, 190, .03); x.save(); x.translate(500, 940); x.rotate(-.04); x.fillStyle = '#fff'; x.fillRect(-300, -200, 600, 400); x.strokeStyle = '#c9c2ad'; x.lineWidth = 3; x.strokeRect(-300, -200, 600, 400); x.fillStyle = INK; x.textAlign = 'center'; x.font = `400 170px ${PIX}`; x.fillText('4.46', 0, 10); x.font = `400 42px ${HAND}`; x.fillText('average, out of 5', 0, 84); x.fillText('137 of 240 credits', 0, 146); x.restore(); }),
+  page(7, (x, w, h, k) => { k.t('2025', 90, 200, 150, RED); k.t('Back to school', 90, 320, 104); k.p('Software engineering at Metropolia in Helsinki. This time I am the one asking questions.', 94, 444); k.tape(500, 730, 190, .03); x.save(); x.translate(500, 940); x.rotate(-.04); x.fillStyle = '#fff'; x.fillRect(-300, -200, 600, 400); x.strokeStyle = '#c9c2ad'; x.lineWidth = 3; x.strokeRect(-300, -200, 600, 400); x.fillStyle = INK; x.textAlign = 'center'; x.font = `600 135px ${PIX}`; x.fillText('4.46', 0, 10); x.font = `400 42px ${HAND}`; x.fillText('average, out of 5', 0, 84); x.fillText('137 of 240 credits', 0, 146); x.restore(); }),
   page(8, (x, w, h, k) => { k.t('2026', 90, 200, 150, RED); k.t('Building in public', 90, 320, 104); k.p('Three hackathons, an engineering journal, and Twinora: scan a plant room and walk through it in the browser.', 94, 444); const B = (X, Y, s, z, c) => { const a = s * .87, b = s * .5; k.l(8, c, X, Y, X + a, Y - b, X, Y - 2 * b, X - a, Y - b, X, Y); k.l(8, c, X, Y, X, Y - z); k.l(8, c, X + a, Y - b, X + a, Y - b - z); k.l(8, c, X - a, Y - b, X - a, Y - b - z); k.l(8, c, X, Y - z, X + a, Y - b - z, X, Y - 2 * b - z, X - a, Y - b - z, X, Y - z); }; x.strokeStyle = '#14201b33'; x.lineWidth = 3; for (let i = -4; i < 5; i++) { x.beginPath(); x.moveTo(500 + i * 78 - 350, 1010 + i * 45); x.lineTo(500 + i * 78 + 350, 1010 + i * 45 - 404 + 404); } B(360, 1120, 130, 190, INK); B(610, 1190, 100, 110, INK); B(700, 1030, 90, 270, G1); k.t('pump', 800, 800, 74, G1); k.l(5, G1, 800, 806, 740, 840); }),
   page(9, (x, w, h, k) => { k.t('When I’m not coding', 90, 200, 112); k.p('I sew. A pattern is a plan: cut the pieces, join them in the right order, try it on, fix it.', 94, 320); x.save(); x.translate(110, 580); x.scale(2.05, 1.75); const P = new Path2D('M150 34 L128 42 Q116 84 134 122 L142 164 L92 330 Q90 338 98 340 Q200 356 302 340 Q310 338 308 330 L258 164 L266 122 Q284 84 272 42 L250 34 Q236 84 200 84 Q164 84 150 34Z'); x.fillStyle = '#f3e3b6'; x.fill(P); x.strokeStyle = INK; x.lineWidth = 3; x.stroke(P); x.setLineDash([9, 6]); x.strokeStyle = RED; x.lineWidth = 2.4; for (const s of ['M142 158 H258', 'M170 176 Q158 260 146 338', 'M230 176 Q242 260 254 338', 'M200 90 V340']) x.stroke(new Path2D(s)); x.setLineDash([]); x.restore(); k.t('cut 2', 690, 760, 78, BLU); k.t('fold', 556, 1090, 66, BLU, -1.57); }),
   page(10, (x, w, h, k) => { k.t('And I climb.', 90, 200, 130); k.p('Bouldering is debugging with your hands. You fall, look at the wall again, and try another way.', 94, 320); const Hs = [[250, 1200], [420, 1110], [330, 980], [560, 930], [470, 800], [690, 750], [600, 620]]; x.setLineDash([16, 16]); k.l(6, RED, ...Hs.flat()); x.setLineDash([]); Hs.forEach(([X, Y], i) => { x.save(); x.translate(X, Y); x.rotate(i * 1.3); x.fillStyle = [G1, '#f0a23a', BLU, RED][i % 4]; x.beginPath(); x.ellipse(0, 0, 52, 34, 0, 0, 7); x.fill(); x.fillStyle = '#0003'; x.beginPath(); x.ellipse(8, 6, 20, 11, 0, 0, 7); x.fill(); x.restore(); }); k.t('start', 90, 1230, 74); k.t('top!', 690, 610, 90, G1); k.t('fell here', 740, 960, 62, RED, .08); k.l(5, RED, 734, 940, 622, 930); }),
   page(11, (x, w, h, k) => { k.t('Next page:', 100, 300, 130); k.t('your project?', 100, 440, 150, G1); k.p('Tell me what you do and what your website should help with.', 104, 590, 780, 48); k.p('Leave me a voice message on the phone, or write to', 104, 800, 780, 48); x.fillStyle = INK; x.font = `700 50px ${HAND}`; x.fillText(SITE.email, 104, 940); k.t('Luara', 560, 1170, 170, BLU, -.08); }, {plain: 1, bg: '#f7edcb'})
 ];
 
-export async function createDesk({canvas, disks, plans, onPick, onHover, still = false, onProgress = () => {}, onLost = () => {}}) {
-  // when the graphics crash (out of memory), try once more in the lighter mode, then give up and say so
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (LITE) onLost('the graphics ran out of memory'); else { sessionStorage.setItem('desk-lite', '1'); location.reload(); } });
+export async function createDesk({canvas, disks, plans, onPick, onHover, still = false, onProgress = () => {}, onLost = () => {}, onBack = () => {}, day = false}) {
+  // the graphics can be taken away at any time (out of memory, or a phone that puts the browser to sleep). A reload
+  // right after a crash is refused by the browser, so the page asks for a tap instead (desk-hud.js, noDesk)
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); onLost('the graphics ran out of memory'); });
+  canvas.addEventListener('webglcontextrestored', () => onBack());
   // the scene is built in steps, and the page gets a moment to draw the loading bar between them
   let ready = false, steps = 0; const rest = () => new Promise(r => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 60); }), step = () => { onProgress('build', ++steps / 9); return rest(); };
-  const R = new T.WebGLRenderer({canvas, antialias: !PHONE && !LITE, powerPreference: 'high-performance'});
+  const R = new T.WebGLRenderer({canvas, antialias: !PHONE && !LITE, powerPreference: PHONE ? 'default' : 'high-performance'});
   R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.22; R.shadowMap.enabled = !LITE; R.shadowMap.type = T.PCFShadowMap;
-  const S = new T.Scene(); S.background = new T.Color(0x0b1512); S.fog = new T.Fog(0x0b1512, 20, 40);
+  const S = new T.Scene(); S.background = new T.Color(day ? 0xa9bba6 : 0x0b1512); S.fog = new T.Fog(day ? 0xa9bba6 : 0x0b1512, 20, 40);
   const cam = new T.PerspectiveCamera(28, 1, .05, 80), pm = new T.PMREMGenerator(R); const hu = await (await fetch(HDR)).arrayBuffer(), hd = new EXRLoader().parse(hu), ht = new T.DataTexture(hd.data, hd.width, hd.height, hd.format, hd.type); ht.colorSpace = T.LinearSRGBColorSpace; ht.minFilter = ht.magFilter = T.LinearFilter; ht.flipY = false; ht.needsUpdate = true; ht.mapping = T.EquirectangularReflectionMapping; S.environment = pm.fromEquirectangular(ht).texture;
   const sun = new T.DirectionalLight(0xffe9d2, 1); sun.position.set(-4.2, 8.6, 6.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -8, right: 8, top: 8, bottom: -6, near: 1, far: 26}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 5; S.add(sun, sun.target);
   const std = (c, r = .6, m = 0, o = {}) => new T.MeshStandardMaterial({color: c, roughness: r, metalness: m, ...o});
@@ -159,7 +173,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
 
   await step();
   /* wall + desk */
-  const wall = mesh(new T.PlaneGeometry(26, 11.7), std(0xffffff, .74, 0, {map: pic(jPeg, 13.2, 5.94, 1), normalMap: pic(jPegN, 13.2, 5.94)}), 0, 4.6, -2.6); S.add(wall, mesh(new T.PlaneGeometry(26, 11.7), new T.MeshBasicMaterial({color: 0x04110b, transparent: true, opacity: .4, alphaMap: pic(jGrime, 1.6, 1.4), depthWrite: false}), 0, 4.6, -2.592));
+  const wall = mesh(new T.PlaneGeometry(26, 11.7), std(0xffffff, .74, 0, {map: pic(day ? jPegDay : jPeg, 13.2, 5.94, 1), normalMap: pic(jPegN, 13.2, 5.94)}), 0, 4.6, -2.6); S.add(wall, mesh(new T.PlaneGeometry(26, 11.7), new T.MeshBasicMaterial({color: 0x04110b, transparent: true, opacity: day ? .1 : .3, alphaMap: pic(jGrime, 1.6, 1.4), depthWrite: false}), 0, 4.6, -2.592));
   const desk = mesh(rbox(24, .36, 9.6, .07), std(0xffffff, 1, 0, {map: pic(jWood, 2.2, 1.9, 1), normalMap: pic(jWoodN, 2.2, 1.9), roughnessMap: pic(jWoodR, 2.2, 1.9), normalScale: new T.Vector2(.9, .9)}), 0, -.18, 2.2); S.add(desk); // the desk's front, in the same wood, down past the bottom of the view: the hero ends on wood, not in the dark
   const under = mesh(new T.PlaneGeometry(26, 6), std(0xb8b8b8, 1, 0, {map: pic(jWood, 2.2, .55, 1), normalMap: pic(jWoodN, 2.2, .55)}), 0, -3.3, 6.6); S.add(under);
 
@@ -256,8 +270,8 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
     const g = new T.Group(), body = std(d.color, .55, .15, {roughnessMap: scuff}), shell = std(0x222528, .5, .4);
     g.add(mesh(rbox(1.08, 1.12, .1, .045, 4), shell), mesh(rbox(1.095, .2, .112, .03), body, 0, .33, 0), mesh(rbox(.5, .05, .06, .012), std(0x101214, .5), -.12, .575, 0)); for (let i = 0; i < 9; i++) g.add(mesh(new T.BoxGeometry(.026, .046, .064), M.amber, -.32 + i * .05, .58, 0));
     for (const [x, y] of [[-.47, -.5], [.47, -.5], [-.47, .5], [.47, .5]]) g.add(mesh(cyl(.022, .012, 12), M.steel, x, y, .05, Math.PI / 2)); g.add(mesh(new T.PlaneGeometry(.5, .13), new T.MeshBasicMaterial({transparent: true, map: tex(400, 104, x => { x.fillStyle = '#f3efe6'; x.font = `650 74px ${SANS}`; x.fillText('SSD', 6, 78); })}), -.24, .33, .0575));
-    const lt = tex(640, 480, (x, w, h) => { x.fillStyle = '#fbf8ef'; x.beginPath(); x.roundRect(0, 0, w, h, 20); x.fill(); x.save(); x.clip(); x.fillStyle = d.css; x.fillRect(0, 0, w, 104); x.restore(); x.fillStyle = '#fff'; x.font = '700 80px Barlow'; x.letterSpacing = '4px'; x.fillText(d.kind, 24, 80); x.letterSpacing = '0px';
-      x.fillStyle = '#080c0a'; let z = 210; do x.font = `700 ${z--}px Barlow`; while (x.measureText(d.short).width > w - 44); x.save(); x.translate(22, 300); x.scale(1, 1.28); x.fillText(d.short, 0, 0); x.restore(); x.font = '700 86px Barlow'; x.fillStyle = '#33413a'; x.fillText(d.town, 24, 432); }); lt.anisotropy = 16;
+    const lt = tex(640, 480, (x, w, h) => { x.fillStyle = '#fbf8ef'; x.beginPath(); x.roundRect(0, 0, w, h, 20); x.fill(); x.save(); x.clip(); x.fillStyle = d.css; x.fillRect(0, 0, w, 104); x.restore(); x.fillStyle = '#fff'; x.font = '700 80px "Barlow Condensed"'; x.letterSpacing = '4px'; x.fillText(d.kind, 24, 80); x.letterSpacing = '0px';
+      x.fillStyle = '#080c0a'; let z = 210; do x.font = `700 ${z--}px "Barlow Condensed"`; while (x.measureText(d.short).width > w - 44); x.save(); x.translate(22, 300); x.scale(1, 1.28); x.fillText(d.short, 0, 0); x.restore(); x.font = '700 86px "Barlow Condensed"'; x.fillStyle = '#33413a'; x.fillText(d.town, 24, 432); }); lt.anisotropy = 16;
     g.add(mesh(new T.PlaneGeometry(1.02, .765), std(0xffffff, .8, 0, {map: lt, transparent: true, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .16}), 0, -.158, .053));
     const q = add('disk:' + d.id, g, {label: d.name, disk: i, t: 0}); q.home = [-1.26 + i * 1.26, .9, .05];
   });
@@ -285,7 +299,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
   const PW = 1.56, PH = 2.13;
   { const g = new T.Group(), t = tex(1400, 1912, (x, w, h) => {
       // a printed service sheet: two blocks of green ink on cream paper, khaki and yellow lettering, line drawing
-      const GR = '#0b3f2b', K = '#12382a', K2 = '#4c5f50', CR = '#f1ead6', KH = '#cfc198', Y = '#f4c21f', F = 'Barlow'; let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+      const GR = '#0b3f2b', K = '#12382a', K2 = '#4c5f50', CR = '#f1ead6', KH = '#cfc198', Y = '#f4c21f', F = '"Barlow Condensed"'; let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
       const tx = (s, X, Y0, px, wt = 500, c = K, max = 9e3, al = 'left', fam = F) => { x.textAlign = al; x.fillStyle = c; do x.font = `${wt} ${px--}px ${fam}`; while (x.measureText(s).width > max); x.fillText(s, X, Y0); const q = x.measureText(s).width; x.textAlign = 'left'; return q; };
       const ln = (W0, c, ...p) => { x.strokeStyle = c; x.lineWidth = W0; x.beginPath(); for (let i = 0; i < p.length; i += 2) i ? x.lineTo(p[i], p[i + 1]) : x.moveTo(p[0], p[1]); x.stroke(); };
       x.fillStyle = CR; x.fillRect(0, 0, w, h); x.lineJoin = x.lineCap = 'round';
@@ -390,7 +404,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
 
   /* ---------- state ---------- */
   let W = 1, H = 1, tall = false, t = 0, last = 0, raf = 0, run = true, intro = still ? 1 : 0, fly = 0, flyTo = 0, flyRes = null, tgt = null, full = false, pan = -1, panV = -1, lift = 0, liftTo = 0, swing = 0, swV = 0, lit = 1, litV = still ? 1 : 0, hot = null, mx = 0, my = 0, px = 0, py = 0, playing = false, level = () => 0, inD = null, ring = 0, sew = 0, msg = null, msgT = 0;
-  let slow = 0, fN = 0, fT = 0; if (matchMedia('(pointer:coarse)').matches) for (const l of [sun, spot]) l.shadow.mapSize.set(1024, 1024);
+  let slow = 0, fN = 0, fT = 0; if (matchMedia('(pointer:coarse)').matches) for (const l of [sun, spot]) l.shadow.mapSize.set(768, 768);
   const camP = new T.Vector3(), camL = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), QI = new T.Quaternion(), QL = new T.Quaternion().setFromEuler(new T.Euler(-LA, 0, 0)), tan = Math.tan(14 * Math.PI / 180);
   function size() {
     W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; tall = W / H < 1.05; layNotes(tall); R.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, [tall ? 1.75 : 2, 1.35, 1][slow], PHONE ? 1.5 : 2)); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
@@ -399,6 +413,8 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
     desk.position.z = tall ? 2.2 : W / H > 2 ? -1.95 : -1.05; under.position.z = desk.position.z + 4.81; LG.position.set(0, tall ? 5.9 : 4.83, tall ? .9 : .3); draw(0);
   }
   /* the desktop as seen from the desk; the live one is HTML laid over the glass */
+  // evening: the lamp lights the desk. Day: daylight from the side, and the lamp is hardly noticed
+  const DL = day ? {base: 1.2, sun: 1.5, lamp: .22, glow: .3, env0: .5, env: .42} : {base: .25, sun: 1.75, lamp: 1.12, glow: 1, env0: .16, env: .46};
   let icons = []; const wpI = new Image(); wpI.onload = () => { paint(); draw(0); }; wpI.src = WP;
   function paint() {
     const x = sc.getContext('2d'), w = 1024, h = 648; if (wpI.complete) x.drawImage(wpI, 0, 0, w, h); else { x.fillStyle = '#12263f'; x.fillRect(0, 0, w, h); }
@@ -413,7 +429,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
   function frame(dt) {
     t += dt; intro = Math.min(1, intro + dt / 2.1); px += (mx - px) * Math.min(1, dt * 3); py += (my - py) * Math.min(1, dt * 3);
     litV += (lit * (intro > .16 && (intro > .3 || Math.sin(intro * 190) > 0) ? 1 : 0) - litV) * Math.min(1, dt * 14);
-    sun.intensity = .1 + (tall ? 1.6 : 1.15) * litV; pool.intensity = (tall ? 32 : 24) * litV; ll.intensity = 7 * litV; spot.intensity = 58 * litV; inShade.emissiveIntensity = 1.1 * litV; flare.material.opacity = .8 * litV; gl.forEach(p => p.intensity = 5 - 3.4 * litV); S.environmentIntensity = .1 + .32 * litV; bulb.material.color.setRGB(.12 + .95 * litV, .1 + .82 * litV, .08 + .6 * litV); sl.intensity = 2 + 5 * (1 - litV);
+    sun.intensity = DL.base + DL.sun * (tall ? 1.35 : 1) * litV; pool.intensity = (tall ? 32 : 24) * DL.lamp * litV; ll.intensity = 7 * DL.lamp * litV; spot.intensity = 58 * DL.lamp * litV; inShade.emissiveIntensity = 1.1 * litV; flare.material.opacity = .8 * litV; gl.forEach(p => p.intensity = (5 - 3.4 * litV) * DL.glow); S.environmentIntensity = DL.env0 + DL.env * litV; bulb.material.color.setRGB(.12 + .95 * litV, .1 + .82 * litV, .08 + .6 * litV); sl.intensity = 2 + 5 * (1 - litV);
     // camera: the home view, and a straight-on view of whatever is opened
     if (fly !== flyTo) { fly = still ? flyTo : clamp(fly + Math.sign(flyTo - fly) * dt / 1.15); if (Math.abs(fly - flyTo) < .001) { fly = flyTo; if (!fly) tgt = null; const r = flyRes; flyRes = null; r && r(); } }
     panV += (pan - panV) * Math.min(1, dt * 5); const f = ss(fly), i = 1 - (1 - intro) ** 3, free = 1 - f; A.copy(camP); if (!still) { A.x += px * .55 * free; A.y -= py * .28 * free; } A.lerp(va.copy(camL).multiplyScalar(-1).add(camP).multiplyScalar(1.22).add(camL), 1 - i);
