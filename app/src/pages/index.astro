@@ -46,7 +46,7 @@ const latestPosts = posts.slice(0, 4).map(toPostSummary);
   wide
   description="My Workstation, by Luara Silva: explore my desk in 3D, my projects and my articles. Full-stack systems, local AI, industrial digital twins and automation."
 >
-  <DeskHero />
+  <DeskHero client:load />
   <TechStrap />
   <div class="page-shell home-sections">
     <WorkAndWriting projects={featured} posts={latestPosts} />
