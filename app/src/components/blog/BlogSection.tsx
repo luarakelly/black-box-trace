@@ -145,6 +145,7 @@ export function BlogSection({ posts, projects = [] }: Props) {
 
         {page.totalPages > 1 && (
           <Pagination
+            className="pager"
             currentPage={page.page}
             hasPrevious={page.hasPrevious}
             hasNext={page.hasNext}

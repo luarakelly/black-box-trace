@@ -13,9 +13,11 @@ const TECH = [
 export function TechStrap() {
   return (
     <Section className="tech" aria-labelledby="tech-tools">
-      <Text as="h2" id="tech-tools" className="page-shell section-heading">
-        Tech &amp; Tools
-      </Text>
+      <div className="page-shell">
+        <Text as="h2" id="tech-tools" className="section-heading">
+          Tech &amp; Tools
+        </Text>
+      </div>
       <div className="strap">
         <div className="strap-roll" data-strap>
           <ul>

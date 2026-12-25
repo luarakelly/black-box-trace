@@ -105,6 +105,21 @@ body::before {
     linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28));
 }
 
+/* Text straight on the wall sits on a patch of the same board without holes, faded at its edges, so no hole
+   shows through the letters (public/wall-plain.webp and wall-day-plain.webp: the wall tiles, holes painted out) */
+:is(.section-heading, .page-title, .pf-name, .hello-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager) {
+  position: relative; isolation: isolate; width: fit-content;
+}
+:is(.section-heading, .page-title, .pf-name, .hello-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before {
+  content: ""; position: absolute; z-index: -1; inset: -0.2em -0.55em; pointer-events: none;
+  background: var(--wall) url("/wall-plain.webp") center / 200px 200px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
+  mask-composite: intersect;
+}
+[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .hello-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background-image: url("/wall-day-plain.webp"); }
+
 /* a panel hung on the wall */
 .sheet {
   background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
