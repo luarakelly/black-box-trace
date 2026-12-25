@@ -3,21 +3,21 @@ import { ArrowRight, Download } from "lucide-react";
 import { SITE } from "../../lib/site";
 
 /**
- * The hero's introduction, in the look of the portfolio page's top (portfolio/PortfolioTop): my name, what I do in
- * one sentence, a door each for clients and recruiters, and my laptop under the lamp.
+ * The hero's introduction, the same as the portfolio page's top (portfolio/PortfolioTop, the pf- classes): my
+ * name, what I do in one sentence, a door each for clients and recruiters, and the lamp over my laptop on a
+ * shelf. global.css (.hello) keeps it clear of the bar under the pictures.
  */
 export function Hello({ on }: { on: boolean }) {
   return (
     <div className="hero-view hello" data-on={on || undefined} aria-hidden={!on}>
-      <span className="hello-table" aria-hidden="true" />
-      <div className="hello-in page-shell">
-        <div className="hello-copy">
+      <div className="hello-in pf-top page-shell">
+        <div className="pf-top-copy">
           <p className="tape text-sm">Open to work</p>
-          <p className="hello-name">{SITE.owner}</p>
-          <p className="hello-note">
+          <p className="pf-name">{SITE.owner}</p>
+          <p className="pf-lead text-body">
             Full-stack developer in Helsinki. I build websites, business tools and AI features that people find easy to use.
           </p>
-          <div className="hello-doors">
+          <div className="pf-doors">
             <a className="pf-note" href="/portfolio#services" data-tone="yellow">
               <b>I need something built</b>
               <span>What I can help with, and what it costs</span>
@@ -33,9 +33,10 @@ export function Hello({ on }: { on: boolean }) {
             <Download size={18} aria-hidden="true" /> Download CV
           </a>
         </div>
-        <div className="hello-scene" aria-hidden="true">
-          <img className="hello-lamp" src="/desk/items/lamp.webp" alt="" width={516} height={566} loading="lazy" />
-          <img className="hello-laptop" src="/desk/items/laptop.webp" alt="" width={1311} height={743} loading="lazy" />
+        <div className="pf-scene" aria-hidden="true">
+          <img className="pf-lamp" src="/desk/items/lamp.webp" alt="" width={516} height={566} loading="lazy" />
+          <img className="pf-laptop" src="/desk/items/laptop.webp" alt="" width={1311} height={743} loading="lazy" />
+          <span className="shelf" />
         </div>
       </div>
     </div>
