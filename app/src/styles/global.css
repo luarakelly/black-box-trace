@@ -456,7 +456,7 @@ code {
 .desk-hero { overflow: hidden; }
 .hero-view { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
 .hero-view[data-on] { opacity: 1; }
-.hero-view picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.hero-view picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
 .hero-view picture { position: absolute; inset: 0; }
 .hero-day, [data-theme="light"] .hero-evening { display: none; }
 [data-theme="light"] .hero-day { display: block; }
