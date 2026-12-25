@@ -9,27 +9,26 @@ import { TOUR } from "../../lib/tour";
 
 import { Hello } from "./Hello";
 
-// the introduction first, then the whole desk, then the tour's stops. Each caption is one line: the name and More
+// the introduction first, then the tour's stops. Each caption is one line: the name and More
 // (the tour's sentences are for the 3D desk's tour bar)
 // About me has no picture of its own here: the introduction is about me, so its More goes there
 const [HELLO, ...STOPS] = TOUR;
 const ABOUT = STOPS.find((s) => s.id === "about")!;
 const SLIDES = [
   { ...HELLO, href: ABOUT.href },
-  { id: "desk", name: "My desk", href: "/portfolio" },
   ...STOPS.filter((s) => s !== ABOUT),
 ];
 const seconds = (id: string) => (id === "hello" ? 8 : 6); // the introduction has more to read
 
-/** One view of the desk, by day and in the evening: global.css shows the one of the current theme. The first one
- * is what everyone sees first, so it loads straight away; the others only when they are next. */
-function View({ id, on, first }: { id: string; on: boolean; first: boolean }) {
+/** One view of the desk, by day and in the evening: global.css shows the one of the current theme. Each loads only
+ * when it is next: the introduction is what everyone sees first. */
+function View({ id, on }: { id: string; on: boolean }) {
   return (
     <div className="hero-view" data-on={on || undefined} aria-hidden="true">
       {(["evening", "day"] as const).map((time) => (
         <picture key={time} className={`hero-${time}`}>
           <source media="(max-aspect-ratio: 1/1)" srcSet={`/desk/views/${time}-${id}-tall.webp`} />
-          <img src={`/desk/views/${time}-${id}.webp`} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} decoding="async" />
+          <img src={`/desk/views/${time}-${id}.webp`} alt="" loading="lazy" decoding="async" />
         </picture>
       ))}
     </div>
@@ -115,7 +114,7 @@ export function DeskHero() {
       }}
     >
       {title}
-      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} first={s.id === "desk"} />))}
+      {SLIDES.map((s, i) => i <= seen + 1 && (s.id === "hello" ? <Hello key={s.id} on={i === at} /> : <View key={s.id} id={s.id} on={i === at} />))}
 
       <div className="hero-dock">
         <div className="hero-bar" onPointerEnter={() => setRest(true)} onPointerLeave={() => setRest(false)}>
