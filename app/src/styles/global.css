@@ -1,7 +1,6 @@
 
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource/jersey-20/latin-400.css";
 
 /* =========================================================
    DESIGN TOKENS
@@ -10,9 +9,9 @@
 
 :root {
   /* Fonts */
-  /* Jersey 20 for the site name and the big headings, as on the desk; Geist Mono for navigation, labels,
-     dates and code; Geist Sans for anything read as a sentence or more: .text-body and article text */
-  --font-display: "Jersey 20", "Geist Mono Variable", ui-monospace, monospace;
+  /* Geist Mono for the site name, titles, navigation, labels, dates and code; Geist Sans for anything read as a
+     sentence or more: .text-body and article text */
+  --font-display: var(--font-mono);
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --font-sans: "Geist Variable", system-ui, sans-serif;
 
@@ -20,18 +19,18 @@
 
   /* The page is the workshop's green pegboard; what is read sits on panels hung on it. These colours are
      for text straight on the wall and for the dark panels */
-  --wall: #253226;
-  --background: #12211a;
-  --surface: #12211a;
-  --surface-solid: #182b22;
-  --surface-hover: #1f372b;
-  --border: #315143;
+  --wall: #2f4d39;
+  --background: #1a3026;
+  --surface: #1a3026;
+  --surface-solid: #213a2e;
+  --surface-hover: #294638;
+  --border: #3f6452;
   /* the colour intrinsic-ui's reset and .border* classes use */
   --border-color: var(--border);
   --foreground: #f5f1e6;
-  --foreground-muted: #bccbc0;
-  --accent: #6fdcae;
-  --accent-hover: #93e8c4;
+  --foreground-muted: #cddad0;
+  --accent: #7fe3b8;
+  --accent-hover: #a5eecf;
   /* the green of the test tubes on the desk: the strap and the main buttons */
   --tube: #2f7a60;
   --tube-hover: #3a9073;
@@ -46,8 +45,18 @@
   color-scheme: dark;
 }
 
-/* Light theme (data-theme on <html>, set by the theme toggle): the same green wall, with paper panels.
-   The panels carry their own colours; text straight on the wall keeps the light ones above */
+/* Light theme (data-theme on <html>, set by the theme toggle): the workshop by day. The wall is the same
+   pegboard in pale green, text on it is dark, and the panels are paper */
+:root[data-theme="light"] {
+  --wall: #bbccb2;
+  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6; --border: #a9b89f;
+  --foreground: #17231b; --foreground-muted: #35463a; --accent: #1c5842; --accent-hover: #23664e; --danger: #9d2018;
+  --shadow-card: 0 14px 24px -10px rgba(30, 50, 34, 0.45), 0 2px 5px rgba(30, 50, 34, 0.25);
+  --scrollbar-thumb: #8fa388; --scrollbar-thumb-hover: #768b70;
+  color-scheme: light;
+}
+:root[data-theme="light"] body { background-image: url("/wall-day.webp"); }
+:root[data-theme="light"] body::before { background: radial-gradient(70rem 44rem at 15% -8rem, rgba(255, 252, 235, 0.5), transparent 70%); }
 :root[data-theme="light"] :is(
   .sheet, .project-card, .project-modal, .install-banner, .site-header, .site-footer,
   .listing-columns > aside, .project-filter-list
@@ -95,6 +104,21 @@ body::before {
     radial-gradient(60rem 40rem at 50% -8rem, rgba(255, 214, 150, 0.13), transparent 70%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.28));
 }
+
+/* Text straight on the wall sits on a patch of the same board without holes, faded at its edges, so no hole
+   shows through the letters (public/wall-plain.webp and wall-day-plain.webp: the wall tiles, holes painted out) */
+:is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager) {
+  position: relative; isolation: isolate; width: fit-content;
+}
+:is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before {
+  content: ""; position: absolute; z-index: -1; inset: -0.2em -0.55em; pointer-events: none;
+  background: var(--wall) url("/wall-plain.webp") center / 200px 200px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
+  mask-composite: intersect;
+}
+[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background-image: url("/wall-day-plain.webp"); }
 
 /* a panel hung on the wall */
 .sheet {
@@ -340,10 +364,10 @@ code {
 .nowrap { white-space: nowrap; }
 
 
-.brand-name { font-family: var(--font-display); font-size: 1.75rem; line-height: 1; white-space: nowrap; }
-.brand-by { color: var(--foreground-muted); }
+.brand-name { font-family: var(--font-display); letter-spacing: -0.035em; font-weight: 600; font-size: 1.33rem; line-height: 1.12; white-space: nowrap; }
+.brand-by { color: var(--foreground-muted); font-size: 0.95rem; font-weight: 500; }
 /* phones: the name under the title */
-@media (max-width: 28rem) { .brand-name { font-size: 1.5rem; } .brand-by { display: block; font-size: 1.1rem; } }
+@media (max-width: 28rem) { .brand-name { font-size: 1.2rem; } .brand-by { display: block; font-size: 0.92rem; } }
 
 .nav-link { position: relative; color: var(--foreground-muted); }
 .nav-link:hover { color: var(--foreground); }
@@ -420,14 +444,89 @@ code {
 ========================================================= */
 .home-lead { font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); }
 
-/* the desk fills the first screen, leaving the strap's heading in sight under it */
 /* The home page is three screen-high sections (the desk, the work, Let's Connect) with two shorter banners
    between them (the strap, the install banner). The desk fills the screen under the header and ends on the
    desk's wooden front, straight onto the wall. */
 :root { --header-h: 4.25rem; }
 .site-header { min-height: var(--header-h); }
 .desk-hero { position: relative; height: calc(100svh - var(--header-h)); min-height: 26rem; background: #0c1712; }
-.desk-hero iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* the hero's pictures: they fade into each other and move in slowly, like the tour's camera */
+.desk-hero { overflow: hidden; }
+.hero-view { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
+.hero-view[data-on] { opacity: 1; }
+.hero-view picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
+.hero-view picture { position: absolute; inset: 0; }
+.hero-day, [data-theme="light"] .hero-evening { display: none; }
+[data-theme="light"] .hero-day { display: block; }
+.motion .hero-view[data-on] picture img { animation: near 7.5s ease-out both; }
+@keyframes near { from { transform: scale(1); } to { transform: scale(1.045); } }
+
+/* the introduction: the portfolio page's top (the pf- classes) on the wall, kept clear of the bar under the
+   pictures (--dock): the name, the spacing, the lamp and the laptop shrink with the screen's height */
+.hello { --dock: 6.25rem; background: var(--wall) url("/wall.webp") center top / 200px 200px; visibility: hidden; transition: opacity 900ms ease, visibility 0s 900ms; }
+[data-theme="light"] .hello { background-image: url("/wall-day.webp"); }
+.hello[data-on] { visibility: visible; transition: opacity 900ms ease; }
+.hello.hero-view .hello-in { position: absolute; inset: 0; min-height: 0; flex-wrap: nowrap; padding-block: clamp(0.75rem, 3svh, 2rem) var(--dock); }
+.hello.hero-view .pf-doors { display: flex; flex-wrap: wrap; gap: var(--space-4, 1rem); }
+.hello.hero-view .pf-name { font-size: min(clamp(2.6rem, 2rem + 3.3vw, 4.6rem), 9svh); margin-top: min(0.9rem, 1.3svh); }
+.hello.hero-view .pf-lead { font-size: min(clamp(1.05rem, 1rem + 0.4vw, 1.3rem), 2.5svh); margin-block: min(0.9rem, 1.4svh) min(1.4rem, 2.2svh); padding-block: min(0.8rem, 1.4svh); }
+.hello.hero-view .pf-doors { margin-bottom: min(1.4rem, 2.2svh); }
+.hello.hero-view .pf-doors .pf-note { padding-top: min(1rem, 1.6svh); padding-bottom: min(2.2rem, 4svh); }
+.hello.hero-view .pf-lamp { width: min(38%, 22svh); margin-top: 0; }
+.hello.hero-view .pf-laptop { width: min(94%, 70svh); }
+@media (max-height: 40rem) { .hello.hero-view .pf-cv { display: none; } } /* it is in the header too */
+.motion .hello[data-on] :is(.tape, .pf-name, .pf-lead, .pf-cv) { animation: line-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 150ms + 200ms) backwards; }
+.hello.hero-view .pf-name { --i: 1; } .hello.hero-view .pf-lead { --i: 2; } .hello.hero-view .pf-cv { --i: 5; }
+.motion .hello[data-on] .pf-note { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) 700ms backwards; } .motion .hello[data-on] .pf-note + .pf-note { animation-delay: 850ms; }
+.motion .hello[data-on] .pf-lamp { animation: sway 2.6s ease-in-out 300ms; }
+@keyframes line-in { from { opacity: 0; transform: translateX(-3rem); } to { transform: none; } }
+/* tall screens and phones: the words over the laptop on its shelf, without the lamp */
+@media (max-aspect-ratio: 1/1), (max-width: 56rem) {
+  .hello { --dock: 8.75rem; }
+  .hello.hero-view .hello-in { flex-direction: column; align-items: stretch; gap: 0.5rem; padding-top: 1rem; }
+  .hello.hero-view .pf-top-copy { flex: none; }
+  .hello.hero-view .pf-name { font-size: clamp(2.3rem, min(12vw, 7.5svh), 4.6rem); }
+  .hello.hero-view .pf-lead { font-size: clamp(0.98rem, 2.5vw, 1.25rem); padding: 0.6rem 0.85rem; line-height: 1.42; }
+  .hello.hero-view .pf-doors { gap: 0.75rem; flex-wrap: nowrap; } .hello.hero-view .pf-doors .pf-note { flex: 1 1 0; min-width: 0; padding: 0.7rem 0.75rem 0.75rem; font-size: 0.9rem; }
+  .hello.hero-view .pf-doors .pf-note b { font-size: 1.02rem; } .hello.hero-view .pf-doors .pf-note svg { display: none; }
+  .hello.hero-view .pf-cv, .hello.hero-view .pf-lamp { display: none; }
+  .hello.hero-view .pf-scene { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .hello.hero-view .pf-laptop { flex: 0 1 auto; min-height: 0; width: min(88%, 30rem); object-fit: contain; object-position: bottom; margin-bottom: -1.1rem; }
+  .hello.hero-view .pf-scene .shelf { flex: none; width: min(96%, 33rem); }
+}
+/* small phones: the laptop and the notes' second line give way */
+@media (max-width: 40rem) and (max-height: 41rem) { .hello.hero-view .pf-scene, .hello.hero-view .pf-doors .pf-note span { display: none; } }
+
+/* under the pictures: the dots and More in the middle of where the bar was, and Try the 3D version beside them */
+.hero-dock { position: absolute; left: 0; right: 0; bottom: 1.25rem; padding-inline: 1rem; display: grid; grid-template-columns: minmax(0, 38rem) auto; gap: 0.75rem; justify-content: center; align-items: center; }
+.hero-bar { justify-self: center; display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.95rem; background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.hero-3d:focus-visible, .hero-side:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
+.hero-more { color: #1c5842; font: 650 0.95rem/1.35 var(--font-sans); letter-spacing: normal; text-decoration: underline; text-underline-offset: 3px; }
+.hero-dots { display: inline-flex; gap: 0.3rem; } .hero-dots i { width: 0.5rem; height: 0.5rem; background: #bdb59f; } .hero-dots i[data-on] { background: var(--tube); }
+
+/* the arrows on the sides: they show while the pointer moves, and the one to the right calls until it is pressed */
+.hero-side { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; top: 50%; translate: 0 -50%; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+.hero-side:hover { background: #e2dcc9; }
+.hero-prev { left: 1rem; } .hero-next { right: 1rem; }
+.desk-hero[data-awake] .hero-side, .hero-side:focus-visible, .hero-side[data-call] { opacity: 1; pointer-events: auto; }
+.hero-side[data-call] { background: var(--tube); color: var(--paper); }
+.motion .hero-side[data-call] { animation: call 1.6s ease-in-out infinite; }
+@keyframes call { 0%, 100% { scale: 1; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(63, 160, 120, 0.6); } 50% { scale: 1.08; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 0 14px rgba(63, 160, 120, 0); } }
+
+/* a click on the picture paused or played: the sign pulses in the middle and goes */
+.hero-blink { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 5.5rem; height: 5.5rem; display: grid; place-items: center; border-radius: 50%; background: rgba(12, 23, 18, 0.62); color: #f3efe2; pointer-events: none; animation: blink 800ms ease-out forwards; }
+.motion .hero-blink { animation-name: blink-grow; }
+@keyframes blink { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes blink-grow { 0% { opacity: 0; scale: 0.7; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.35; } }
+.hero-3d { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper); border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.hero-3d { padding: 0 1.4rem; min-height: 3.4rem; } .hero-3d:hover { background: var(--tube-hover); }
+@media (max-width: 40rem) {
+  .hero-dock { grid-template-columns: minmax(0, 1fr); bottom: 0.9rem; padding-inline: 0.65rem; }
+  .hero-3d { min-height: 3rem; }
+  .hero-side { width: 2.9rem; height: 2.9rem; } .hero-prev { left: 0.5rem; } .hero-next { right: 0.5rem; }
+}
+
 
 /* Tech & Tools: a woven strap over the wall, stitched along both edges */
 .tech { padding-block: 1.5rem 0; }
@@ -443,7 +542,7 @@ code {
 .strap-roll { display: flex; width: max-content; animation: strap 60s linear infinite; }
 .strap:hover .strap-roll { animation-play-state: paused; }
 .strap ul { display: flex; flex: none; margin: 0; padding: clamp(1.4rem, 2.4vw, 2.2rem) 0; list-style: none; }
-.strap li { font: 400 clamp(2.6rem, 5.6vw, 5.5rem) / 0.85 var(--font-display); white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
+.strap li { font: 600 clamp(1.976rem, 4.256vw, 4.18rem)/1.12 var(--font-display); letter-spacing: -0.035em; white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
 @keyframes strap { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .strap-roll { animation: none; width: auto; }
@@ -455,7 +554,7 @@ code {
 .work-writing { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 
 /* every section title on the home page has the same size */
-.section-heading, .home-h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3.2rem); font-weight: 400; line-height: 1; }
+.section-heading, .home-h2 { font-family: var(--font-display); letter-spacing: -0.035em; font-size: clamp(1.672rem, 1.368rem + 1.216vw, 2.432rem); font-weight: 600; line-height: 1.12; }
 /* a text link (Button as="a"): no touch-size min-height, so it sits in the text like before */
 .arrow-link {
   display: inline-flex; align-items: center; gap: 0.35rem; color: var(--accent); min-height: 0;
@@ -568,7 +667,9 @@ code {
 /* Let's Connect: the photo on a shelf and the form, side by side when both fit */
 .connect { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 2rem; }
 .connect-head { margin-bottom: 1.75rem; }
-.connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; }
+/* the title sits in the room over the photo, level with the top of the form */
+.connect-title { align-self: stretch; }
 /* the photo is only as tall as the screen leaves room for, beside the title; the shelf is a little wider
    than my arms, the same on both sides */
 .connect-pic { display: block; width: fit-content; max-width: 100%; }
@@ -682,8 +783,8 @@ code {
 /* the big title at the top of a page */
 .page-intro-copy { container-type: inline-size; }
 .page-title {
-  font-family: var(--font-display); font-size: min(clamp(3rem, 2rem + 4.5vw, 5.5rem), 100cqi / 6.5);
-  line-height: 0.95; font-weight: 400;
+  font-family: var(--font-display); letter-spacing: -0.035em; font-size: min(clamp(2.28rem, 1.52rem + 3.42vw, 4.18rem), 100cqi / 7.4);
+  line-height: 1.12; font-weight: 600;
 }
 
 /* the sidebar's chip lists (tags, tech): they wrap up to three rows, then scroll sideways (Sidebar.tsx
@@ -716,7 +817,7 @@ code {
   background: var(--tube); color: var(--paper); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
 }
 .install-copy { flex: 1 1 22rem; min-width: 0; }
-.install-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 1.5rem + 1vw, 2.4rem); font-weight: 400; line-height: 1; }
+.install-title { margin: 0; font-family: var(--font-display); letter-spacing: -0.035em; font-size: clamp(1.368rem, 1.14rem + 0.76vw, 1.824rem); font-weight: 600; line-height: 1.12; }
 .install-notes { margin: 0; color: var(--accent); }
 .install-action { flex: 0 1 auto; align-items: flex-start; max-width: 22rem; }
 .install-help { margin: 0; color: var(--foreground-muted); line-height: 1.5; }
@@ -740,13 +841,106 @@ a.tape:hover { background: #f3ecd8; }
 .article-grid.sheet { padding: clamp(1.25rem, 3.5vw, 3rem) clamp(1.1rem, 3vw, 2.5rem); }
 
 /* =========================================================
+   PORTFOLIO: the simple version of the desk
+========================================================= */
+.pf-section { padding-block: 3rem; scroll-margin-top: var(--header-h); }
+.pf-gap { margin-top: 3.5rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+.pf ul, .pf ol { margin: 0; padding: 0; list-style: none; }
+.pf-top { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: center; padding-block: 2.5rem 3rem; }
+.pf-top-copy { flex: 1 1 26rem; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.pf-name { font: 600 clamp(3.04rem, 2.28rem + 3.8vw, 5.32rem)/1.12 var(--font-display); letter-spacing: -0.035em; margin-top: 1rem; }
+.pf-lead { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.5; max-width: 36ch; margin: 1rem 0 1.6rem; text-wrap: pretty; }
+.pf-top .pf-lead { padding: 0.9rem 1.15rem; background: var(--paper); color: #1f1c17; box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4); }
+.pf-doors { width: 100%; margin-bottom: 1.6rem; }
+.pf-doors .pf-note { flex: 1 1 13rem; position: relative; padding-bottom: 2.4rem; }
+.pf-doors .pf-note svg { position: absolute; right: 0.9rem; bottom: 0.8rem; }
+.pf-cv { gap: 0.55rem; padding-inline: 1.3rem; border-radius: 0.5rem; }
+.pf-scene { flex: 1 1 28rem; min-width: 0; display: grid; justify-items: center; align-self: stretch; align-content: end; position: relative; }
+.pf-scene img { height: auto; }
+.pf-lamp { width: 38%; margin-top: -2.5rem; margin-bottom: 6%; transform-origin: 50% 0; }
+.pf-laptop { width: 94%; margin-bottom: -5.5%; position: relative; z-index: 5; }
+.pf-scene .shelf, .pf-items .shelf { width: 100%; }
+/* side by side, the whole top fits in the screen under the header: the name, the spacing, the lamp and the
+   laptop grow and shrink with the screen's height too */
+@media (min-width: 56rem) {
+  .pf-top { min-height: calc(100svh - var(--header-h)); flex-wrap: nowrap; padding-block: clamp(1.25rem, 4svh, 2.5rem); }
+  .pf-top .tape { margin-top: 0.4rem; }
+  .pf-name { font-size: min(clamp(3.04rem, 2.28rem + 3.8vw, 5.32rem), 10.5svh); margin-top: min(1rem, 1.5svh); }
+  .pf-top .pf-lead { font-size: min(clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem), 2.75svh); margin-block: min(1rem, 1.6svh) min(1.6rem, 2.6svh); padding-block: min(0.9rem, 1.6svh); }
+  .pf-doors { margin-bottom: min(1.6rem, 2.6svh); }
+  .pf-doors .pf-note { padding-top: min(1.1rem, 1.8svh); padding-bottom: min(2.4rem, 4.6svh); }
+  .pf-lamp { width: min(38%, 26svh); margin-top: 0; }
+  .pf-laptop { width: min(94%, 82svh); }
+}
+
+/* sticky notes, in the colours of the ones over the desk */
+.pf-note {
+  --note: #ecd97f; display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.15rem 1.2rem; color: #2a2618; rotate: -0.8deg;
+  background: linear-gradient(178deg, rgba(0, 0, 0, 0.08), transparent 16%), var(--note);
+  border-radius: 1px 1px 14px 2px / 1px 1px 5px 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 12px 14px -8px rgba(0, 0, 0, 0.5);
+  font: 500 1rem/1.45 var(--font-sans); transition: rotate 250ms ease, translate 250ms ease;
+}
+.pf-note:nth-child(even) { rotate: 0.9deg; }
+.pf-note[data-tone="green"] { --note: #bcd3ac; } .pf-note[data-tone="blue"] { --note: #b3d0da; }
+.pf-note[data-tone="orange"] { --note: #efbf92; } .pf-note[data-tone="purple"] { --note: #d2b7de; }
+.pf-note b { font: 600 1.254rem/1.12 var(--font-display); letter-spacing: -0.035em; }
+a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
+.pf-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
+.pf-steps { counter-reset: step; } .pf-steps .pf-note::before { counter-increment: step; content: "0" counter(step); font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; color: #a8380f; }
+
+/* Selected work: each card as wide as a featured card on the home page (the same sum as .listing-columns), three
+   in a row on a wide screen; two, then one, as the row narrows */
+.pf-work-area { container-type: inline-size; }
+.pf .pf-works {
+  --card-w: calc((36rem + (100cqi - 56rem - var(--space-7)) * 0.6 - var(--space-5)) / 2);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-w)), var(--card-w))); gap: 2.25rem var(--space-5); padding-top: 0.75rem;
+}
+@container (max-width: 59rem) { .pf .pf-works { --card-w: calc((100cqi - var(--space-5)) / 2); } }
+@container (max-width: 33.5rem) { .pf .pf-works { --card-w: 100cqi; } }
+.pf-work-body { padding: 0.95rem 1.05rem 1.1rem; }
+.pf-work .project-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pf-work h3 { margin: 0.15rem 0 0.4rem; font: 600 1.254rem/1.12 var(--font-display); letter-spacing: -0.035em; }
+.pf-work h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; } .pf-work h3 a:hover { color: var(--accent); }
+.pf-work h3 svg { display: inline; vertical-align: 0; }
+.pf-kind { color: var(--accent); font-size: 0.88rem; }
+.pf-work dl { margin: 0.9rem 0 0; display: grid; gap: 0.3rem; font: 500 0.95rem/1.45 var(--font-sans); }
+.pf-work dl div, .pf-facts dl div { display: flex; gap: 0.75rem; } .pf-work dt { flex: 0 0 3rem; color: var(--foreground-muted); } .pf dd { margin: 0; }
+
+.pf-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; }
+.pf-plan { padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.pf-plan h3 { font: 600 1.52rem/1.12 var(--font-display); letter-spacing: -0.035em; }
+.pf-price { font: 600 2.584rem/1.12 var(--font-display); letter-spacing: -0.035em; color: var(--accent); margin: 0.3rem 0 0.5rem; } .pf-price small { font: 500 1rem var(--font-sans); color: var(--foreground-muted); }
+.pf-plan ul { display: grid; gap: 0.45rem; font: 500 1rem/1.4 var(--font-sans); } .pf-plan li { display: flex; gap: 0.55rem; } .pf-plan li svg { flex: none; margin-top: 0.12rem; color: var(--accent); }
+.pf-care { margin-top: auto; padding-top: 0.9rem; font: 500 0.9rem/1.4 var(--font-sans); color: var(--foreground-muted); }
+
+.pf-about { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: stretch; }
+/* left, for recruiters: the path so far, then the tools and languages, then the CV */
+.pf-facts { flex: 1 1 27rem; min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); display: flex; flex-direction: column; align-items: flex-start; }
+.pf-facts dl { margin: 1.4rem 0 1.6rem; display: grid; gap: 0.85rem; font: 500 1rem/1.5 var(--font-sans); } .pf-facts dt { flex: 0 0 6rem; color: var(--accent); }
+.pf-timeline { align-self: stretch; }
+.pf-timeline li:last-child { border-bottom: 0; }
+.pf-timeline li { display: grid; grid-template-columns: 7.2rem 1fr; column-gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent); font: 500 1rem/1.4 var(--font-sans); }
+.pf-timeline li:first-child { padding-top: 0; }
+.pf-timeline time { font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.6; grid-row: span 2; } .pf-timeline b { font-weight: 650; } .pf-timeline span { color: var(--foreground-muted); }
+/* right, the person: a few lines on paper over the things from my desk */
+.pf-me { flex: 1 1 22rem; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+.pf-me-text { padding: 1.15rem 1.35rem 1.3rem; background: var(--paper); color: #1f1c17; rotate: 0.6deg; box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4); font: 450 1.05rem/1.6 var(--font-sans); text-wrap: pretty; }
+.pf-me-text p { margin: 0; } .pf-me-text p + p { margin-top: 0.8rem; }
+.pf-me-hi { font: 600 1.52rem/1.12 var(--font-display); letter-spacing: -0.035em; }
+.pf-me-hi span { color: #2f7a60; font-size: 0.8em; margin-inline: 0.12em; }
+.pf-items { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-evenly; column-gap: 4%; }
+.pf-items img { height: auto; width: 27%; margin-bottom: -2px; } .pf-items img:nth-child(2) { width: 40%; margin-bottom: -10px; position: relative; z-index: 5; } .pf-items .pf-shoes { width: 15%; margin-bottom: 26px; transform-origin: 38% 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pf-shoes:hover, .pf-scene:hover .pf-lamp { animation: sway 1.8s ease-in-out; } }
+@keyframes sway { 20% { transform: rotate(5deg); } 45% { transform: rotate(-3.5deg); } 70% { transform: rotate(1.6deg); } }
+
+/* =========================================================
    MOTION: html.motion is set before paint, unless the visitor prefers reduced motion. Things on the home page
    come in once, when they are scrolled to (.is-in, added by index.astro)
 ========================================================= */
 @media (scripting: enabled) {
   /* (hidden with opacity, never clip-path: a clipped element doesn't count as on screen) */
   .motion :is(.home-sections, .tech) .section-heading { opacity: 0; }
-  .motion :is(.home-sections, .tech) .section-heading.is-in { opacity: 1; animation: wipe 900ms steps(14) backwards; }
+  .motion :is(.home-sections, .tech) .section-heading.is-in { opacity: 1; animation: wipe 900ms cubic-bezier(0.7, 0, 0.2, 1) backwards; }
   .motion .home-sections .tape { opacity: 0; }
   .motion .home-sections .tape.is-in { opacity: 1; transition: opacity 500ms 500ms; }
 
@@ -760,9 +954,14 @@ a.tape:hover { background: #f3ecd8; }
   .motion .home-sections li:nth-child(2) > .project-card.is-in, .motion .home-sections .project-card + .project-card.is-in { animation-delay: 220ms; }
 
   /* the banner drops onto the wall */
-  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form) { opacity: 0; }
-  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form).is-in { opacity: 1; }
+  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
+  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
   .motion .home-sections [data-reveal].is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
+
+  .motion .home-sections :is(.pf-plan, .pf-item).is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
+  .motion .pf-lamp { animation: sway 2.6s ease-in-out 300ms; }
+  .motion .pf-note.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
+  :is(.pf-note, .pf-plan, .pf-item):nth-child(2) { --i: 1; } :is(.pf-note, .pf-plan, .pf-item):nth-child(3) { --i: 2; } .pf-note:nth-child(4) { --i: 3; }
 
   /* the notes are stuck on one after another */
   .motion .postit.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }

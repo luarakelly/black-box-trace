@@ -2,7 +2,7 @@
 // stay on the device, so they open fast and still work offline. Only this site's own files are kept.
 // Bump VERSION when this file's caching rules change; content updates need no bump (pages are fetched
 // fresh whenever there is a connection).
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = `lab-${VERSION}`;
 const OFFLINE = "/offline/";
 const PRECACHE = ["/", OFFLINE, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];

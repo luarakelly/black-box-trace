@@ -2,8 +2,8 @@
 import "../styles/desk.css";
 import { SITE } from "../lib/site";
 
-// The 3D desk: a page of its own, shown on the home page in a frame (components/home/DeskHero.tsx). It fills
-// the window and has its own keyboard and Esc handling, which a frame keeps apart from the site's.
+// The 3D desk: a page of its own, which the home page's "Try the 3D version" opens (components/home/DeskHero.tsx).
+// It fills the window and has its own keyboard and Esc handling; Home, in its corner, goes back to the site.
 // The markup is the overlay; components/desk/desk-hud.js drives it and loads the scene (desk-scene.js).
 ---
 
@@ -30,6 +30,7 @@ import { SITE } from "../lib/site";
 
     <div id="hud">
       <h1 class="sr">My desk</h1>
+      <div class="tl"><a class="chip" href="/">← Home</a></div>
       <div class="tr">
         <button class="chip" id="m1" aria-pressed="false" aria-label="Music">♫ <span>Play music</span></button>
         <button class="chip" id="m2" hidden>Next song</button>
@@ -54,7 +55,8 @@ import { SITE } from "../lib/site";
       <button id="tb" aria-label="Previous stop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"></path></svg>
       </button>
-      <p aria-live="polite"><b></b><span></span></p>
+      <p aria-live="polite"><b></b><span></span><small></small></p>
+      <a id="tcv" href={SITE.cv} target="_blank" rel="noopener" hidden>CV</a>
       <button id="tf" aria-label="Next stop">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"></path></svg>
       </button>

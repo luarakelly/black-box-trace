@@ -66,3 +66,14 @@ after its loading screen is up):
   form's Web3Forms key (`PUBLIC_WEB3FORMS_KEY`); without the key it opens the visitor's email app instead.
 
 The green wall behind the whole site (`public/wall.webp`) is the desk's own pegboard texture.
+
+## Hero pictures, themes and the simple version
+
+- The hero shows still pictures of the desk (`public/desk/views/`), one set for the evening (dark theme) and one for
+  the day (light theme). The 3D desk loads only after "Try the 3D version". Words of the pictures and of the desk's
+  tour: `src/lib/tour.ts`.
+- The introduction before "How I work" is `src/components/home/Hello.tsx`.
+- `/portfolio` is the simple version: `src/components/portfolio/`. Prices are in `src/lib/plans.ts` (the desk uses the
+  same ones). The objects in `public/desk/items/` are pictures taken from the 3D scene.
+- On phones the desk loads smaller pictures (`PIC` and `PAGE` in `desk-scene.js`): about 95 MB of graphics memory, or
+  55 MB after "Try again". If the poster, notes or prices change, take the pictures again.

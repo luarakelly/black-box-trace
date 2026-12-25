@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ConnectSection } from "../components/home/ConnectSection";
+import ContactForm from "../components/home/ContactForm";
+import RevealOnScroll from "../components/home/RevealOnScroll";
+import { PortfolioTop } from "../components/portfolio/PortfolioTop";
+import { SelectedWork } from "../components/portfolio/SelectedWork";
+import { Services } from "../components/portfolio/Services";
+import { AboutFacts } from "../components/portfolio/AboutFacts";
+---
+
+<!-- The simple version of the desk: the same things in words and still pictures, readable in a minute.
+     For clients: work, services, prices. For recruiters: work, facts, CV. -->
+<BaseLayout
+  title="Portfolio"
+  wide
+  description="Luara Silva, full-stack developer in Helsinki: selected work, services and prices, background and CV."
+>
+  <div class="page-shell home-sections pf">
+    <PortfolioTop />
+    <SelectedWork />
+    <Services />
+    <AboutFacts />
+    <ConnectSection>
+      <ContactForm slot="form" client:visible />
+    </ConnectSection>
+  </div>
+  <RevealOnScroll
+    client:idle
+    selector=".pf :is(.section-heading, .tape, .pf-note, .pf-work, .pf-plan, .pf-item, .connect-photo, .connect-form, [data-reveal])"
+  />
+</BaseLayout>
