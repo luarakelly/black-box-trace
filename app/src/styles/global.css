@@ -365,7 +365,7 @@ code {
 
 
 .brand-name { font-family: var(--font-display); letter-spacing: -0.035em; font-weight: 600; font-size: 1.33rem; line-height: 1.12; white-space: nowrap; }
-.brand-by { color: var(--foreground-muted); }
+.brand-by { color: var(--foreground-muted); font-size: 0.95rem; font-weight: 500; }
 /* phones: the name under the title */
 @media (max-width: 28rem) { .brand-name { font-size: 1.2rem; } .brand-by { display: block; font-size: 0.92rem; } }
 
