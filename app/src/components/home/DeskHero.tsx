@@ -11,8 +11,14 @@ import { Hello } from "./Hello";
 
 // the introduction first, then the whole desk, then the tour's stops. Each caption is one line: the name and More
 // (the tour's sentences are for the 3D desk's tour bar)
+// About me has no picture of its own here: the introduction is about me, so its More goes there
 const [HELLO, ...STOPS] = TOUR;
-const SLIDES = [HELLO, { id: "desk", name: "My desk", href: "/portfolio" }, ...STOPS];
+const ABOUT = STOPS.find((s) => s.id === "about")!;
+const SLIDES = [
+  { ...HELLO, href: ABOUT.href },
+  { id: "desk", name: "My desk", href: "/portfolio" },
+  ...STOPS.filter((s) => s !== ABOUT),
+];
 const seconds = (id: string) => (id === "hello" ? 8 : 6); // the introduction has more to read
 
 /** One view of the desk, by day and in the evening: global.css shows the one of the current theme. The first one
