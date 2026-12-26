@@ -25,6 +25,8 @@ export type SidebarProps = {
   onClearTags?: () => void;
   /** filters set in the extension slot (e.g. a status other than All), counted on the mobile toggle */
   extraActiveFilters?: number;
+  /** on a sheet of paper, the labels on strips of tape and the chips as paper tiles (the blog) */
+  paper?: boolean;
 
   // extension slot
   children?: React.ReactNode;
@@ -84,6 +86,7 @@ export function Sidebar({
   onTagToggle,
   onClearTags,
   extraActiveFilters = 0,
+  paper = false,
 
   children,
 }: SidebarProps) {
@@ -95,15 +98,21 @@ export function Sidebar({
 
   return (
     // sticky: stays in view under the site header (global.css adds the gap and the height limit)
-    <Aside sticky gap="5" className="listing-side p-2">
+    <Aside sticky gap="5" className={paper ? "listing-side listing-side-paper p-2" : "listing-side p-2"}>
 
       {/* STATS, and the filters toggle on narrow screens */}
       <Stack direction="row" align="center" justify="space-between" gap="3" wrap="nowrap">
-        <Text className="font-mono text-sm text-muted">
-          Total:{" "}
-          <span className="text-accent">{totalCount}</span>{" "}
-          {totalCount === 1 ? countLabel : `${countLabel}s`}
-        </Text>
+        {paper ? (
+          <Text className="listing-count">
+            <span className="text-accent">{totalCount}</span> {totalCount === 1 ? countLabel : `${countLabel}s`}
+          </Text>
+        ) : (
+          <Text className="font-mono text-sm text-muted">
+            Total:{" "}
+            <span className="text-accent">{totalCount}</span>{" "}
+            {totalCount === 1 ? countLabel : `${countLabel}s`}
+          </Text>
+        )}
 
         <Button
           onClick={toggle}
@@ -155,7 +164,7 @@ export function Sidebar({
       <Stack gap="2">
         {/* the heading, with "clear filters" on the same row, on the right */}
         <Stack direction="row" align="center" justify="space-between" gap="3" wrap="nowrap">
-          <Text className="font-mono text-xs text-muted">
+          <Text className={paper ? "tape text-xs" : "font-mono text-xs text-muted"}>
             {tagsLabel}
           </Text>
 
