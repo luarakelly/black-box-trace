@@ -598,12 +598,10 @@ code {
 .project-card {
   --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
   --border: #d6cdba; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
-  --accent: #23664e; --accent-hover: #2f7a60; --danger: #b3261e; --card-text: #2e6a50;
+  --accent: #23664e; --accent-hover: #2f7a60; --danger: #b3261e;
   color: var(--foreground); color-scheme: light;
 }
 .project-card .card-badge.is-featured { color: #b45309; }
-/* the description, on every page with project cards (home, projects, the portfolio's Selected work) */
-.project-card .project-desc, .pf-work .pf-work-body > .text-body { color: var(--card-text); }
 .project-open { all: unset; cursor: pointer; }
 .project-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-foot { position: relative; z-index: 2; }
