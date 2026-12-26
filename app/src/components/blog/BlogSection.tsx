@@ -135,10 +135,10 @@ export function BlogSection({ posts, projects = [] }: Props) {
 
       <Stack gap="4">
         {page.results.length > 0 ? (
-          // each article on a sticky note, as on the home page: the date, the read time and the title
+          // each article on a sticky note, as on the home page, with its description and tags
           <List gap="4" className="postits blog-notes">
             {page.results.map((post) => (
-              <PostIt key={post.slug} post={post} />
+              <PostIt key={post.slug} post={post} details />
             ))}
           </List>
         ) : (

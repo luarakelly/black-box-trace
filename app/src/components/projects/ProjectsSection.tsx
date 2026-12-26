@@ -85,7 +85,9 @@ export function ProjectsSection({ projects }: Props) {
       >
         <Text as="h2" className="sr-only">Projects</Text>
 
+        {/* on paper, as on the blog: the labels on tape, the chips as paper tiles */}
         <Sidebar
+          paper
           totalCount={list.count}
           countLabel="project"
           search={{
@@ -96,14 +98,14 @@ export function ProjectsSection({ projects }: Props) {
           }}
           allTags={tech.options}
           activeTags={tech.active}
-          tagsLabel="TECH &amp; TOOLS"
+          tagsLabel="Tech & tools"
           onTagToggle={tech.toggle}
           onClearTags={tech.hasActive ? tech.clear : undefined}
           extraActiveFilters={status.active.length}
         >
           {/* STATUS: added to the sidebar as its children */}
           <Stack gap="2">
-            <Text className="font-mono text-xs text-muted">STATUS</Text>
+            <Text className="tape text-xs">Status</Text>
 
             <Stack direction="row" wrap="wrap" gap="2">
               {[{ label: "All", value: null }, ...STATUS_OPTIONS].map(({ label, value }) => {

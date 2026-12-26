@@ -594,6 +594,14 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
+/* project cards are paper in both themes, as in the light one: the same colours as its panels */
+.project-card {
+  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
+  --border: #d6cdba; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
+  --accent: #23664e; --accent-hover: #2f7a60; --danger: #b3261e;
+  color: var(--foreground); color-scheme: light;
+}
+.project-card .card-badge.is-featured { color: #b45309; }
 .project-open { all: unset; cursor: pointer; }
 .project-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-foot { position: relative; z-index: 2; }
@@ -652,7 +660,12 @@ code {
 .postit a { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 1rem; min-height: 5.9rem; padding: 1.05rem 1rem 0.9rem; color: inherit; font-family: var(--font-mono); }
 .postit-when { display: grid; gap: 0.35rem; align-content: start; font-size: 0.78rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .postit-when time { color: #0a3b2a; font-weight: 600; }
+.postit-body { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
 .postit-title { font-size: 0.95rem; font-weight: 500; line-height: 1.5; color: #15140f; transition: color 150ms ease; }
+/* the blog's notes: the description, at most two lines, and the tags */
+.postit-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 450 0.95rem/1.55 var(--font-sans); color: #2b2a22; }
+.postit-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.1rem; }
+.postit-tag { padding: 0.1rem 0.6rem; border: 1px solid rgba(21, 20, 15, 0.3); border-radius: 999px; background: rgba(255, 255, 255, 0.2); font-size: 0.75rem; line-height: 1.5; color: #2b2a22; }
 .postit-arrow { color: #0a3b2a; transition: transform 250ms ease; }
 .postit a:hover .postit-title { color: #0a3b2a; }
 .postit a:hover .postit-arrow { transform: translate(3px, -3px); }
@@ -830,7 +843,7 @@ a.tape:hover { background: #f3ecd8; }
 ========================================================= */
 .listing-layout { padding-bottom: 3rem; }
 .projects-grid { padding-top: 1rem; row-gap: 2.75rem; }
-/* the blog's filters on a sheet of paper (Sidebar paper): the count, the labels on tape, the search box and the
+/* the blog's and the projects page's filters on a sheet of paper (Sidebar paper): the count, the labels on tape, the search box and the
    project menu on paper, the tags as paper tiles */
 .listing-columns > aside.listing-side-paper { padding: 1.25rem 1.3rem 1.5rem; background: var(--paper); color: #1f1c17; border: 0; border-radius: 1px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 14px 18px -10px rgba(0, 0, 0, 0.55); }
 .listing-side-paper .listing-count { font: 600 1.05rem/1.4 var(--font-mono); }
@@ -839,7 +852,7 @@ a.tape:hover { background: #f3ecd8; }
 .listing-side-paper input { color: #1f1c17; } .listing-side-paper input::placeholder { color: #575043; opacity: 1; }
 .listing-side-paper .filter-chip { color: #2b2a22; background: #e6dfcc; border-color: transparent; border-radius: 2px; box-shadow: 0 2px 0 rgba(43, 42, 34, 0.14); }
 .listing-side-paper .filter-chip:hover { background: #ddd4bd; }
-.listing-side-paper .chip-rows .filter-chip { min-height: 2.25rem; }
+.listing-side-paper .filter-chip:not(.project-filter-button, .filters-toggle) { min-height: 2.25rem; }
 .listing-side-paper .tape { font-weight: 600; }
 @container (min-width: 59.01rem) { .listing-columns > aside.listing-side-paper { min-height: 35rem; } }
 .listing-side-paper .filter-chip[aria-pressed="true"], .listing-side-paper .project-filter-button.text-accent { color: #f3efe2; background: #2f7a60; }
