@@ -31,8 +31,6 @@
   --foreground-muted: #cddad0;
   --accent: #7fe3b8;
   --accent-hover: #a5eecf;
-  /* a project card's description: a light green on the dark card */
-  --card-text: #b8e3cc;
   /* the green of the test tubes on the desk: the strap and the main buttons */
   --tube: #2f7a60;
   --tube-hover: #3a9073;
@@ -53,7 +51,6 @@
   --wall: #bbccb2;
   --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6; --border: #a9b89f;
   --foreground: #17231b; --foreground-muted: #35463a; --accent: #1c5842; --accent-hover: #23664e; --danger: #9d2018;
-  --card-text: #2e6a50; /* on the paper card, a green that still reads easily */
   --shadow-card: 0 14px 24px -10px rgba(30, 50, 34, 0.45), 0 2px 5px rgba(30, 50, 34, 0.25);
   --scrollbar-thumb: #8fa388; --scrollbar-thumb-hover: #768b70;
   color-scheme: light;
@@ -597,6 +594,14 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
+/* project cards are paper in both themes, as in the light one: the same colours as its panels */
+.project-card {
+  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
+  --border: #d6cdba; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
+  --accent: #23664e; --accent-hover: #2f7a60; --danger: #b3261e; --card-text: #2e6a50;
+  color: var(--foreground); color-scheme: light;
+}
+.project-card .card-badge.is-featured { color: #b45309; }
 /* the description, on every page with project cards (home, projects, the portfolio's Selected work) */
 .project-card .project-desc, .pf-work .pf-work-body > .text-body { color: var(--card-text); }
 .project-open { all: unset; cursor: pointer; }
