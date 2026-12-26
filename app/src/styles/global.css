@@ -31,6 +31,8 @@
   --foreground-muted: #cddad0;
   --accent: #7fe3b8;
   --accent-hover: #a5eecf;
+  /* a project card's description: a light green on the dark card */
+  --card-text: #b8e3cc;
   /* the green of the test tubes on the desk: the strap and the main buttons */
   --tube: #2f7a60;
   --tube-hover: #3a9073;
@@ -51,6 +53,7 @@
   --wall: #bbccb2;
   --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6; --border: #a9b89f;
   --foreground: #17231b; --foreground-muted: #35463a; --accent: #1c5842; --accent-hover: #23664e; --danger: #9d2018;
+  --card-text: #2e6a50; /* on the paper card, a green that still reads easily */
   --shadow-card: 0 14px 24px -10px rgba(30, 50, 34, 0.45), 0 2px 5px rgba(30, 50, 34, 0.25);
   --scrollbar-thumb: #8fa388; --scrollbar-thumb-hover: #768b70;
   color-scheme: light;
@@ -594,6 +597,8 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
+/* the description, on every page with project cards (home, projects, the portfolio's Selected work) */
+.project-card .project-desc, .pf-work .pf-work-body > .text-body { color: var(--card-text); }
 .project-open { all: unset; cursor: pointer; }
 .project-open::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .project-foot { position: relative; z-index: 2; }
