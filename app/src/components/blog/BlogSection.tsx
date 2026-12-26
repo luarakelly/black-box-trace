@@ -4,7 +4,7 @@ import { Button, Dropdown, Empty, List, Pagination, Section, Stack, Text, step, 
 import { Check, ChevronDown } from "lucide-react";
 
 import { Sidebar } from "../shell/sidebar/Sidebar";
-import { ArticleRow } from "../shell/article-row/ArticleRow";
+import { PostIt } from "../home/PostIt";
 
 type Post = {
   slug: string;
@@ -66,7 +66,10 @@ export function BlogSection({ posts, projects = [] }: Props) {
       <Section columns="var(--layout-cols)" gap="7" className="listing-columns">
       <Text as="h2" className="sr-only">Articles</Text>
 
+      {/* on paper, like the notes: the labels on tape, the tags as paper tiles */}
       <Sidebar
+        paper
+        tagsLabel="Tags"
         totalCount={list.count}
         countLabel="article"
         search={{
@@ -84,7 +87,7 @@ export function BlogSection({ posts, projects = [] }: Props) {
         {/* PROJECT: added to the sidebar as its children; one button that opens the list of projects */}
         {projects.length > 0 && (
           <Stack gap="2">
-            <Text id="project-filter-label" className="font-mono text-xs text-muted">PROJECT</Text>
+            <Text id="project-filter-label" className="tape text-xs">Project</Text>
             <Dropdown
               open={projectMenuOpen}
               onOpenChange={setProjectMenuOpen}
@@ -132,9 +135,10 @@ export function BlogSection({ posts, projects = [] }: Props) {
 
       <Stack gap="4">
         {page.results.length > 0 ? (
-          <List gap="0" className="article-list sheet">
+          // each article on a sticky note, as on the home page: the date, the read time and the title
+          <List gap="4" className="postits blog-notes">
             {page.results.map((post) => (
-              <ArticleRow key={post.slug} post={post} details />
+              <PostIt key={post.slug} post={post} />
             ))}
           </List>
         ) : (
