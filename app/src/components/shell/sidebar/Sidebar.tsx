@@ -25,7 +25,7 @@ export type SidebarProps = {
   onClearTags?: () => void;
   /** filters set in the extension slot (e.g. a status other than All), counted on the mobile toggle */
   extraActiveFilters?: number;
-  /** on a sheet of paper, the labels on strips of tape and the chips as paper tiles (the blog) */
+  /** on a sheet of paper, the labels on strips of tape and the chips as paper tiles (the blog, the projects page) */
   paper?: boolean;
 
   // extension slot
