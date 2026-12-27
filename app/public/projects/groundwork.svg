@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="A terminal running groundwork status: ten steps, from scope to foundation and CI/CD, all passed">
+  <rect width="1200" height="600" fill="#0f2a20"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24">
+  <text x="40" y="90"><tspan fill="#f2c230">$ groundwork status</tspan></text>
+  <text x="70" y="150"><tspan fill="#7f9c8c">0</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Scope</tspan></text>
+  <text x="820" y="150" fill="#5fd38d">passed</text>
+  <text x="70" y="190"><tspan fill="#7f9c8c">1</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Idea</tspan></text>
+  <text x="820" y="190" fill="#5fd38d">passed</text>
+  <text x="70" y="230"><tspan fill="#7f9c8c">2</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Research</tspan></text>
+  <text x="820" y="230" fill="#5fd38d">passed</text>
+  <text x="70" y="270"><tspan fill="#7f9c8c">3</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Use cases</tspan></text>
+  <text x="820" y="270" fill="#5fd38d">passed</text>
+  <text x="70" y="310"><tspan fill="#7f9c8c">4</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">User stories</tspan></text>
+  <text x="820" y="310" fill="#5fd38d">passed</text>
+  <text x="70" y="350"><tspan fill="#7f9c8c">5</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">MVP and pages</tspan></text>
+  <text x="820" y="350" fill="#5fd38d">passed</text>
+  <text x="70" y="390"><tspan fill="#7f9c8c">6</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Options</tspan></text>
+  <text x="820" y="390" fill="#5fd38d">passed</text>
+  <text x="70" y="430"><tspan fill="#7f9c8c">7</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Stack</tspan></text>
+  <text x="820" y="430" fill="#5fd38d">passed</text>
+  <text x="70" y="470"><tspan fill="#7f9c8c">8</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">File system</tspan></text>
+  <text x="820" y="470" fill="#5fd38d">passed</text>
+  <text x="70" y="510"><tspan fill="#7f9c8c">9</tspan><tspan fill="#7f9c8c"> · </tspan><tspan fill="#e6efe8">Foundation and CI/CD</tspan></text>
+  <text x="820" y="510" fill="#5fd38d">passed</text>
+  <rect x="40" y="560" width="14" height="26" fill="#e6efe8"/>
+  </g>
+</svg>

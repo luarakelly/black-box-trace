@@ -51,6 +51,7 @@ const projects = defineCollection({
     video: z.url().optional(),   // a demo video: a link on the card, and later embedded in the details
     featured: z.boolean().default(false),
     cover: z.string().optional(),
+    event: z.string().optional(), // where it was made, such as a hackathon: a label on its picture
   }),
 });
 
