@@ -26,7 +26,7 @@ export function CaseCard({
   return (
     <Tag className="case-card project-card">
       <span className="peg-hook" aria-hidden="true" />
-      <div className="case-preview">
+      <div className="case-preview" style={item.bg ? { background: item.bg } : undefined}>
         <img src={item.image} alt={item.alt ?? ""} width={1200} height={600} loading="lazy" />
         {item.preview ? (
           <a className="case-pill" href={item.preview} target="_blank" rel="noopener noreferrer">

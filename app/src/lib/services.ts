@@ -10,9 +10,11 @@ export type Case = {
   id: string;
   name: string;
   text: string;
-  /** a picture of the work, 2:1 */
+  /** a picture of the work, 2:1, and the colour of its background: the card fills the room around it with that colour
+   * when the picture is made shorter to fit the screen */
   image: string;
   alt?: string;
+  bg?: string;
   /** where Preview goes (opens in a new tab) */
   preview?: string;
   /** said instead of Preview while there is nothing to see */
@@ -28,6 +30,7 @@ export const CASES: Record<string, Case> = {
     text: "A proposal to help the garage get more customers with online booking added in one tap, and save time on phone calls.",
     image: "/projects/autohuolto-device.webp",
     alt: "The garage's website on a tablet, with the building behind the headline",
+    bg: "#dfe2e0",
     preview: "/desk/sites/garage.html",
     cta: "Make booking simple for your clients",
   },
@@ -37,6 +40,7 @@ export const CASES: Record<string, Case> = {
     text: "Made to save time before the wedding: guests find what they need on one website, instead of asking.",
     image: "/projects/jshaat.svg",
     alt: "A drawing of a bride and groom holding hands between two laurel branches",
+    bg: "#f3ecdd",
     status: "In progress",
     cta: "Give your guests all the answers",
   },
