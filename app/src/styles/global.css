@@ -873,9 +873,9 @@ a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px;
    on the green wall. Its section titles have a button (or a label) on their right.
 ========================================================= */
 :root[data-theme="light"] .home-body {
-  --background: #faf6ed; --surface: #fbf8f0; --surface-solid: #fffdf7; --surface-hover: #f1ebdd; --border: #e2dac8; --border-color: var(--border);
+  --background: #f2ecdf; --surface: #fbf8f0; --surface-solid: #fffdf7; --surface-hover: #f1ebdd; --border: #e2dac8; --border-color: var(--border);
   --foreground: #1b1f1b; --foreground-muted: #5c574c; --accent: #23664e; --accent-hover: #2f7a60;
-  background: #faf6ed; color: var(--foreground);
+  background: #f2ecdf; color: var(--foreground);
 }
 :root[data-theme="light"] .home-body :is(.section-heading, .contact-status, .connect-form .form-field-label)::before { content: none; }
 :root[data-theme="light"] .home-body .project-card { --surface: #fbf8f0; --border: #e2dac8; box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12); }
