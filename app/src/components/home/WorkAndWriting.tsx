@@ -32,7 +32,7 @@ export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; p
         <ul className="home-projects">
           {projects.map((p) => (
             <li key={p.title}>
-              <ProjectCard project={p} compact />
+              <ProjectCard project={p} />
             </li>
           ))}
         </ul>

@@ -22,12 +22,14 @@ const STATUS_BADGE: Record<string, ProjectCardInfo["badges"]> = {
   completed: [{ label: "Shipped", tone: "shipped" }],
 };
 
+/** The badges on a project's picture: its state, and whether it is featured. */
+export function projectBadges(status: string, featured?: boolean): NonNullable<ProjectCardInfo["badges"]> {
+  return [...(STATUS_BADGE[status] ?? []), ...(featured ? [{ label: "Featured", tone: "featured" as const }] : [])];
+}
+
 /** The card's and the modal's information for a project. */
 export function toCardInfo(project: ProjectCardData, onOpen?: () => void, onPlay?: () => void): ProjectCardInfo {
-  const badges = [
-    ...(STATUS_BADGE[project.status] ?? []),
-    ...(project.featured ? [{ label: "Featured", tone: "featured" as const }] : []),
-  ];
+  const badges = projectBadges(project.status, project.featured);
   return {
     title: project.title,
     description: project.description,

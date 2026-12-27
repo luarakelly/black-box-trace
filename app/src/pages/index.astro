@@ -8,11 +8,13 @@ import { InstallBanner } from "../components/home/InstallBanner";
 import ContactForm from "../components/home/ContactForm";
 import RevealOnScroll from "../components/home/RevealOnScroll";
 import { Showcase } from "../components/home/Showcase";
+import { getCollection } from "astro:content";
+import { projectBadges } from "../components/projects/ProjectsCard";
 import { getPublishedPosts, toPostSummary } from "../lib/content";
 
 const posts = await getPublishedPosts();
 
-const featured: HomeProject[] = [
+const featuredCards: HomeProject[] = [
   {
     title: "Twinora Lab",
     description: "Scan a plant room, name its equipment and explore it in 3D, with local AI.",
@@ -47,6 +49,12 @@ const featured: HomeProject[] = [
     github: "https://github.com/x-bananer/mursu-sushi-restaurant",
   },
 ];
+// each card shows the badges its project shows on the projects page (its state, "Featured")
+const projectEntries = await getCollection("projects");
+const featured = featuredCards.map((card) => {
+  const entry = projectEntries.find((e) => card.openHref?.endsWith(`=${e.id}`));
+  return entry ? { ...card, badges: projectBadges(entry.data.status, entry.data.featured) } : card;
+});
 
 const latestPosts = posts.slice(0, 3).map(toPostSummary);
 ---

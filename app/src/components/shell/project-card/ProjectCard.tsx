@@ -36,10 +36,9 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
  * The title opens the project's details, and covers the whole card so a click anywhere opens them; the
  * footer's links sit above it.
  * The title keeps to one line and the description to two; the tech chips stay on one line and scroll
- * sideways when they don't fit. `compact` (the home page) puts "Related articles" first in the footer, the icons
- * after it.
+ * sideways when they don't fit.
  */
-export function ProjectCard({ project, compact = false }: { project: ProjectCardInfo; compact?: boolean }) {
+export function ProjectCard({ project }: { project: ProjectCardInfo }) {
   const title = project.onOpen ? (
     <button type="button" className="project-open" onClick={project.onOpen}>{project.title}</button>
   ) : project.openHref ? (
@@ -68,7 +67,7 @@ export function ProjectCard({ project, compact = false }: { project: ProjectCard
     </Button>
   );
   return (
-    <Card className={`project-card h-full${compact ? " is-compact" : ""}`}>
+    <Card className="project-card h-full">
       {/* the hook it hangs from on the pegboard */}
       <span className="peg-hook" aria-hidden="true" />
       <div className="project-preview">
@@ -109,7 +108,8 @@ export function ProjectCard({ project, compact = false }: { project: ProjectCard
         </List>
       </Stack>
       <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2">
-        {compact ? <>{related}{links}</> : <>{links}{related}</>}
+        {links}
+        {related}
       </Stack>
     </Card>
   );
