@@ -896,7 +896,7 @@ body:has(.home-body) .site-footer { margin-top: 0; }
 
 /* an article on a page torn from the journal, pinned to the wall (home/JournalCard): torn along the bottom, lifted off
    the wall by a shadow on the <li> (the clip-path of the <a> would cut a box-shadow off) */
-.jcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2.25rem 1.6rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
+.jcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.25rem 1.6rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
 .jcard { position: relative; filter: drop-shadow(0 6px 8px rgba(40, 30, 15, 0.25)) drop-shadow(0 1px 1px rgba(40, 30, 15, 0.2)); transition: translate 200ms ease; }
 .jcard a {
   display: flex; flex-direction: column; height: 100%; min-height: 13.4rem; padding: 1.35rem 1.35rem 1.9rem; background: #f1ece0; color: #1f1c17;
@@ -1036,7 +1036,7 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   .motion .postit.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
   .postit:nth-child(2) { --i: 1; } .postit:nth-child(3) { --i: 2; } .postit:nth-child(4) { --i: 3; }
   .motion .jcard.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
-  .jcard:nth-child(2) { --i: 1; } .jcard:nth-child(3) { --i: 2; } .jcard:nth-child(4) { --i: 3; }
+  .jcard:nth-child(2) { --i: 1; } .jcard:nth-child(3) { --i: 2; }
 
   /* the photo slides in from the left, the form from the right */
   .motion .connect-photo.is-in { animation: from-left 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
