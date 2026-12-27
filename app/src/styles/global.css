@@ -115,10 +115,10 @@ body::before {
 
 /* Text straight on the wall sits on a patch of the same board without holes, faded at its edges, so no hole
    shows through the letters (public/wall-plain.webp and wall-day-plain.webp: the wall tiles, holes painted out) */
-:is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager) {
+:is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager) {
   position: relative; isolation: isolate; width: fit-content;
 }
-:is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before {
+:is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before {
   content: ""; position: absolute; z-index: -1; inset: -0.2em -0.55em; pointer-events: none;
   background: var(--wall) url("/wall-plain.webp") center / 200px 200px;
   -webkit-mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
@@ -126,7 +126,9 @@ body::before {
   mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
   mask-composite: intersect;
 }
-[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background-image: url("/wall-day-plain.webp"); }
+[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background-image: url("/wall-day-plain.webp"); }
+/* the hero's wall is the dark one in both themes */
+.desk-hero :is(.hero-name, .hero-lead)::before { background: #2f4d39 url("/wall-plain.webp") center / 200px 200px !important; }
 
 /* a panel hung on the wall */
 .sheet {
@@ -472,12 +474,17 @@ code {
   height: clamp(32rem, 100svh - var(--header-h), 46.5rem); overflow: hidden; color: #f5f1e6;
   background: #2f4d39 url("/wall.webp") center top / 200px 200px;
 }
-.hero-in { height: 100%; display: grid; grid-template-columns: minmax(0, 37rem) minmax(0, 1fr); }
-.hero-copy { align-self: start; padding-top: clamp(1.5rem, 14svh, 8.25rem); display: flex; flex-direction: column; align-items: flex-start; }
+/* the words in the first row, the doors in the second; the laptop's desk sits in the second row beside the doors, so
+   its top is always just under the doors' top, wherever the words end */
+.hero-in {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 37rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+  padding-top: clamp(1.5rem, 14svh, 8.25rem); container-type: inline-size; --doors-gap: clamp(1rem, 3.4svh, 1.9rem);
+}
+.hero-intro { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; }
 .hero-name { margin: 0; font: 600 clamp(2.6rem, min(5.4vw, 9.6svh), 5.4rem)/1.06 var(--font-display); letter-spacing: -0.035em; }
 .hero-name span { display: block; }
 .hero-lead { max-width: 29em; margin: clamp(0.9rem, 3svh, 1.75rem) 0 0; color: #e9eee6; font-size: clamp(1rem, 1.45vw, 1.32rem); line-height: 1.6; text-wrap: pretty; }
-.hero-doors { width: 100%; margin-top: clamp(1rem, 3.4svh, 1.9rem); display: grid; grid-template-columns: 1fr 1fr; gap: 1.05rem; }
+.hero-doors { grid-area: 2 / 1; margin-top: var(--doors-gap); display: grid; grid-template-columns: 1fr 1fr; gap: 1.05rem; }
 .hero-door {
   --note: #ebe1cc; position: relative; display: flex; flex-direction: column; gap: 0.3rem; min-height: min(10.4rem, 21svh); padding: 3.6rem 1.15rem 1.3rem;
   background: var(--note); color: #1d211d; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 12px 18px -8px rgba(0, 0, 0, 0.55);
@@ -491,54 +498,54 @@ code {
 .hero-door:hover .hero-door-arrow { translate: 3px 0; }
 .hero-door:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 
-.hero-scene { position: relative; container-type: size; }
+/* the laptop, its desk and the lamp, in units of the laptop picture's width (--w): as wide as the space beside the
+   words allows, and no taller than the screen allows */
 .hero-rig {
-  --w: min(111cqw, 109cqh);
-  position: absolute; left: -0.7cqw; bottom: 12.5cqh; width: var(--w); aspect-ratio: 100 / 59.2; container-type: inline-size;
+  --w: min((100cqw - 37rem) * 1.11, 105svh);
+  grid-area: 2 / 2; align-self: start; position: relative; width: var(--w); aspect-ratio: 100 / 21.1; container-type: inline-size;
+  margin: calc(var(--doors-gap) + var(--w) * 0.044) 0 0 calc(var(--w) * -0.007);
 }
 /* the lamp's cord, from the top of the hero to the lamp */
-.hero-rig::before { content: ""; position: absolute; left: 48.3cqw; bottom: calc(100% + 8cqw); width: 2px; height: 100vh; translate: -50% 0; background: #161c18; }
-.hero-lamp { position: absolute; z-index: 1; left: 48.3cqw; top: -8.9cqw; width: 13cqw; height: auto; translate: -50% 0; transform-origin: 50% 0; }
-.hero-laptop { position: absolute; z-index: 3; inset: 0 0 auto; }
+.hero-rig::before { content: ""; position: absolute; left: 48.3cqw; bottom: calc(100% + 46cqw); width: 2px; height: 100vh; translate: -50% 0; background: #161c18; }
+.hero-lamp { position: absolute; z-index: 1; left: 48.3cqw; top: -47cqw; width: 13cqw; height: auto; translate: -50% 0; transform-origin: 50% 0; }
+.hero-laptop { position: absolute; z-index: 3; left: 0; right: 0; top: -38.1cqw; }
 .hero-laptop > img { display: block; width: 100%; height: auto; }
-/* the desk: its top, seen from above and a little from the left, then its front edge */
-.hero-desk { position: absolute; z-index: 2; left: 6.8cqw; right: -100vw; top: 38.1cqw; height: 21.1cqw; filter: drop-shadow(0 2.5cqw 2.5cqw rgba(0, 0, 0, 0.45)); }
+/* the desk: its top, seen from above and a little from the left, then its front edge; it runs off the right */
+.hero-desk { position: absolute; z-index: 2; left: 6.8cqw; right: -100vw; top: 0; height: 21.1cqw; filter: drop-shadow(0 2.5cqw 2.5cqw rgba(0, 0, 0, 0.45)); }
 .hero-desk::before, .hero-desk::after { content: ""; position: absolute; left: 0; right: 0; background: #6a4530 url("/desk/table.webp") left top / 70cqw auto; }
 .hero-desk::before { top: 0; height: 13.4cqw; clip-path: polygon(5cqw 0, 100% 0, 100% 100%, 0 100%); background-image: linear-gradient(rgba(0, 0, 0, 0.22), rgba(255, 220, 180, 0.08)), url("/desk/table.webp"); }
 .hero-desk::after { top: 13.4cqw; bottom: 0; background-image: linear-gradient(rgba(255, 210, 160, 0.16), rgba(0, 0, 0, 0.5) 30%, rgba(0, 0, 0, 0.62)), url("/desk/table.webp"); }
 .hero-screen { position: absolute; left: 22.27%; top: 3.63%; width: 51.87%; height: 57.74%; overflow: hidden; container-type: inline-size; }
 .hero-screen img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 400ms ease; }
 .hero-explore {
-  position: absolute; left: 50%; bottom: 5.3%; translate: -50% 0; width: 50%; min-height: 9.5cqw; display: grid; place-items: center; padding: 0.4em 0.8em;
-  border: 2px solid #f3efe4; border-radius: 3px; background: rgba(12, 22, 17, 0.62); color: #fff; font: 600 clamp(0.75rem, 3.7cqw, 1.05rem)/1.2 var(--font-sans); text-align: center;
+  position: absolute; left: 50%; bottom: 5.3%; translate: -50% 0; padding: 0.55em 1.3em; white-space: nowrap;
+  border: 2px solid #f3efe4; border-radius: 3px; background: rgba(12, 22, 17, 0.62); color: #fff; font: 600 clamp(0.72rem, 3.7cqw, 1.05rem)/1.2 var(--font-sans);
   transition: background 150ms ease;
 }
 .hero-screen:hover img { scale: 1.03; }
 .hero-screen:hover .hero-explore { background: var(--tube); }
 .hero-screen:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-.motion .hero-copy :is(.hero-name, .hero-lead) { animation: line-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 150ms + 200ms) backwards; }
-.hero-copy .hero-name { --i: 1; } .hero-copy .hero-lead { --i: 2; }
+.motion .hero-intro :is(.hero-name, .hero-lead) { animation: line-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 150ms + 200ms) backwards; }
+.hero-intro .hero-name { --i: 1; } .hero-intro .hero-lead { --i: 2; }
 .motion .hero-door { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) 700ms backwards; } .motion .hero-door + .hero-door { animation-delay: 850ms; }
 .motion .hero-lamp { animation: sway 2.6s ease-in-out 300ms; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hero-scene:hover .hero-lamp { animation: sway 1.8s ease-in-out; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hero-rig:hover .hero-lamp { animation: sway 1.8s ease-in-out; } }
 @keyframes line-in { from { opacity: 0; transform: translateX(-3rem); } to { transform: none; } }
 
 /* tall screens and phones: the words over the laptop, which runs off the sides on its desk; no lamp */
 @media (max-aspect-ratio: 1/1), (max-width: 56rem) {
   .desk-hero { height: max(34rem, 100svh - var(--header-h)); }
-  .hero-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 1rem; }
-  .hero-copy { padding-top: clamp(1rem, 3.4svh, 2rem); }
+  .hero-in { grid-template-columns: minmax(0, 1fr); padding-top: clamp(1rem, 3.4svh, 2rem); --doors-gap: 1rem; }
   .hero-name { font-size: clamp(2.3rem, min(12.3vw, 7svh), 4.6rem); }
   .hero-lead { font-size: clamp(0.95rem, 3.9vw, 1.2rem); line-height: 1.5; margin-top: 0.75rem; }
-  .hero-doors { gap: 0.75rem; margin-top: 1rem; }
+  .hero-doors { gap: 0.75rem; }
   .hero-door { min-height: 0; padding: 2.7rem 0.8rem 0.85rem; font-size: 0.88rem; }
   .hero-door b { font-size: 1rem; }
   .hero-door-icon, .hero-door-arrow { top: 0.8rem; width: 1.25rem; height: 1.25rem; } .hero-door-icon { left: 0.8rem; } .hero-door-arrow { right: 0.8rem; }
   .hero-lamp, .hero-rig::before { display: none; }
-  .hero-rig { --w: min(131vw, 100cqh / 0.62, 52rem); left: 50%; bottom: 0; translate: -50% 0; aspect-ratio: 100 / 62; }
+  .hero-rig { --w: min(131vw, 52rem, (100svh - var(--header-h) - 25rem) * 1.75); grid-area: 3 / 1; align-self: end; justify-self: center; margin: 0; aspect-ratio: 100 / 24; }
   .hero-desk { left: -100vw; height: 24cqw; }
-  .hero-explore { width: 64%; }
 }
 /* small phones: the doors' second line gives way to the laptop */
 @media (max-width: 40rem) and (max-height: 44rem) { .hero-door span { display: none; } }
