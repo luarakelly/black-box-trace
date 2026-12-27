@@ -570,11 +570,16 @@ code {
   background: repeating-linear-gradient(90deg, var(--paper) 0 12px, transparent 12px 20px);
 }
 .strap::before { top: 9px; } .strap::after { bottom: 9px; }
-.strap-still ul { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; }
+.strap-roll { display: flex; width: max-content; animation: strap 60s linear infinite; }
+.strap:hover .strap-roll { animation-play-state: paused; }
+@keyframes strap { to { transform: translateX(-50%); } }
 .strap ul { display: flex; flex: none; margin: 0; padding: clamp(1.4rem, 2.4vw, 2.2rem) 0; list-style: none; }
 .strap li { font: 600 clamp(1.976rem, 4.256vw, 4.18rem)/1.12 var(--font-display); letter-spacing: -0.035em; white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
+/* with reduced motion it stands still: one copy of the list, in the middle */
 @media (prefers-reduced-motion: reduce) {
-  .strap ul { flex: auto; flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
+  .strap-roll { animation: none; width: auto; justify-content: center; }
+  .strap ul + ul, .strap li[aria-hidden] { display: none; }
+  .strap ul { flex: auto; flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; }
   .strap li { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 }
 .home-sections { padding-top: 0; }
