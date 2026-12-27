@@ -20,7 +20,7 @@ export function ConnectSection({ form }: { form?: React.ReactNode }) {
           </a>
         </div>
         <figure className="portrait-frame connect-frame">
-          <img src="/about/portrait-wide.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width={1000} height={635} loading="lazy" />
+          <img src="/about/portrait-wide.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width={1100} height={698} loading="lazy" />
         </figure>
       </div>
       <div className="connect-form">
