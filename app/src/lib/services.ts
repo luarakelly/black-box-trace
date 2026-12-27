@@ -11,8 +11,8 @@ export type Case = {
   name: string;
   text: string;
   /** a picture of the work, 2:1, and the colour of its background: the card fills the room around it with that colour
-   * when the picture is made shorter to fit the screen */
-  image: string;
+   * when the picture is made shorter to fit the screen; a case not ready to show has none, and shows an empty frame */
+  image?: string;
   alt?: string;
   bg?: string;
   /** where Preview goes (opens in a new tab) */
@@ -62,10 +62,17 @@ export const CASES: Record<string, Case> = {
     preview: "https://twinora-lab.onrender.com/facilities/valmet/areas",
     cta: "Put your company's information in one place",
   },
+  next: {
+    id: "next",
+    name: "Next project",
+    text: "This place on the wall is kept for the next client's work. It could be yours.",
+    status: "Not available yet",
+    cta: "Start your project",
+  },
 };
 
 /** the home page's freelance showcase, in order */
-export const SHOWCASE = [CASES.garage, CASES.wedding];
+export const SHOWCASE = [CASES.garage, CASES.wedding, CASES.next];
 
 export type Help = { icon: "window" | "layers" | "factory" | "plug"; name: string; text: string; tone: string; example: string };
 

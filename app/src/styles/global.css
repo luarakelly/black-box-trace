@@ -624,12 +624,14 @@ code {
 .project-card { position: relative; }
 /* the home page's freelance showcase: three cards in a row, two, then one */
 .showcase { padding-top: 3.4rem; display: grid; gap: 2rem; }
-.showcase-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 2rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
+.showcase-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.5rem 2rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
 .showcase .banner { margin-top: 1.5rem; }
 /* a freelance case (services/CaseCard): the home page's showcase and the services page's examples. The picture sits
    inside the card, with Preview (or where the work stands) on its corner, and the button runs the card's width */
 .case-card { display: flex; flex-direction: column; padding: 1.05rem 1.05rem 1.2rem; }
 .case-preview { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 0; border: 1px solid var(--border); background: #e9e2d2; }
+.case-preview:not(:has(img)) { display: grid; place-items: center; border-style: dashed; border-width: 2px; background: color-mix(in srgb, var(--surface-solid) 55%, transparent); }
+.case-empty { width: 2.6rem; height: 2.6rem; color: var(--foreground-muted); opacity: 0.55; }
 .case-preview img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: transform 300ms ease; }
 /* the showcase's title and cards fit in one screen: on a short screen the picture gets shorter (and stays whole) */
 .showcase .case-preview { max-height: max(10rem, 100svh - 31rem); }
