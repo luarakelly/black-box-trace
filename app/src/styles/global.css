@@ -1017,9 +1017,9 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
 ========================================================= */
 @media (scripting: enabled) {
   /* (hidden with opacity, never clip-path: a clipped element doesn't count as on screen) */
-  .motion :is(.home-sections, .tech) .section-heading { opacity: 0; }
+  .motion :is(.home-sections:not(.sv), .sv :is(#how, #questions), .tech) .section-heading:not(.is-in) { opacity: 0; }
   .motion :is(.home-sections, .tech) .section-heading.is-in { opacity: 1; animation: wipe 900ms cubic-bezier(0.7, 0, 0.2, 1) backwards; }
-  .motion .home-sections .tape { opacity: 0; }
+  .motion .home-sections:not(.sv) .tape { opacity: 0; }
   .motion .home-sections .tape.is-in { opacity: 1; transition: opacity 500ms 500ms; }
 
   /* the strap is pulled tight across the wall */
@@ -1027,12 +1027,13 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   .motion .tech .strap.is-in { opacity: 1; animation: wipe 1100ms cubic-bezier(0.7, 0, 0.2, 1) backwards; }
 
   /* project cards are hung on their hooks and swing until they settle */
-  .motion .home-sections .project-card { opacity: 0; }
+  .motion .home-sections:not(.sv) .project-card { opacity: 0; }
   .motion .home-sections .project-card.is-in { opacity: 1; animation: hang 1900ms cubic-bezier(0.35, 0, 0.4, 1) backwards; }
   .motion .home-sections li:nth-child(2) > .project-card.is-in, .motion .home-sections .project-card + .project-card.is-in { animation-delay: 220ms; }
 
   /* the banner drops onto the wall */
-  .motion .home-sections :is([data-reveal], .postit, .jcard, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
+  /* the services page reveals only its static parts (How I work, the questions): its islands show at once */
+  .motion :is(.home-sections:not(.sv), .sv #how) :is([data-reveal], .postit, .jcard, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item):not(.is-in) { opacity: 0; }
   .motion .home-sections :is([data-reveal], .postit, .jcard, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
   .motion .home-sections [data-reveal].is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
 
