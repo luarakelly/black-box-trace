@@ -10,7 +10,6 @@ export function AppFooter() {
   return (
     <Footer className="site-footer px-4">
       <div className="footer-find">
-        <Text as="h2" className="footer-title">Where to find me</Text>
         <Navigation aria-label="Where to find me" gap="1" wrap="wrap">
           <Button as="a" className="footer-link" href="/">Portfolio</Button>
           <Button as="a" className="footer-link" href={`mailto:${SITE.email}`}>Email</Button>

@@ -16,9 +16,9 @@
 
   --navbar-height: 4rem;
 
-  /* In the dark theme the page is an almost black green (the hero, header and footer stay the green pegboard);
-     what is read sits on panels hung on it. These colours are for text straight on the wall and for the panels */
-  --wall: #121e17;
+  /* In the dark theme the page is a dark green (the heroes and the footer are the green pegboard); what is read
+     sits on panels hung on it. These colours are for text straight on the wall and for the panels */
+  --wall: #1c2b26;
   --background: #1a3026;
   --surface: #1a3026;
   --surface-solid: #213a2e;
@@ -77,13 +77,9 @@
   color-scheme: light;
 }
 
-/* the header and the footer stay dark green in the light theme too, like the hero under the header */
-:root[data-theme="light"] :is(.site-header, .site-footer) {
-  --background: #1a3026; --surface: #1a3026; --surface-solid: #213a2e; --surface-hover: #294638; --border: #3f6452; --border-color: var(--border);
-  --foreground: #f5f1e6; --foreground-muted: #cddad0; --accent: #7fe3b8; --accent-hover: #a5eecf;
-  color: var(--foreground); color-scheme: dark;
-}
-:root[data-theme="light"] .site-header { background: color-mix(in srgb, #183024 96%, transparent); }
+/* the header is the wall's green, a shade darker; in the light theme a pale green */
+.site-header.site-header { background: color-mix(in srgb, #183f2c 96%, transparent); }
+:root[data-theme="light"] .site-header.site-header { background: color-mix(in srgb, #c6d3bf 96%, transparent); border-color: #a9b89f; }
 
 /* =========================================================
    BASE
@@ -432,7 +428,9 @@ code {
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
-.site-footer { background: #10261d; color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; font-family: var(--font-sans); }
+/* the footer is the pegboard again, like the heroes */
+.site-footer { background: #1d4f36 url("/wall.webp") center top / 200px 200px; color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; font-family: var(--font-sans); }
+:root[data-theme="light"] .site-footer { background: #b8c7b0 url("/wall-day.webp") center top / 200px 200px; border-color: #a9b89f; }
 .footer-link {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.5rem; border-radius: 0.4rem;
@@ -443,7 +441,6 @@ code {
 /* one row: where to find me on the left, who runs the site and back to top on the right; stacked when they don't fit */
 .site-footer.site-footer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 1.1rem; }
 .footer-find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
-.footer-title { font: 600 1rem var(--font-sans); color: var(--foreground); }
 .footer-base { display: flex; align-items: center; gap: 0.75rem; }
 
 /* =========================================================
