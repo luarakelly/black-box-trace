@@ -80,10 +80,10 @@ export const SHOWCASE = [CASES.garage, CASES.wedding, CASES.smoney];
 export type Help = { icon: "window" | "layers" | "factory" | "plug"; name: string; text: string; tone: string; example: string };
 
 export const HELP: Help[] = [
+  { icon: "factory", name: "Automating company systems", text: "Work your team still copies by hand gets done by the system.", tone: "orange", example: "twinora" },
   { icon: "window", name: "Websites", text: "A clear site that people find, understand and can use on any phone.", tone: "green", example: "wedding" },
   { icon: "layers", name: "Full-stack applications", text: "Your customers order or book on the site, and you manage it all on one page.", tone: "blue", example: "sushi" },
-  { icon: "factory", name: "Automating company systems", text: "Work your team still copies by hand gets done by the system.", tone: "orange", example: "twinora" },
-  { icon: "plug", name: "Integration or refactoring", text: "A new part for the site you already have, such as booking or a chatbot. Or a rebuild of old code, such as WordPress to React.", tone: "green", example: "garage" },
+  { icon: "plug", name: "Integration or refactoring", text: "A new part for the site you already have, such as booking or a chatbot. Or a rebuild of old code, such as WordPress to React.", tone: "purple", example: "garage" },
 ];
 
 export const STEPS = [

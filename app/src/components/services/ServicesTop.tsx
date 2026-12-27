@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { Modal } from "@luarakelly/intrinsic-ui";
 
 import { AppWindow, ArrowRight, Factory, Layers, Plug, X } from "lucide-react";
 
 import { CASES, HELP } from "../../lib/services";
+import { HeroStack } from "../shell/hero-stack/HeroStack";
 import { CaseCard } from "./CaseCard";
 
 const ICONS = { window: AppWindow, layers: Layers, factory: Factory, plug: Plug };
+/** the sticky notes' colours */
+const NOTE: Record<string, string> = { orange: "#f2b98a", green: "#cfe0ae", blue: "#b6d4e3", purple: "#d6b8e2" };
 
 /**
- * The top of the services page: the question, my laptop on a shelf, and a sticky note for each kind of work.
+ * The top of the services page: the question, and a pile of sticky notes, one for each kind of work, with their list.
  * "See an example" opens one of my cases on its card, in a modal.
  */
 export function ServicesTop() {
@@ -19,33 +22,34 @@ export function ServicesTop() {
   const close = () => setOpen(null);
 
   return (
-    <header className="sv-top" aria-labelledby="sv-title">
-      <div className="sv-head">
-        <h1 id="sv-title" className="page-title">
-          What can I help you with<span className="text-accent">?</span>
-        </h1>
-        <div className="sv-scene" aria-hidden="true">
-          <img src="/desk/items/laptop.webp" alt="" width={1311} height={743} />
-          <span className="shelf" />
-        </div>
-      </div>
-
-      <ul className="pf-notes sv-notes">
-        {HELP.map(({ icon, name, text, tone, example }) => {
+    <>
+      <HeroStack
+        variant="note"
+        className="sv-top"
+        label="What I can help with"
+        legend
+        items={HELP.map((h) => ({ id: h.icon, label: h.name, swatch: NOTE[h.tone] }))}
+        intro={
+          <h1 id="sv-title" className="ph-title">
+            What can I help you with<span className="ph-dot">?</span>
+          </h1>
+        }
+        renderCard={(i) => {
+          const { icon, name, text, tone, example } = HELP[i];
           const Icon = ICONS[icon];
           return (
-            <li key={name} className="pf-note" data-tone={tone}>
-              <Icon size={26} strokeWidth={1.6} aria-hidden="true" />
-              <b>{name}</b>
-              <span>{text}</span>
-              <button type="button" className="sv-example" onClick={() => setOpen(example)} aria-haspopup="dialog">
-                See an example <ArrowRight size={14} aria-hidden="true" />
+            <div className="hs-note" data-long={text.length > 90 || undefined} style={{ "--note": NOTE[tone] } as CSSProperties}>
+              <Icon aria-hidden="true" />
+              <h2>{name}</h2>
+              <p>{text}</p>
+              <button type="button" className="hs-link" onClick={() => setOpen(example)} aria-haspopup="dialog">
+                See an example <ArrowRight size={16} aria-hidden="true" />
                 <span className="sr-only">: {name}</span>
               </button>
-            </li>
+            </div>
           );
-        })}
-      </ul>
+        }}
+      />
 
       <Modal open={!!item} onClose={close} aria-labelledby="case-title" className="case-modal">
         {item && (
@@ -58,6 +62,6 @@ export function ServicesTop() {
           </div>
         )}
       </Modal>
-    </header>
+    </>
   );
 }

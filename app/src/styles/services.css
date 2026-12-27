@@ -10,30 +10,6 @@
 }
 .sv .sheet { background: var(--surface); border-color: var(--border); }
 
-/* the top: the question beside my laptop on its shelf, then a note for each kind of work */
-.sv-top { padding-top: clamp(2rem, 5vw, 3.5rem); }
-.sv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
-.sv-head .page-title { flex: 1 1 22rem; max-width: 34rem; font-size: clamp(2.4rem, 1.6rem + 3.2vw, 4.2rem); line-height: 1.12; }
-.sv-scene { flex: 0 1 19rem; display: flex; flex-direction: column; align-items: center; }
-.sv-scene img { width: 70%; height: auto; margin-bottom: -0.6rem; position: relative; z-index: 5; }
-.sv-scene .shelf { align-self: stretch; }
-@media (max-width: 40rem) {
-  .sv-head { flex-direction: column-reverse; align-items: stretch; gap: 1.25rem; }
-  .sv-head .page-title { flex-basis: auto; }
-  .sv-scene { flex-basis: auto; width: min(100%, 18rem); align-self: center; }
-  .sv-notes .pf-note { min-height: 0; }
-}
-.sv-notes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
-.sv-notes .pf-note { min-height: 12.5rem; }
-.sv-notes .pf-note b { font-size: 1.1rem; }
-.sv-notes .pf-note > span { font-size: 0.92rem; }
-.sv-example {
-  all: unset; cursor: pointer; margin-top: auto; padding-top: 1rem; display: inline-flex; align-items: center; gap: 0.3rem;
-  font: 600 0.9rem/1.3 var(--font-sans); color: #1d3f31; text-decoration: underline; text-underline-offset: 3px;
-}
-.sv-example:hover { color: #0f2a1f; }
-.sv-example:focus-visible { outline: 2px solid #1d3f31; outline-offset: 3px; }
-
 /* the example, in a modal */
 .case-modal { width: min(24rem, 100% - 2 * var(--space-4)); border: 0; background: transparent; overflow: visible; }
 .case-modal .modal-content { padding: 0; overflow: visible; }
