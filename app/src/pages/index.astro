@@ -7,7 +7,7 @@ import { ConnectSection } from "../components/home/ConnectSection";
 import { InstallBanner } from "../components/home/InstallBanner";
 import ContactForm from "../components/home/ContactForm";
 import RevealOnScroll from "../components/home/RevealOnScroll";
-import StrapSpeed from "../components/home/StrapSpeed";
+import { Showcase } from "../components/home/Showcase";
 import { getPublishedPosts, toPostSummary } from "../lib/content";
 
 const posts = await getPublishedPosts();
@@ -40,8 +40,9 @@ const featured: HomeProject[] = [
 const latestPosts = posts.slice(0, 4).map(toPostSummary);
 ---
 
-<!-- The desk fills the first screen; the strap of tools runs across the whole page; the rest sits in the
-     page's column. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
+<!-- The portfolio. The desk fills the first screen; the strap of favorite tools runs across the whole page; the rest
+     sits in the page's column: my freelance work, projects and articles, the app, about me and a way to get in
+     touch. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
 <BaseLayout
   wide
   description="My Workstation, by Luara Silva: explore my desk in 3D, my projects and my articles. Full-stack systems, local AI, industrial digital twins and automation."
@@ -49,13 +50,13 @@ const latestPosts = posts.slice(0, 4).map(toPostSummary);
   <DeskHero client:load />
   <TechStrap />
   <div class="page-shell home-sections">
+    <Showcase />
     <WorkAndWriting projects={featured} posts={latestPosts} />
     <div data-reveal><InstallBanner client:visible /></div>
     <ConnectSection>
       <ContactForm slot="form" client:visible />
     </ConnectSection>
   </div>
-  <StrapSpeed client:idle />
   <RevealOnScroll
     client:idle
     selector=".home-sections :is(.section-heading, .section-link, .project-card, .postit, .connect .tape, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"

@@ -12,6 +12,9 @@ import remarkArticleBlocks from './src/lib/article/remark-article-blocks.mjs';
 export default defineConfig({
   site: 'https://engineering-journal.lua-kellly.workers.dev',
 
+  // the portfolio is the home page now; old links still arrive
+  redirects: { '/portfolio': '/' },
+
   // articles: :::blocks in Markdown become article components (src/components/article/blocks)
   integrations: [react(), mdx({ remarkPlugins: [remarkDirective, remarkArticleBlocks] })],
 
