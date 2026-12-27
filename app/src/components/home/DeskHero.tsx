@@ -6,7 +6,7 @@ import { SITE } from "../../lib/site";
 
 /**
  * The hero, on the pegboard: who I am and a door each for clients (the services) and recruiters (about me), beside
- * my laptop on the desk under a hanging lamp. The laptop's screen shows the 3D workstation and opens it: a page of
+ * my laptop on the desk. The laptop's screen shows the 3D workstation and opens it: a page of
  * its own (src/pages/desk.astro), so nothing of the 3D loads here.
  */
 export function DeskHero() {
@@ -29,25 +29,26 @@ export function DeskHero() {
           <a className="hero-door" href="/services" data-tone="paper">
             <Hammer className="hero-door-icon" aria-hidden="true" />
             <ArrowRight className="hero-door-arrow" aria-hidden="true" />
-            <b>Need something built?</b>
+            <b>Need something built</b>
             <span>Explore what I can help with, and what it costs</span>
           </a>
           <a className="hero-door" href="/about" data-tone="green">
             <BriefcaseBusiness className="hero-door-icon" aria-hidden="true" />
             <ArrowRight className="hero-door-arrow" aria-hidden="true" />
-            <b>Hiring?</b>
+            <b>Hiring</b>
             <span>Check my experience, skills and studies in one page</span>
           </a>
         </div>
 
-        {/* the desk's top is level with the doors (global.css .hero-rig): the laptop sits on it, the lamp hangs over it */}
+        {/* the desk's top is level with the doors (global.css .hero-rig): the laptop sits on it */}
         <div className="hero-rig">
-          <img className="hero-lamp" src="/desk/items/lamp.webp" alt="" width={516} height={566} />
           <span className="hero-desk" aria-hidden="true" />
           <div className="hero-laptop">
             <img src="/desk/items/laptop.webp" alt="" width={1311} height={743} fetchPriority="high" />
             <a className="hero-screen" href="/desk">
-              <img src="/home/screen/desk.webp" alt="" width={900} height={568} />
+              {/* the desk by day in the light theme, in the evening in the dark one */}
+              <img className="when-dark" src="/home/screen/desk.webp" alt="" width={900} height={568} />
+              <img className="when-light" src="/home/screen/desk-day.webp" alt="" width={900} height={568} loading="lazy" />
               <span className="hero-explore">Explore 3D Workstation</span>
             </a>
           </div>
