@@ -1,0 +1,106 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RevealOnScroll from "../components/home/RevealOnScroll";
+import { LANGUAGES, STACK, STUDIES, WORK } from "../lib/about";
+import { SITE } from "../lib/site";
+import { Download } from "lucide-react";
+import "../styles/about.css";
+---
+
+<!-- For recruiters and the curious: who I am (beside my portrait), my path at work and in school, my tools, what I
+     do away from the keyboard, and a way to get in touch. -->
+<BaseLayout
+  title="About me"
+  wide
+  description="Luara Silva, full-stack developer in Helsinki: from the lab and the classroom to software. Work, studies, tools and languages."
+>
+  <div class="page-shell home-sections pf ab">
+    <header class="ab-top">
+      <div class="ab-intro">
+        <h1 class="page-title">About me<span class="text-accent">.</span></h1>
+        <div class="ab-paper text-body">
+          <p>
+            I didn't start out in software. My first job was in a botany lab in São Paulo, and after that I taught biology
+            for three years. The lab taught me to test before I believe, and the classroom to explain until it is clear.
+            Both turned out to be good training for writing code.
+          </p>
+          <p>
+            These days I live in Helsinki and study software engineering at Metropolia. What interests me most is software
+            for industry: digital twins, local AI and noticing that a machine needs care before it breaks.
+          </p>
+        </div>
+        <a class="btn-accent pf-cv" href={SITE.cv} target="_blank" rel="noopener">
+          <Download size={18} aria-hidden="true" /> Download CV
+        </a>
+      </div>
+      <figure class="portrait-frame ab-portrait">
+        <img src="/about/portrait.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width="760" height="882" />
+      </figure>
+    </header>
+
+    <section class="pf-section" aria-labelledby="ab-path">
+      <h2 id="ab-path" class="section-heading connect-head">My path</h2>
+      <div class="ab-cols">
+        <div class="sheet ab-card" data-reveal>
+          <h3>Work</h3>
+          <ol class="ab-list">
+            {WORK.map((w) => (
+              <li>
+                <time>{w.when}</time>
+                <div><b>{w.what}</b><span>{w.where}</span><p>{w.did}</p></div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="sheet ab-card" data-reveal>
+          <h3>Studies</h3>
+          <ol class="ab-list">
+            {STUDIES.map((s) => (
+              <li>
+                <time>{s.when}</time>
+                <div><b>{s.what}</b><span>{s.where}</span></div>
+              </li>
+            ))}
+          </ol>
+          <h3 class="ab-sub">Languages I speak</h3>
+          <dl class="ab-langs">
+            {LANGUAGES.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <div class="ab-cols ab-more">
+      <section class="pf-section" aria-labelledby="ab-tools">
+        <h2 id="ab-tools" class="section-heading connect-head">Tools and stack</h2>
+        <div class="sheet ab-card ab-stack" data-reveal>
+          {STACK.map((g) => (
+            <div>
+              <h3>{g.name}</h3>
+              <ul>{g.items.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section class="pf-section ab-away" aria-labelledby="ab-afk">
+        <h2 id="ab-afk" class="section-heading connect-head">Away from the keyboard</h2>
+        <p class="ab-paper text-body">You'll find me climbing or at the sewing machine, usually with some bossa nova playing.</p>
+        <div class="pf-items" aria-hidden="true">
+          <img class="pf-item" src="/desk/items/tubes.webp" alt="" width="419" height="341" loading="lazy" />
+          <img class="pf-item" src="/desk/items/sewing.webp" alt="" width="763" height="507" loading="lazy" />
+          <img class="pf-item pf-shoes" src="/desk/items/shoes.webp" alt="" width="233" height="474" loading="lazy" />
+          <span class="shelf"></span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="cta-strip" aria-labelledby="ab-cta" data-reveal>
+      <div>
+        <h2 id="ab-cta">Want to work together?</h2>
+        <p>Tell me about the job or the project. I answer by email.</p>
+      </div>
+      <a class="btn-accent" href="/#contact">Let's connect</a>
+    </aside>
+  </div>
+  <RevealOnScroll client:idle selector=".ab :is(.section-heading, .pf-item, [data-reveal])" />
+</BaseLayout>
