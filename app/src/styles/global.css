@@ -57,7 +57,7 @@
 :root[data-theme="light"] body { background-image: url("/wall-day.webp"); }
 :root[data-theme="light"] body::before { background: radial-gradient(70rem 44rem at 15% -8rem, rgba(255, 252, 235, 0.5), transparent 70%); }
 :root[data-theme="light"] :is(
-  .sheet, .project-card, .project-modal, .banner, .site-header, .site-footer,
+  .sheet, .project-card, .project-modal,
   .listing-columns > aside, .project-filter-list
 ) {
   --background: #f6f2e8;
@@ -76,6 +76,14 @@
   color: var(--foreground);
   color-scheme: light;
 }
+
+/* the header and the footer stay dark green in the light theme too, like the hero under the header */
+:root[data-theme="light"] :is(.site-header, .site-footer) {
+  --background: #1a3026; --surface: #1a3026; --surface-solid: #213a2e; --surface-hover: #294638; --border: #3f6452; --border-color: var(--border);
+  --foreground: #f5f1e6; --foreground-muted: #cddad0; --accent: #7fe3b8; --accent-hover: #a5eecf;
+  color: var(--foreground); color-scheme: dark;
+}
+:root[data-theme="light"] .site-header { background: color-mix(in srgb, #183024 96%, transparent); }
 
 /* =========================================================
    BASE
@@ -419,19 +427,19 @@ code {
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
-.site-footer { background: var(--background); color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; }
+.site-footer { background: #10261d; color: var(--foreground-muted); border-top: 1px solid var(--border); margin-top: 2rem; font-family: var(--font-sans); }
 .footer-link {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.5rem; min-height: 2.5rem; padding-inline: 0.5rem; border-radius: 0.4rem;
   color: var(--foreground-muted); transition: color 150ms ease, background 150ms ease;
 }
 .footer-link:hover { color: var(--accent); background: var(--surface-hover); }
-.footer-top { border: 1px solid var(--accent); color: var(--accent); margin-left: 0.5rem; }
-.site-footer.site-footer { flex-direction: column; align-items: stretch; padding-top: 1.75rem; }
-.footer-find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
-.footer-title { font: 600 1rem var(--font-display); letter-spacing: -0.02em; color: var(--foreground); }
-.footer-find .footer-link { gap: 0.4rem; }
-.footer-base { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.25rem; }
+.footer-top { border: 1px solid var(--border); color: var(--foreground); margin-left: 0.5rem; }
+/* one row: where to find me on the left, who runs the site and back to top on the right; stacked when they don't fit */
+.site-footer.site-footer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 1.1rem; }
+.footer-find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; }
+.footer-title { font: 600 1rem var(--font-sans); color: var(--foreground); }
+.footer-base { display: flex; align-items: center; gap: 0.75rem; }
 
 /* =========================================================
    PAGE WIDTH: content, header and footer share one gutter and one max width
