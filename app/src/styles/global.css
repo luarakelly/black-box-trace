@@ -472,7 +472,7 @@ code {
    laptop (.hero-screen). */
 .desk-hero {
   height: clamp(32rem, 100svh - var(--header-h), 46.5rem); overflow: hidden; color: #f5f1e6;
-  background: #2f4d39 url("/wall.webp") center top / 200px 200px;
+  background: radial-gradient(56rem 34rem at 55% -8rem, rgba(205, 196, 80, 0.5), transparent 72%), #1e4e36 url("/wall.webp") center top / 200px 200px;
 }
 [data-theme="light"] .desk-hero { color: #17231b; background: #b7c6af url("/wall-day.webp") center top / 200px 200px; }
 [data-theme="light"] .hero-lead { color: #23302a; }
@@ -493,7 +493,7 @@ code {
 .hero-door {
   --note: #ebe1cc; position: relative; display: flex; flex-direction: column; gap: 0.3rem; min-height: min(10.4rem, 21svh); padding: 3.6rem 1.15rem 1.3rem;
   background: var(--note); color: #1d211d; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 12px 18px -8px rgba(0, 0, 0, 0.55);
-  font: 500 0.97rem/1.45 var(--font-sans); transition: translate 200ms ease, box-shadow 200ms ease;
+  font: 500 clamp(0.9rem, 1.1vw, 1.02rem)/1.4 var(--font-sans); transition: translate 200ms ease, box-shadow 200ms ease;
 }
 .hero-door { --note: #fdfcf8; }
 .hero-door[data-tone="green"] { --note: #b8cfbb; }
@@ -554,9 +554,9 @@ code {
 /* Tech & Tools: a woven strap over the wall, stitched along both edges */
 .tech { padding-block: 1.5rem 0; }
 .strap {
-  position: relative; margin-top: 1.75rem; overflow: hidden; background: var(--tube); color: var(--paper);
-  box-shadow: 0 14px 22px -8px rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+  position: relative; margin-top: 1.75rem; overflow: hidden; background: #1b4134; color: var(--paper);
 }
+[data-theme="light"] .strap { background: #307a61; }
 .strap::before, .strap::after {
   content: ""; position: absolute; left: 0; right: 0; height: 2px; z-index: 1; opacity: 0.55;
   background: repeating-linear-gradient(90deg, var(--paper) 0 12px, transparent 12px 20px);
@@ -645,8 +645,8 @@ a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px;
 .case-body + .case-cta { margin-top: 1.5rem; }
 /* project cards are paper in both themes, as in the light one: the same colours as its panels */
 .project-card {
-  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
-  --border: #d6cdba; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
+  --background: #fffdf8; --surface: #fffdf8; --surface-solid: #fffdf8; --surface-hover: #f3eee3;
+  --border: #e0d9ca; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
   --accent: #23664e; --accent-hover: #2f7a60; --danger: #b3261e;
   color: var(--foreground); color-scheme: light;
 }
@@ -874,21 +874,20 @@ a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px;
    on the green wall. Its section titles have a button (or a label) on their right.
 ========================================================= */
 :root[data-theme="light"] .home-body {
-  --background: #faf6ed; --surface: #fbf8f0; --surface-solid: #fffdf7; --surface-hover: #f1ebdd; --border: #e2dac8; --border-color: var(--border);
+  --background: #f6f2e9; --surface: #fffdf8; --surface-solid: #fffdf8; --surface-hover: #f1ebdd; --border: #e2dac8; --border-color: var(--border);
   --foreground: #1b1f1b; --foreground-muted: #5c574c; --accent: #23664e; --accent-hover: #2f7a60;
-  background: #faf6ed; color: var(--foreground);
+  background: #f6f2e9; color: var(--foreground);
 }
 :root[data-theme="light"] .home-body :is(.section-heading, .contact-status, .connect-form .form-field-label)::before { content: none; }
-:root[data-theme="light"] .home-body .project-card { --surface: #f0e9da; --border: #ddd3bf; box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12); }
-:root[data-theme="light"] .home-body .connect-form :is(input, select, textarea) { background-color: #fbf8f0; border-color: #ddd3c1; }
-:root[data-theme="light"] .home-body .strap { background: #204b3f; }
+:root[data-theme="light"] .home-body .project-card { box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12); }
+:root[data-theme="light"] .home-body .connect-form :is(input, select, textarea) { background-color: #fffdf8; border-color: #ddd3c1; }
 .home-body { padding-bottom: 4.5rem; }
 body:has(.home-body) .site-footer { margin-top: 0; }
 .home-body .section-heading { font-weight: 500; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); }
 .home-body .tech { padding-top: 3.5rem; }
 .home-body .strap { margin-top: 2.6rem; }
-.home-body .strap ul { padding-block: clamp(1.6rem, 2.8vw, 2.6rem); }
-.home-body .strap li { font: 500 clamp(1.5rem, 2.4vw, 2.2rem)/1.2 var(--font-display); padding-inline: clamp(1rem, 2.2vw, 2rem); }
+.home-body .strap ul { padding-block: clamp(1.2rem, 2vw, 1.9rem); }
+.home-body .strap li { font: 500 clamp(1.4rem, 2.1vw, 1.95rem)/1.2 var(--font-display); padding-inline: clamp(1rem, 2.2vw, 2rem); }
 
 .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .section-btn, .section-pill {
@@ -900,6 +899,7 @@ body:has(.home-body) .site-footer { margin-top: 0; }
 .section-btn svg { transition: translate 200ms ease; } .section-btn:hover svg { translate: 3px 0; }
 .home-row { padding-top: 5rem; display: grid; gap: 2rem; }
 .home-install { padding-top: 3.5rem; }
+.home-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 1.7rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
 /* the compact project card: the picture inside the card, no line over the footer, Related articles in ink */
 .project-card.is-compact { padding: 1.05rem 1.05rem 0.35rem; }
 .project-card.is-compact .project-preview { border-radius: 0; border: 1px solid var(--border); }
@@ -909,14 +909,13 @@ body:has(.home-body) .site-footer { margin-top: 0; }
 .project-card.is-compact .project-foot .arrow-link { color: var(--foreground); font: 600 1rem var(--font-sans); }
 .project-card.is-compact .project-links { padding-right: 0; border-right: 0; }
 .project-card.is-compact .tech-chips li { padding: 0.15rem 0.6rem; border: 1px solid var(--border); border-radius: 3px; background: #fffdf8; font: 500 0.95rem/1.4 var(--font-sans); color: var(--foreground); }
-.home-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 1.7rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
 
 /* an article on a page torn from the journal, pinned to the wall (home/JournalCard): torn along the bottom, lifted off
    the wall by a shadow on the <li> (the clip-path of the <a> would cut a box-shadow off) */
 .jcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.25rem 1.6rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
 .jcard { position: relative; filter: drop-shadow(0 6px 8px rgba(40, 30, 15, 0.25)) drop-shadow(0 1px 1px rgba(40, 30, 15, 0.2)); transition: translate 200ms ease; }
 .jcard a {
-  display: flex; flex-direction: column; height: 100%; min-height: 13.4rem; padding: 1.35rem 1.35rem 1.9rem; background: #ebe3d2; color: #1f1c17;
+  display: flex; flex-direction: column; height: 100%; min-height: 11rem; padding: 1.2rem 1.35rem 1.8rem; background: #fffdf8; color: #1f1c17;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 94% calc(100% - 3px), 87% calc(100% - 7px), 79% calc(100% - 2px), 71% calc(100% - 6px), 63% calc(100% - 3px), 55% calc(100% - 8px), 47% calc(100% - 3px), 39% calc(100% - 6px), 31% calc(100% - 2px), 23% calc(100% - 7px), 15% calc(100% - 3px), 7% calc(100% - 6px), 0 calc(100% - 3px));
 }
 .jcard-kicker { padding-bottom: 0.85rem; border-bottom: 1px solid #d8cfbd; font: 500 0.93rem/1.4 var(--font-sans); color: #3d3a33; }
@@ -940,10 +939,10 @@ body:has(.home-body) .site-footer { margin-top: 0; }
 /* a banner across the page: the services under the showcase, and installing the app (also on the journal) */
 .banner {
   padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.75rem) clamp(1.1rem, 0.8rem + 1.4vw, 2rem); border-radius: 0.6rem; font-family: var(--font-sans);
-  background: #0f251d; color: #f5f1e6; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.45);
+  background: #1b4134; color: #f5f1e6; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.45);
   --foreground: #f5f1e6; --foreground-muted: #c9d6cd;
 }
-.banner[data-tone="green"] { background: #1b4134; }
+[data-theme="light"] .banner { background: #307a61; box-shadow: 0 12px 22px -14px rgba(20, 60, 40, 0.5); }
 .banner-icon { display: grid; place-items: center; flex-shrink: 0; width: 4rem; height: 4rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); color: #dbe7dc; }
 .banner-copy { flex: 1 1 22rem; min-width: 0; }
 .banner-title { margin: 0; font: 500 clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem)/1.2 var(--font-display); letter-spacing: -0.03em; }

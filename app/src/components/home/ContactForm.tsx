@@ -57,10 +57,10 @@ export default function ContactForm() {
     <Stack as="form" gap="4" className="contact-form" onSubmit={onSubmit}>
       <Grid minColumnWidth="min(100%, 12rem)" gap="4" className="contact-row">
         <FormField gap="2" label="Name" className="field">
-          <Input name="name" type="text" required autoComplete="name" maxLength={100} placeholder="Your name" />
+          <Input name="name" type="text" required autoComplete="name" maxLength={100} />
         </FormField>
         <FormField gap="2" label="Email" className="field">
-          <Input name="email" type="email" required autoComplete="email" maxLength={200} placeholder="you@example.com" />
+          <Input name="email" type="email" required autoComplete="email" maxLength={200} />
         </FormField>
       </Grid>
       <Grid minColumnWidth="min(100%, 12rem)" gap="4" className="contact-row">
@@ -70,7 +70,7 @@ export default function ContactForm() {
           </Select>
         </FormField>
         <FormField gap="2" label="Subject" className="field">
-          <Input name="title" type="text" required maxLength={150} placeholder="What are you working on?" />
+          <Input name="title" type="text" required maxLength={150} />
         </FormField>
       </Grid>
       <FormField gap="2" label="Message" className="field">
@@ -79,7 +79,6 @@ export default function ContactForm() {
           required
           rows={5}
           maxLength={5000}
-          placeholder="Tell me about your project, ideas, or how we can work together…"
         />
       </FormField>
       <Input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
