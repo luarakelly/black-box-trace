@@ -16,9 +16,9 @@
 
   --navbar-height: 4rem;
 
-  /* The page is the workshop's green pegboard; what is read sits on panels hung on it. These colours are
-     for text straight on the wall and for the dark panels */
-  --wall: #2f4d39;
+  /* In the dark theme the page is an almost black brown (the hero, header and footer stay the green pegboard);
+     what is read sits on panels hung on it. These colours are for text straight on the wall and for the panels */
+  --wall: #1c1511;
   --background: #1a3026;
   --surface: #1a3026;
   --surface-solid: #213a2e;
@@ -54,7 +54,7 @@
   --scrollbar-thumb: #8fa388; --scrollbar-thumb-hover: #768b70;
   color-scheme: light;
 }
-:root[data-theme="light"] body { background-image: url("/wall-day.webp"); }
+:root[data-theme="light"] body { background: var(--wall) url("/wall-day.webp") center top / 200px 200px; }
 :root[data-theme="light"] body::before { background: radial-gradient(70rem 44rem at 15% -8rem, rgba(255, 252, 235, 0.5), transparent 70%); }
 :root[data-theme="light"] :is(
   .sheet, .project-card, .project-modal,
@@ -100,9 +100,8 @@ html {
 
 /* the wall: the same pegboard as behind the desk (a tile of 4 by 4 holes), and the lamp's warm light
    falling on it from the top */
-/* in the dark theme the page is the same green without holes: only the hero is pegboard */
 body {
-  background: var(--wall) url("/wall-plain.webp") center top / 200px 200px;
+  background: var(--wall);
   color: var(--foreground);
   overflow-x: hidden;
 }
@@ -120,13 +119,13 @@ body::before {
 }
 :is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before {
   content: ""; position: absolute; z-index: -1; inset: -0.2em -0.55em; pointer-events: none;
-  background: var(--wall) url("/wall-plain.webp") center / 200px 200px;
+  background: var(--wall);
   -webkit-mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
   -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 0.5em, #000 calc(100% - 0.5em), transparent), linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
   mask-composite: intersect;
 }
-[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background-image: url("/wall-day-plain.webp"); }
+[data-theme="light"] :is(.section-heading, .page-title, .pf-name, .hero-name, .hero-lead, .contact-status, .connect-form .form-field-label, .offline-page :is(p, a), .pager)::before { background: var(--wall) url("/wall-day-plain.webp") center / 200px 200px; }
 /* the hero's wall is the dark one in both themes */
 .desk-hero :is(.hero-name, .hero-lead)::before { background: #2f4d39 url("/wall-plain.webp") center / 200px 200px !important; }
 
