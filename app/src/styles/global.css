@@ -454,81 +454,110 @@ code {
 .site-header { min-height: var(--header-h); }
 .desk-hero { position: relative; height: calc(100svh - var(--header-h)); min-height: 26rem; background: #0c1712; }
 
-/* the hero's pictures: they fade into each other and move in slowly, like the tour's camera */
-.desk-hero { overflow: hidden; }
-.hero-view { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
-.hero-view[data-on] { opacity: 1; }
-.hero-view picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 65%; }
-.hero-view picture { position: absolute; inset: 0; }
-.hero-day, [data-theme="light"] .hero-evening { display: none; }
-[data-theme="light"] .hero-day { display: block; }
-.motion .hero-view[data-on] picture img { animation: near 7.5s ease-out both; }
-@keyframes near { from { transform: scale(1); } to { transform: scale(1.045); } }
-
-/* the introduction: the portfolio page's top (the pf- classes) on the wall, kept clear of the bar under the
-   pictures (--dock): the name, the spacing, the lamp and the laptop shrink with the screen's height */
-.hello { --dock: 6.25rem; background: var(--wall) url("/wall.webp") center top / 200px 200px; visibility: hidden; transition: opacity 900ms ease, visibility 0s 900ms; }
-[data-theme="light"] .hello { background-image: url("/wall-day.webp"); }
-.hello[data-on] { visibility: visible; transition: opacity 900ms ease; }
-.hello.hero-view .hello-in { position: absolute; inset: 0; min-height: 0; flex-wrap: nowrap; padding-block: clamp(0.75rem, 3svh, 2rem) var(--dock); }
-.hello.hero-view .pf-doors { display: flex; flex-wrap: wrap; gap: var(--space-4, 1rem); }
-.hello.hero-view .pf-name { font-size: min(clamp(2.6rem, 2rem + 3.3vw, 4.6rem), 9svh); margin-top: min(0.9rem, 1.3svh); }
-.hello.hero-view .pf-lead { font-size: min(clamp(1.05rem, 1rem + 0.4vw, 1.3rem), 2.5svh); margin-block: min(0.9rem, 1.4svh) min(1.4rem, 2.2svh); padding-block: min(0.8rem, 1.4svh); }
-.hello.hero-view .pf-doors { margin-bottom: min(1.4rem, 2.2svh); }
-.hello.hero-view .pf-doors .pf-note { padding-top: min(1rem, 1.6svh); padding-bottom: min(2.2rem, 4svh); }
-.hello.hero-view .pf-lamp { width: min(38%, 22svh); margin-top: 0; }
-.hello.hero-view .pf-laptop { width: min(94%, 70svh); }
-@media (max-height: 40rem) { .hello.hero-view .pf-cv { display: none; } } /* it is in the header too */
-.motion .hello[data-on] :is(.tape, .pf-name, .pf-lead, .pf-cv) { animation: line-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 150ms + 200ms) backwards; }
-.hello.hero-view .pf-name { --i: 1; } .hello.hero-view .pf-lead { --i: 2; } .hello.hero-view .pf-cv { --i: 5; }
-.motion .hello[data-on] .pf-note { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) 700ms backwards; } .motion .hello[data-on] .pf-note + .pf-note { animation-delay: 850ms; }
-.motion .hello[data-on] .pf-lamp { animation: sway 2.6s ease-in-out 300ms; }
-@keyframes line-in { from { opacity: 0; transform: translateX(-3rem); } to { transform: none; } }
-/* tall screens and phones: the words over the laptop on its shelf, without the lamp */
-@media (max-aspect-ratio: 1/1), (max-width: 56rem) {
-  .hello { --dock: 8.75rem; }
-  .hello.hero-view .hello-in { flex-direction: column; align-items: stretch; gap: 0.5rem; padding-top: 1rem; }
-  .hello.hero-view .pf-top-copy { flex: none; }
-  .hello.hero-view .pf-name { font-size: clamp(2.3rem, min(12vw, 7.5svh), 4.6rem); }
-  .hello.hero-view .pf-lead { font-size: clamp(0.98rem, 2.5vw, 1.25rem); padding: 0.6rem 0.85rem; line-height: 1.42; }
-  .hello.hero-view .pf-doors { gap: 0.75rem; flex-wrap: nowrap; } .hello.hero-view .pf-doors .pf-note { flex: 1 1 0; min-width: 0; padding: 0.7rem 0.75rem 0.75rem; font-size: 0.9rem; }
-  .hello.hero-view .pf-doors .pf-note b { font-size: 1.02rem; } .hello.hero-view .pf-doors .pf-note svg { display: none; }
-  .hello.hero-view .pf-cv, .hello.hero-view .pf-lamp { display: none; }
-  .hello.hero-view .pf-scene { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-  .hello.hero-view .pf-laptop { flex: 0 1 auto; min-height: 0; width: min(88%, 30rem); object-fit: contain; object-position: bottom; margin-bottom: -1.1rem; }
-  .hello.hero-view .pf-scene .shelf { flex: none; width: min(96%, 33rem); }
+/* The hero, on the wall: the words on the left; on the right the lamp over my laptop on its shelf, and under them
+   the bar of the pictures. The lamp, the laptop, the shelf and the bar (.hero-rig) are drawn in units of one
+   width, so they keep their proportions on any screen: as wide as the space beside the words allows and as tall
+   as the screen allows. The picture's own measures place the screen on the laptop (.hero-screen). */
+.desk-hero { overflow: hidden; background: var(--wall) url("/wall.webp") center top / 200px 200px; }
+[data-theme="light"] .desk-hero { background-image: url("/wall-day.webp"); }
+.hero-in { height: 100%; display: grid; grid-template-columns: minmax(0, 34.5rem) minmax(0, 1fr); column-gap: 1.25rem; }
+.hero-copy { align-self: center; padding-bottom: clamp(0rem, 9svh, 5rem); display: flex; flex-direction: column; align-items: flex-start; }
+.hero-copy .pf-name { margin: 0; font-size: clamp(2.5rem, min(5vw, 9.5svh), 5.2rem); }
+.hero-copy .pf-name span { display: block; }
+.hero-lead {
+  max-width: 25.2em; margin: min(1.1rem, 2svh) 0 min(1rem, 2svh); padding: 0.85em 1em; background: var(--paper); color: #1f1c17;
+  font-size: clamp(1rem, min(1.33vw, 2.45svh), 1.25rem); line-height: 1.6; text-wrap: pretty; box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4);
 }
-/* small phones: the laptop and the notes' second line give way */
-@media (max-width: 40rem) and (max-height: 41rem) { .hello.hero-view .pf-scene, .hello.hero-view .pf-doors .pf-note span { display: none; } }
+.hero-doors { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0.95rem; }
+.hero-doors .pf-note { position: relative; min-height: min(8.3rem, 18.5svh); padding: 1rem 1.05rem 2.4rem; font-size: 0.95rem; }
+.hero-doors .pf-note b { font-size: 1.14rem; }
+.hero-doors .pf-note svg { position: absolute; right: 0.9rem; bottom: 0.8rem; }
 
-/* under the pictures: the dots and More in the middle of where the bar was, and Try the 3D version beside them */
-.hero-dock { position: absolute; left: 0; right: 0; bottom: 1.25rem; padding-inline: 1rem; display: grid; grid-template-columns: minmax(0, 38rem) auto; gap: 0.75rem; justify-content: center; align-items: center; }
-.hero-bar { justify-self: center; display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.95rem; background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
-.hero-3d:focus-visible, .hero-side:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
+.hero-scene { position: relative; container-type: size; }
+.hero-rig {
+  --w: min(121cqw, (100cqh - 1rem) / 0.83);
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: var(--w); aspect-ratio: 100 / 83; container-type: inline-size;
+}
+.hero-lamp { position: absolute; top: 0; left: 50%; translate: -50% 0; width: 14.3cqw; height: auto; transform-origin: 50% 0; }
+.hero-laptop { position: absolute; top: 20.6cqw; left: 0; width: 100%; z-index: 5; }
+.hero-laptop > img { display: block; width: 100%; height: auto; }
+.hero-rig .shelf { position: absolute; top: 71.5cqw; left: 10.5cqw; width: 79cqw; height: max(12px, 2.1cqw); }
+.hero-screen { position: absolute; left: 22.27%; top: 3.63%; width: 51.87%; height: 57.74%; overflow: hidden; container-type: inline-size; }
+.hero-screen :is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* the desktop, blurred under the two buttons */
+.screen-home {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw;
+  background: rgba(10, 20, 35, 0.22); backdrop-filter: blur(max(3px, 0.9cqw)); -webkit-backdrop-filter: blur(max(3px, 0.9cqw));
+}
+.screen-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 48cqw; min-height: 11cqw; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  font: 600 clamp(0.8rem, 4.1cqw, 1.2rem)/1.1 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper);
+  border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); transition: background 150ms ease, translate 150ms ease;
+}
+.screen-btn svg { width: 1.15em; height: 1.15em; }
+.screen-btn:hover { background: var(--tube-hover); translate: 0 -2px; }
+.screen-btn[data-tone="paper"] { background: var(--paper); color: #1f1c17; } .screen-btn[data-tone="paper"]:hover { background: #fffaf0; }
+
+/* the pictures, fading into each other */
+.screen-slide { position: absolute; inset: 0; background: #0d1a2a; opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 0s 500ms; }
+.screen-slide[data-on] { opacity: 1; visibility: visible; transition: opacity 500ms ease; }
+.screen-slide img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.screen-day, [data-theme="light"] .screen-evening { display: none !important; }
+[data-theme="light"] .screen-day { display: block !important; }
+.screen-slide:has(.poster) { background: var(--wall) url("/wall.webp") center / 22cqw; }
+[data-theme="light"] .screen-slide:has(.poster) { background-image: url("/wall-day.webp"); }
+
+/* the price poster, on the screen: its top runs off the screen, like the camera is close to it */
+.poster { position: absolute; left: 50%; top: -9cqw; translate: -50% 0; width: 76cqw; padding: 2.5cqw 4cqw 3cqw; background: linear-gradient(170deg, #f4eedd, #e7dec6); color: #173d2b; box-shadow: 0 2cqw 3cqw -1cqw rgba(0, 0, 0, 0.55); }
+.poster-head { display: grid; margin: 0 0 2cqw; font: 800 8.6cqw/0.9 var(--font-display); letter-spacing: -0.08em; text-transform: uppercase; }
+.poster-head em { font-style: normal; }
+.poster ul { margin: 0; padding: 0; list-style: none; }
+.poster li { display: grid; grid-template-columns: 6cqw minmax(0, 1fr) auto; grid-template-areas: "icon name price" "icon notes fee"; column-gap: 2.2cqw; align-items: end; padding-block: 1.15cqw; border-top: 0.4cqw solid #173d2b; }
+.poster-icon { grid-area: icon; align-self: center; width: 6cqw; height: 6cqw; }
+.poster-name { grid-area: name; font: 700 3.7cqw/1.1 var(--font-sans); letter-spacing: -0.02em; }
+.poster-price { grid-area: price; font: 800 5.2cqw/1 var(--font-display); letter-spacing: -0.05em; text-align: right; }
+.poster-price small { font-size: 2.3cqw; font-weight: 500; letter-spacing: 0; }
+.poster-notes { grid-area: notes; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2cqw; font: 500 1.85cqw/1.3 var(--font-sans); color: #2c3b31; white-space: nowrap; }
+.poster-fee { grid-area: fee; font: 500 1.9cqw/1.3 var(--font-sans); color: #2c3b31; text-align: right; white-space: nowrap; }
+
+/* the bar of the pictures, under the shelf */
+.hero-bar {
+  position: absolute; z-index: 6; top: 76.3cqw; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 0.7rem; padding: 0.3rem;
+  background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); white-space: nowrap;
+}
+.bar-arrow, .bar-close { all: unset; box-sizing: border-box; cursor: pointer; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; }
+.bar-arrow { background: var(--tube); color: var(--paper); } .bar-arrow:hover { background: var(--tube-hover); }
+.bar-close:hover { background: #e2dcc9; }
+.hero-bar svg { width: 1.45rem; height: 1.45rem; }
+.hero-bar :is(button, a):focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
 .hero-more { color: #1c5842; font: 650 0.95rem/1.35 var(--font-sans); letter-spacing: normal; text-decoration: underline; text-underline-offset: 3px; }
 .hero-dots { display: inline-flex; gap: 0.3rem; } .hero-dots i { width: 0.5rem; height: 0.5rem; background: #bdb59f; } .hero-dots i[data-on] { background: var(--tube); }
 
-/* the arrows on the sides: they show while the pointer moves, and the one to the right calls until it is pressed */
-.hero-side { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; top: 50%; translate: 0 -50%; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; background: var(--paper); color: #1f1c17; border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
-.hero-side:hover { background: #e2dcc9; }
-.hero-prev { left: 1rem; } .hero-next { right: 1rem; }
-.desk-hero[data-awake] .hero-side, .hero-side:focus-visible, .hero-side[data-call] { opacity: 1; pointer-events: auto; }
-.hero-side[data-call] { background: var(--tube); color: var(--paper); }
-.motion .hero-side[data-call] { animation: call 1.6s ease-in-out infinite; }
-@keyframes call { 0%, 100% { scale: 1; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(63, 160, 120, 0.6); } 50% { scale: 1.08; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45), 0 0 0 14px rgba(63, 160, 120, 0); } }
+.motion .hero-copy :is(.pf-name, .hero-lead) { animation: line-in 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 150ms + 200ms) backwards; }
+.hero-copy .pf-name { --i: 1; } .hero-copy .hero-lead { --i: 2; }
+.motion .hero-doors .pf-note { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) 700ms backwards; } .motion .hero-doors .pf-note + .pf-note { animation-delay: 850ms; }
+.motion .hero-lamp { animation: sway 2.6s ease-in-out 300ms; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hero-scene:hover .hero-lamp { animation: sway 1.8s ease-in-out; } }
+@keyframes line-in { from { opacity: 0; transform: translateX(-3rem); } to { transform: none; } }
 
-/* a click on the picture paused or played: the sign pulses in the middle and goes */
-.hero-blink { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 5.5rem; height: 5.5rem; display: grid; place-items: center; border-radius: 50%; background: rgba(12, 23, 18, 0.62); color: #f3efe2; pointer-events: none; animation: blink 800ms ease-out forwards; }
-.motion .hero-blink { animation-name: blink-grow; }
-@keyframes blink { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes blink-grow { 0% { opacity: 0; scale: 0.7; } 25% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.35; } }
-.hero-3d { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; background: var(--tube); color: var(--paper); border: 2px solid #14201b; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
-.hero-3d { padding: 0 1.4rem; min-height: 3.4rem; } .hero-3d:hover { background: var(--tube-hover); }
-@media (max-width: 40rem) {
-  .hero-dock { grid-template-columns: minmax(0, 1fr); bottom: 0.9rem; padding-inline: 0.65rem; }
-  .hero-3d { min-height: 3rem; }
-  .hero-side { width: 2.9rem; height: 2.9rem; } .hero-prev { left: 0.5rem; } .hero-next { right: 0.5rem; }
+/* tall screens and phones: the words over the laptop, which runs off the sides; no lamp, and the bar over the keys */
+@media (max-aspect-ratio: 1/1), (max-width: 56rem) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 0.75rem; }
+  .hero-copy { align-self: start; padding: clamp(1rem, 3.4svh, 2rem) 0 0; }
+  .hero-copy .pf-name { font-size: clamp(2.3rem, min(12.3vw, 7svh), 4.6rem); }
+  .hero-lead { max-width: none; font-size: clamp(0.94rem, 3.85vw, 1.2rem); line-height: 1.5; padding: 0.7em 0.9em; }
+  .hero-doors { gap: 0.75rem; }
+  .hero-doors .pf-note { min-height: 0; padding: 0.7rem 0.75rem 0.8rem; font-size: 0.9rem; }
+  .hero-doors .pf-note b { font-size: 1.02rem; } .hero-doors .pf-note svg { display: none; }
+  .hero-lamp { display: none; }
+  .hero-rig { --w: min(131vw, 100cqh / 0.585, 52rem); top: auto; bottom: 0; translate: -50% 0; aspect-ratio: 100 / 58.5; }
+  .hero-laptop { top: 0; }
+  .hero-rig .shelf { top: 50.9cqw; }
+  .hero-bar { top: 39cqw; }
 }
+/* small phones: the notes' second line gives way to the laptop */
+@media (max-width: 40rem) and (max-height: 44rem) { .hero-doors .pf-note span { display: none; } }
 
 /* Tech & Tools: a woven strap over the wall, stitched along both edges */
 .tech { padding-block: 1.5rem 0; }
@@ -902,32 +931,9 @@ a.tape:hover { background: #f3ecd8; }
 .pf-section { padding-block: 3rem; scroll-margin-top: var(--header-h); }
 .pf-gap { margin-top: 3.5rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
 .pf ul, .pf ol { margin: 0; padding: 0; list-style: none; }
-.pf-top { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: center; padding-block: 2.5rem 3rem; }
-.pf-top-copy { flex: 1 1 26rem; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .pf-name { font: 600 clamp(3.04rem, 2.28rem + 3.8vw, 5.32rem)/1.12 var(--font-display); letter-spacing: -0.035em; margin-top: 1rem; }
-.pf-lead { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.5; max-width: 36ch; margin: 1rem 0 1.6rem; text-wrap: pretty; }
-.pf-top .pf-lead { padding: 0.9rem 1.15rem; background: var(--paper); color: #1f1c17; box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4); }
-.pf-doors { width: 100%; margin-bottom: 1.6rem; }
-.pf-doors .pf-note { flex: 1 1 13rem; position: relative; padding-bottom: 2.4rem; }
-.pf-doors .pf-note svg { position: absolute; right: 0.9rem; bottom: 0.8rem; }
 .pf-cv { gap: 0.55rem; padding-inline: 1.3rem; border-radius: 0.5rem; }
-.pf-scene { flex: 1 1 28rem; min-width: 0; display: grid; justify-items: center; align-self: stretch; align-content: end; position: relative; }
-.pf-scene img { height: auto; }
-.pf-lamp { width: 38%; margin-top: -2.5rem; margin-bottom: 6%; transform-origin: 50% 0; }
-.pf-laptop { width: 94%; margin-bottom: -5.5%; position: relative; z-index: 5; }
-.pf-scene .shelf, .pf-items .shelf { width: 100%; }
-/* side by side, the whole top fits in the screen under the header: the name, the spacing, the lamp and the
-   laptop grow and shrink with the screen's height too */
-@media (min-width: 56rem) {
-  .pf-top { min-height: calc(100svh - var(--header-h)); flex-wrap: nowrap; padding-block: clamp(1.25rem, 4svh, 2.5rem); }
-  .pf-top .tape { margin-top: 0.4rem; }
-  .pf-name { font-size: min(clamp(3.04rem, 2.28rem + 3.8vw, 5.32rem), 10.5svh); margin-top: min(1rem, 1.5svh); }
-  .pf-top .pf-lead { font-size: min(clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem), 2.75svh); margin-block: min(1rem, 1.6svh) min(1.6rem, 2.6svh); padding-block: min(0.9rem, 1.6svh); }
-  .pf-doors { margin-bottom: min(1.6rem, 2.6svh); }
-  .pf-doors .pf-note { padding-top: min(1.1rem, 1.8svh); padding-bottom: min(2.4rem, 4.6svh); }
-  .pf-lamp { width: min(38%, 26svh); margin-top: 0; }
-  .pf-laptop { width: min(94%, 82svh); }
-}
+.pf-items .shelf { width: 100%; }
 
 /* sticky notes, in the colours of the ones over the desk */
 .pf-note {
@@ -951,7 +957,7 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
 
 .pf-items { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-evenly; column-gap: 4%; }
 .pf-items img { height: auto; width: 27%; margin-bottom: -2px; } .pf-items img:nth-child(2) { width: 40%; margin-bottom: -10px; position: relative; z-index: 5; } .pf-items .pf-shoes { width: 15%; margin-bottom: 26px; transform-origin: 38% 0; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pf-shoes:hover, .pf-scene:hover .pf-lamp { animation: sway 1.8s ease-in-out; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .pf-shoes:hover { animation: sway 1.8s ease-in-out; } }
 @keyframes sway { 20% { transform: rotate(5deg); } 45% { transform: rotate(-3.5deg); } 70% { transform: rotate(1.6deg); } }
 
 /* =========================================================
@@ -980,7 +986,6 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   .motion .home-sections [data-reveal].is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
 
   .motion .home-sections :is(.pf-plan, .pf-item).is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
-  .motion .pf-lamp { animation: sway 2.6s ease-in-out 300ms; }
   .motion .pf-note.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
   :is(.pf-note, .pf-plan, .pf-item):nth-child(2) { --i: 1; } :is(.pf-note, .pf-plan, .pf-item):nth-child(3) { --i: 2; } .pf-note:nth-child(4) { --i: 3; }
 
