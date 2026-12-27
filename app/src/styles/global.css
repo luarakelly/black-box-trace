@@ -100,8 +100,9 @@ html {
 
 /* the wall: the same pegboard as behind the desk (a tile of 4 by 4 holes), and the lamp's warm light
    falling on it from the top */
+/* in the dark theme the page is the same green without holes: only the hero is pegboard */
 body {
-  background: var(--wall) url("/wall.webp") center top / 200px 200px;
+  background: var(--wall) url("/wall-plain.webp") center top / 200px 200px;
   color: var(--foreground);
   overflow-x: hidden;
 }
