@@ -23,13 +23,13 @@ export function InstallBanner() {
   const onInstall = () => (status === "prompt" ? install() : toggleHelp());
 
   return (
-    <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="install-banner" aria-labelledby="install-title">
+    <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="banner" aria-labelledby="install-title">
       {/* the app icon */}
-      <span className="install-icon" aria-hidden="true">
+      <span className="banner-icon" aria-hidden="true">
         <Monitor size={34} strokeWidth={1.6} />
       </span>
-      <Stack gap="2" className="install-copy">
-        <Text as="h2" id="install-title" className="install-title">
+      <Stack gap="2" className="banner-copy">
+        <Text as="h2" id="install-title" className="banner-title">
           Take my workstation with you<span className="text-accent">.</span>
         </Text>
         <Text className="text-body text-sm text-muted leading-relaxed">
@@ -38,7 +38,7 @@ export function InstallBanner() {
         </Text>
         <Text as="p" className="install-notes font-mono text-xs">Free · No account · Works offline</Text>
       </Stack>
-      <Stack gap="2" className="install-action">
+      <Stack gap="2" className="banner-action">
         {status === "installed" ? (
           <Text as="p" className="install-done" role="status">
             <Check size={16} aria-hidden="true" /> Installed: find Workstation with your apps.
