@@ -748,7 +748,7 @@ code {
 /* the title sits in the room over the photo, level with the top of the form */
 .connect-title { align-self: stretch; }
 .connect-form > .connect-title { margin-bottom: 1.5rem; }
-.connect-frame { margin: 0; width: min(92%, 25rem, calc((100svh - 14rem) * 0.83)); }
+.connect-frame { margin: 0; width: min(86%, 33rem); }
 /* the photo is only as tall as the screen leaves room for, beside the title; the shelf is a little wider
    than my arms, the same on both sides */
 .connect-pic { display: block; width: fit-content; max-width: 100%; }
@@ -757,7 +757,7 @@ code {
 .connect-form { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; }
 .connect-form > :not(.connect-title), .connect-form .contact-form { flex: 1; min-width: 0; }
 .connect-form > .connect-title { flex: none; }
-.connect-form .contact-form { display: flex; flex-direction: column; min-height: 100%; }
+.connect-form .contact-form { display: flex; flex-direction: column; } /* as tall as the column under its title: never taller, or it runs under the footer */
 .connect-form .field:has(textarea) { flex: 1; display: flex; flex-direction: column; }
 .connect-form .field textarea { flex: 1; min-height: 6rem; }
 .connect-form .field .form-field-label { color: var(--foreground); font-size: 0.95rem; }
