@@ -37,7 +37,7 @@ const featured: HomeProject[] = [
   },
 ];
 
-const latestPosts = posts.slice(0, 4).map(toPostSummary);
+const latestPosts = posts.slice(0, 3).map(toPostSummary);
 ---
 
 <!-- The portfolio. The desk fills the first screen; the strap of favorite tools runs across the whole page; the rest
@@ -59,6 +59,6 @@ const latestPosts = posts.slice(0, 4).map(toPostSummary);
   </div>
   <RevealOnScroll
     client:idle
-    selector=".home-sections :is(.section-heading, .section-link, .project-card, .postit, .connect .tape, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
+    selector=".home-sections :is(.section-heading, .section-link, .project-card, .clip, .connect .tape, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
   />
 </BaseLayout>

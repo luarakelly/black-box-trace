@@ -719,6 +719,28 @@ code {
 .postit:hover, .postit:focus-within { rotate: 0deg; translate: 0 -4px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 20px 20px -8px rgba(0, 0, 0, 0.6); }
 .postit a:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
 
+/* the latest articles on the home page, as clippings torn from a newspaper (home/ArticleClip): torn along the
+   top and the bottom, a little crooked, and lifted off the wall by the shadow (on the <li>: the clip-path of the
+   <a> would cut a box-shadow off) */
+.clips { margin: 0; padding: 0; list-style: none; }
+.clip { rotate: -0.5deg; filter: drop-shadow(0 8px 9px rgba(0, 0, 0, 0.45)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); transition: rotate 250ms ease, translate 250ms ease; }
+.clip:nth-child(even) { rotate: 0.6deg; }
+.clip a {
+  display: grid; gap: 0.65rem; padding: 0.85rem 1.1rem 1rem; color: #1f1c17; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  background: radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%), linear-gradient(175deg, #efe8d6, #e2d9c2);
+  clip-path: polygon(0.0% 3px, 4.17% 1.5px, 8.33% 2px, 12.5% 0.5px, 16.67% 0px, 20.83% 0px, 25.0% 4px, 29.17% 0px, 33.33% 3px, 37.5% 4px, 41.67% 0px, 45.83% 4px, 50.0% 1.5px, 54.17% 0px, 58.33% 0px, 62.5% 2px, 66.67% 2px, 70.83% 0px, 75.0% 1.5px, 79.17% 0px, 83.33% 4px, 87.5% 2px, 91.67% 0px, 95.83% 4px, 100.0% 0px, 100.0% calc(100% - 1.5px), 95.83% calc(100% - 0.5px), 91.67% calc(100% - 0.5px), 87.5% calc(100% - 4px), 83.33% calc(100% - 0px), 79.17% calc(100% - 4px), 75.0% calc(100% - 4px), 70.83% calc(100% - 2px), 66.67% calc(100% - 0px), 62.5% calc(100% - 1.5px), 58.33% calc(100% - 0px), 54.17% calc(100% - 4px), 50.0% calc(100% - 1.5px), 45.83% calc(100% - 3px), 41.67% calc(100% - 2px), 37.5% calc(100% - 1.5px), 33.33% calc(100% - 4px), 29.17% calc(100% - 0px), 25.0% calc(100% - 4px), 20.83% calc(100% - 3px), 16.67% calc(100% - 4px), 12.5% calc(100% - 0.5px), 8.33% calc(100% - 1.5px), 4.17% calc(100% - 0px), 0.0% calc(100% - 4px));
+}
+.clip-tags { padding-block: 0.3rem; border-block: 1px solid rgba(31, 28, 23, 0.45); text-align: center; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; line-height: 1.4; color: #4d463a; }
+.clip-row { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: 0.95rem; align-items: center; }
+.clip-when { display: grid; gap: 0.15rem; padding-right: 0.95rem; border-right: 1px solid rgba(31, 28, 23, 0.35); font-size: 0.8rem; line-height: 1.35; color: #4d463a; font-variant-numeric: lining-nums; }
+.clip-when time { font-size: 0.95rem; font-weight: 700; color: #1f1c17; }
+.clip-title { font-size: 1.08rem; font-weight: 700; line-height: 1.25; text-wrap: pretty; transition: color 150ms ease; }
+.clip-arrow { color: #1f1c17; transition: transform 250ms ease; }
+.clip:hover, .clip:focus-within { rotate: 0deg; translate: 0 -4px; }
+.clip a:hover .clip-title { color: #0a3b2a; }
+.clip a:hover .clip-arrow { transform: translate(3px, -3px); }
+.clip a:focus-visible { outline: none; } .clip:has(a:focus-visible) { outline: 3px solid var(--foreground); outline-offset: 3px; } /* the clip-path would cut the outline off */
+
 /* Let's Connect: the photo on a shelf and the form, side by side when both fit */
 .connect { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 2rem; }
 .connect-head { margin-bottom: 1.75rem; }
@@ -986,8 +1008,8 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   .motion .home-sections li:nth-child(2) > .project-card.is-in, .motion .home-sections .project-card + .project-card.is-in { animation-delay: 220ms; }
 
   /* the banner drops onto the wall */
-  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
-  .motion .home-sections :is([data-reveal], .postit, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
+  .motion .home-sections :is([data-reveal], .postit, .clip, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
+  .motion .home-sections :is([data-reveal], .postit, .clip, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
   .motion .home-sections [data-reveal].is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
 
   .motion .home-sections :is(.pf-plan, .pf-item).is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
@@ -997,6 +1019,8 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   /* the notes are stuck on one after another */
   .motion .postit.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
   .postit:nth-child(2) { --i: 1; } .postit:nth-child(3) { --i: 2; } .postit:nth-child(4) { --i: 3; }
+  .motion .clip.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
+  .clip:nth-child(2) { --i: 1; } .clip:nth-child(3) { --i: 2; }
 
   /* the photo slides in from the left, the form from the right */
   .motion .connect-photo.is-in { animation: from-left 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
