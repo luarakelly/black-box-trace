@@ -12,18 +12,16 @@ type Props = {
   currentPath: string;
 };
 
+// the logo goes to the portfolio, the home page
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/blog", label: "Blog" },
+  { href: "/services", label: "Services" },
+  { href: "/blog", label: "Journal" },
   { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About me" },
 ];
 
 export function AppHeader({ currentPath }: Props) {
-  function isActive(href: string) {
-    if (href === "/") return currentPath === "/";
-    return currentPath.startsWith(href);
-  }
+  const isActive = (href: string) => currentPath.startsWith(href);
 
   // Header publishes --sticky-top (its height, 0px while it is away) for things that stick under it.
   // --header-h is always its height: the scroll margin of headings an in-page link jumps to.
@@ -43,7 +41,7 @@ export function AppHeader({ currentPath }: Props) {
       wrap="wrap"
     >
       {/* LEFT / BRAND */}
-      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, home`}>
+      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, portfolio`}>
         <Monitor className="text-accent" size={28} strokeWidth={1.6} aria-hidden="true" />
         {/* not an h1: each page has its own h1, a page should have exactly one */}
         <Text className="brand-name">
