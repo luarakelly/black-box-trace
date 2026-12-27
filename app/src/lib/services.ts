@@ -136,7 +136,7 @@ export const EXTRAS: Extra[] = [
   { id: "users-back", name: "User management: back end", price: 499, icon: "database" },
   { id: "language", name: "One more language", price: 199, icon: "languages" },
   { id: "pwa", name: "Downloadable web app (PWA)", price: 99, icon: "phone" },
-  { id: "screens", name: "Adapts to every screen", price: 0, icon: "screens", included: true },
+  { id: "screens", name: "Adapts to every screen", price: 199, icon: "screens" },
   { id: "chatbot", name: "Chatbot", price: 499, icon: "chat" },
   { id: "3d", name: "3D animation", price: 499, icon: "box" },
 ];
