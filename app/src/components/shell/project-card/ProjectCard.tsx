@@ -36,8 +36,8 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
  * The title opens the project's details, and covers the whole card so a click anywhere opens them; the
  * footer's links sit above it.
  * The title keeps to one line and the description to two; the tech chips stay on one line and scroll
- * sideways when they don't fit. `compact` (the home page) leaves the description out and puts "Related articles"
- * first in the footer, the icons after it.
+ * sideways when they don't fit. `compact` (the home page) puts "Related articles" first in the footer, the icons
+ * after it.
  */
 export function ProjectCard({ project, compact = false }: { project: ProjectCardInfo; compact?: boolean }) {
   const title = project.onOpen ? (
@@ -101,7 +101,7 @@ export function ProjectCard({ project, compact = false }: { project: ProjectCard
       </div>
       <Stack gap="3" className="px-4 pt-4 grow">
         <Text as="h3" className="font-mono text-lg font-medium clamp-1" title={project.title}>{title}</Text>
-        {!compact && <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>}
+        <Text className="text-body text-sm text-muted leading-relaxed clamp-2">{project.description}</Text>
         <List direction="row" className="tech-chips" aria-label="Technologies">
           {project.stack.map((t) => (
             <li key={t}>{t}</li>
