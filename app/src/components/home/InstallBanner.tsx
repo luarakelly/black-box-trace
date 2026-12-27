@@ -1,4 +1,4 @@
-import { Check, Download, Monitor } from "lucide-react";
+import { Check, MonitorSmartphone } from "lucide-react";
 
 import { Button, Card, Stack, Text, useInstallPWA, useToggle } from "@luarakelly/intrinsic-ui";
 
@@ -23,20 +23,18 @@ export function InstallBanner() {
   const onInstall = () => (status === "prompt" ? install() : toggleHelp());
 
   return (
-    <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="banner" aria-labelledby="install-title">
+    <Card as="section" direction="row" wrap="wrap" align="center" gap="5" className="banner" data-tone="green" aria-labelledby="install-title">
       {/* the app icon */}
       <span className="banner-icon" aria-hidden="true">
-        <Monitor size={34} strokeWidth={1.6} />
+        <MonitorSmartphone size={30} strokeWidth={1.6} />
       </span>
       <Stack gap="2" className="banner-copy">
         <Text as="h2" id="install-title" className="banner-title">
-          Take my workstation with you<span className="text-accent">.</span>
+          Take my workstation with you.
         </Text>
         <Text className="text-body text-sm text-muted leading-relaxed">
-          Install it as an app to follow how the projects evolve and read the articles, one tap
-          from your home screen. Pages you've opened stay available offline.
+          Follow my projects and articles from your home screen, also offline. Free, no account.
         </Text>
-        <Text as="p" className="install-notes font-mono text-xs">Free · No account · Works offline</Text>
       </Stack>
       <Stack gap="2" className="banner-action">
         {status === "installed" ? (
@@ -48,9 +46,9 @@ export function InstallBanner() {
             onClick={onInstall}
             aria-expanded={status === "prompt" ? undefined : help}
             aria-controls={status === "prompt" ? undefined : "install-help"}
-            className="btn-accent gap-2 px-5 rounded-md"
+            className="btn-cta banner-btn"
           >
-            <Download size={16} aria-hidden="true" /> Install the app
+            Install the app
           </Button>
         )}
         {help && status !== "prompt" && status !== "installed" && (

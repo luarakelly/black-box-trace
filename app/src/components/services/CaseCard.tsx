@@ -1,15 +1,13 @@
 import type { MouseEventHandler } from "react";
 
-import { ArrowRight, Gem, Sparkles } from "lucide-react";
+import { Eye } from "lucide-react";
 
 import type { Case } from "../../lib/services";
 
-const ICONS = { gem: Gem, sparkles: Sparkles };
-
 /**
- * A freelance case on a card hung on the wall, like a project card: the picture (or an icon while there is none),
- * the name, what it does for the client, Preview (or where it stands), and a button that says what this kind of
- * work can do for you. On the home page's showcase and in the services page's "See an example".
+ * A freelance case on a card hung on the wall, like a project card: the picture with Preview (or where the work
+ * stands) on its corner, the name, what it does for the client, and a button that says what this kind of work can
+ * do for you. On the home page's showcase and in the services page's "See an example".
  */
 export function CaseCard({
   item,
@@ -25,35 +23,28 @@ export function CaseCard({
   onCta?: MouseEventHandler<HTMLAnchorElement>;
   titleId?: string;
 }) {
-  const Icon = item.icon ? ICONS[item.icon] : null;
   return (
     <Tag className="case-card project-card">
       <span className="peg-hook" aria-hidden="true" />
-      <div className="project-preview case-preview">
-        {item.image ? (
-          <img src={item.image} alt={item.alt ?? ""} loading="lazy" />
+      <div className="case-preview">
+        <img src={item.image} alt={item.alt ?? ""} width={1200} height={600} loading="lazy" />
+        {item.preview ? (
+          <a className="case-pill" href={item.preview} target="_blank" rel="noopener noreferrer">
+            <Eye size={15} aria-hidden="true" /> Preview<span className="sr-only">: {item.name} (opens in a new tab)</span>
+          </a>
         ) : (
-          Icon && <Icon size={44} strokeWidth={1.4} aria-hidden="true" />
+          item.status && <span className="case-pill">{item.status}</span>
         )}
       </div>
       <div className="case-body">
         <h3 id={titleId}>{item.name}</h3>
         <p className="text-body">{item.text}</p>
       </div>
-      <div className="case-foot">
-        {item.preview ? (
-          <a className="case-preview-link" href={item.preview} target="_blank" rel="noopener noreferrer">
-            Preview <ArrowRight size={14} aria-hidden="true" />
-          </a>
-        ) : (
-          <span className="case-status">{item.status}</span>
-        )}
-        {item.cta && (
-          <a className="btn-accent case-cta" href={ctaHref} onClick={onCta}>
-            {item.cta}
-          </a>
-        )}
-      </div>
+      {item.cta && (
+        <a className="btn-accent case-cta" href={ctaHref} onClick={onCta}>
+          {item.cta}
+        </a>
+      )}
     </Tag>
   );
 }

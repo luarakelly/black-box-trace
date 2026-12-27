@@ -10,10 +10,9 @@ export type Case = {
   id: string;
   name: string;
   text: string;
-  /** a picture of the work, or an icon name when there is none yet */
-  image?: string;
+  /** a picture of the work, 2:1 */
+  image: string;
   alt?: string;
-  icon?: "gem" | "sparkles";
   /** where Preview goes (opens in a new tab) */
   preview?: string;
   /** said instead of Preview while there is nothing to see */
@@ -27,8 +26,8 @@ export const CASES: Record<string, Case> = {
     id: "garage",
     name: "Valkeakosken Autohuolto",
     text: "A proposal to help the garage get more customers with online booking added in one tap, and save time on phone calls.",
-    image: "/projects/autohuolto.webp",
-    alt: "The garage's website, with the building behind the headline",
+    image: "/projects/autohuolto-device.webp",
+    alt: "The garage's website on a tablet, with the building behind the headline",
     preview: "/desk/sites/garage.html",
     cta: "Make booking simple for your clients",
   },
@@ -36,16 +35,10 @@ export const CASES: Record<string, Case> = {
     id: "wedding",
     name: "J&S Häät",
     text: "Made to save time before the wedding: guests find what they need on one website, instead of asking.",
-    icon: "gem",
+    image: "/projects/jshaat.svg",
+    alt: "A drawing of a bride and groom holding hands between two laurel branches",
     status: "In progress",
     cta: "Give your guests all the answers",
-  },
-  next: {
-    id: "next",
-    name: "Next project",
-    text: "This space is saved for my next project. I will share it here when it is ready.",
-    icon: "sparkles",
-    status: "Coming soon",
   },
   sushi: {
     id: "sushi",
@@ -68,7 +61,7 @@ export const CASES: Record<string, Case> = {
 };
 
 /** the home page's freelance showcase, in order */
-export const SHOWCASE = [CASES.garage, CASES.wedding, CASES.next];
+export const SHOWCASE = [CASES.garage, CASES.wedding];
 
 export type Help = { icon: "window" | "layers" | "factory" | "plug"; name: string; text: string; tone: string; example: string };
 

@@ -566,7 +566,6 @@ code {
   .strap li { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 }
 .home-sections { padding-top: 0; }
-.work-writing { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
 
 /* every section title on the home page has the same size */
 .section-heading, .home-h2 { font-family: var(--font-display); letter-spacing: -0.035em; font-size: clamp(1.672rem, 1.368rem + 1.216vw, 2.432rem); font-weight: 600; line-height: 1.12; }
@@ -610,20 +609,23 @@ code {
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
 /* the home page's freelance showcase: three cards in a row, two, then one */
-.showcase { padding-top: 3rem; display: grid; gap: 2.5rem; }
-.showcase-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 2 * var(--space-5)) / 3)), 1fr)); gap: 2.5rem var(--space-5); margin: 0; padding: 0.75rem 0 0; list-style: none; }
-/* a freelance case (services/CaseCard): the home page's showcase and the services page's examples */
-.case-card { display: flex; flex-direction: column; }
-.case-preview { display: grid; place-items: center; background: #ddd3bb; color: #23664e; }
-.case-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.case-body { padding: 1rem 1.1rem 0.9rem; display: grid; gap: 0.55rem; }
-.case-body h3 { font: 600 1.15rem/1.2 var(--font-display); letter-spacing: -0.02em; }
-.case-body p { font-size: 0.9rem; line-height: 1.6; color: var(--foreground-muted); }
-.case-foot { margin-top: auto; padding: 0.85rem 1.1rem 1.1rem; border-top: 1px solid var(--border); display: grid; justify-items: start; gap: 0.8rem; }
-.case-preview-link { display: inline-flex; align-items: center; gap: 0.3rem; font: 500 0.85rem var(--font-mono); color: var(--accent); }
-.case-preview-link:hover { text-decoration: underline; }
-.case-status { font: 500 0.85rem var(--font-mono); color: var(--foreground-muted); }
-.case-cta { min-height: 2.3rem; padding-inline: 0.85rem; border-radius: 0.3rem; font: 600 0.82rem var(--font-sans); text-decoration: none; }
+.showcase { padding-top: 3.4rem; display: grid; gap: 2rem; }
+.showcase-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 2rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
+.showcase .banner { margin-top: 1.5rem; }
+/* a freelance case (services/CaseCard): the home page's showcase and the services page's examples. The picture sits
+   inside the card, with Preview (or where the work stands) on its corner, and the button runs the card's width */
+.case-card { display: flex; flex-direction: column; padding: 1.05rem 1.05rem 1.2rem; }
+.case-preview { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 0.4rem; border: 1px solid var(--border); background: #e9e2d2; }
+.case-preview img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 300ms ease; }
+.case-card:hover .case-preview img { transform: scale(1.03); }
+.case-pill { position: absolute; z-index: 1; right: 0.75rem; bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.65rem; border: 1px solid #d9d0bd; border-radius: 0.3rem; background: #fffdf7; color: #1f1c17; font: 500 0.85rem/1.3 var(--font-mono); }
+a.case-pill:hover { background: #f1ebdd; }
+a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
+.case-body { padding: 1.4rem 0.05rem 0; display: grid; gap: 0.85rem; }
+.case-body h3 { font: 500 1.35rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.case-body p { font-size: 1rem; line-height: 1.75; color: var(--foreground-muted); }
+.case-cta { justify-content: center; margin-top: auto; padding: 0.75rem 1rem; border-radius: 0.375rem; font: 600 0.97rem/1.25 var(--font-sans); text-align: center; text-decoration: none; }
+.case-body + .case-cta { margin-top: 1.5rem; }
 /* project cards are paper in both themes, as in the light one: the same colours as its panels */
 .project-card {
   --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
@@ -702,48 +704,15 @@ code {
 .postit:hover, .postit:focus-within { rotate: 0deg; translate: 0 -4px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 20px 20px -8px rgba(0, 0, 0, 0.6); }
 .postit a:focus-visible { outline: 3px solid var(--foreground); outline-offset: 3px; }
 
-/* the latest articles on the home page, as clippings torn from a newspaper (home/ArticleClip): torn along the
-   top and the bottom, a little crooked, and lifted off the wall by the shadow (on the <li>: the clip-path of the
-   <a> would cut a box-shadow off) */
-.clips { margin: 0; padding: 0; list-style: none; }
-.clip { rotate: -0.5deg; filter: drop-shadow(0 8px 9px rgba(0, 0, 0, 0.45)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); transition: rotate 250ms ease, translate 250ms ease; }
-.clip:nth-child(even) { rotate: 0.6deg; }
-.clip a {
-  display: grid; gap: 0.65rem; padding: 0.85rem 1.1rem 1rem; color: #1f1c17; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  background: radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%), linear-gradient(175deg, #efe8d6, #e2d9c2);
-  clip-path: polygon(0.0% 3px, 4.17% 1.5px, 8.33% 2px, 12.5% 0.5px, 16.67% 0px, 20.83% 0px, 25.0% 4px, 29.17% 0px, 33.33% 3px, 37.5% 4px, 41.67% 0px, 45.83% 4px, 50.0% 1.5px, 54.17% 0px, 58.33% 0px, 62.5% 2px, 66.67% 2px, 70.83% 0px, 75.0% 1.5px, 79.17% 0px, 83.33% 4px, 87.5% 2px, 91.67% 0px, 95.83% 4px, 100.0% 0px, 100.0% calc(100% - 1.5px), 95.83% calc(100% - 0.5px), 91.67% calc(100% - 0.5px), 87.5% calc(100% - 4px), 83.33% calc(100% - 0px), 79.17% calc(100% - 4px), 75.0% calc(100% - 4px), 70.83% calc(100% - 2px), 66.67% calc(100% - 0px), 62.5% calc(100% - 1.5px), 58.33% calc(100% - 0px), 54.17% calc(100% - 4px), 50.0% calc(100% - 1.5px), 45.83% calc(100% - 3px), 41.67% calc(100% - 2px), 37.5% calc(100% - 1.5px), 33.33% calc(100% - 4px), 29.17% calc(100% - 0px), 25.0% calc(100% - 4px), 20.83% calc(100% - 3px), 16.67% calc(100% - 4px), 12.5% calc(100% - 0.5px), 8.33% calc(100% - 1.5px), 4.17% calc(100% - 0px), 0.0% calc(100% - 4px));
-}
-.clip-tags { padding-block: 0.3rem; border-block: 1px solid rgba(31, 28, 23, 0.45); text-align: center; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; line-height: 1.4; color: #4d463a; }
-.clip-row { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; gap: 0.95rem; align-items: center; }
-.clip-when { display: grid; gap: 0.15rem; padding-right: 0.95rem; border-right: 1px solid rgba(31, 28, 23, 0.35); font-size: 0.8rem; line-height: 1.35; color: #4d463a; font-variant-numeric: lining-nums; }
-.clip-when time { font-size: 0.95rem; font-weight: 700; color: #1f1c17; }
-.clip-title { font-size: 1.08rem; font-weight: 700; line-height: 1.25; text-wrap: pretty; transition: color 150ms ease; }
-.clip-arrow { color: #1f1c17; transition: transform 250ms ease; }
-.clip:hover, .clip:focus-within { rotate: 0deg; translate: 0 -4px; }
-.clip a:hover .clip-title { color: #0a3b2a; }
-.clip a:hover .clip-arrow { transform: translate(3px, -3px); }
-.clip a:focus-visible { outline: none; } .clip:has(a:focus-visible) { outline: 3px solid var(--foreground); outline-offset: 3px; } /* the clip-path would cut the outline off */
-
-/* Let's Connect: the photo on a shelf and the form, side by side when both fit */
-.connect { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 2rem; }
-.connect-head { margin-bottom: 1.75rem; }
-.connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; }
-/* the title sits in the room over the photo, level with the top of the form */
-.connect-title { align-self: stretch; }
-.connect-form > .connect-title { margin-bottom: 1.5rem; }
-.connect-frame { margin: 0; width: min(86%, 33rem); }
-/* the photo is only as tall as the screen leaves room for, beside the title; the shelf is a little wider
-   than my arms, the same on both sides */
-.connect-pic { display: block; width: fit-content; max-width: 100%; }
-.connect-photo .connect-me { display: block; width: auto; max-width: 92%; height: auto; max-height: calc(100svh - 12rem); margin-inline: auto; }
-/* the form sits straight on the wall, as tall as the photo: the message box takes the room that is left */
-.connect-form { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; }
-.connect-form > :not(.connect-title), .connect-form .contact-form { flex: 1; min-width: 0; }
-.connect-form > .connect-title { flex: none; }
-.connect-form .contact-form { display: flex; flex-direction: column; } /* as tall as the column under its title: never taller, or it runs under the footer */
+/* About me and Let's Connect, side by side when both fit: each under a title with a button or a label on its right */
+.connect { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.5rem 3.2rem; padding-block: 3.5rem 1rem; align-items: start; }
+.connect-photo, .connect-form { min-width: 0; display: flex; flex-direction: column; gap: 1.75rem; }
+.connect-frame { margin: 0; }
+.connect-form .contact-form { flex: 1; }
 .connect-form .field:has(textarea) { flex: 1; display: flex; flex-direction: column; }
-.connect-form .field textarea { flex: 1; min-height: 6rem; }
-.connect-form .field .form-field-label { color: var(--foreground); font-size: 0.95rem; }
+.connect-form .field textarea { flex: 1; min-height: 8.5rem; }
+.connect-form .field .form-field-label { color: var(--foreground); font: 500 1rem var(--font-sans); }
+.connect-form :is(input, select, textarea) { min-height: 3rem; border-radius: 0.4rem; }
 [data-theme="light"] .connect-form :is(input, select, textarea) { background-color: var(--paper); color: #1f1c17; border-color: #cbc1ac; }
 [data-theme="light"] .connect-form :is(input, textarea)::placeholder { color: #575043; opacity: 1; }
 /* the walnut of the desk */
@@ -884,22 +853,86 @@ code {
 .offline-page { display: grid; gap: 1rem; justify-items: start; padding-block: 5rem 6rem; max-width: 40rem; font-family: var(--font-sans); }
 
 /* =========================================================
+   HOME: THE PAGE UNDER THE HERO. In the light theme it is cream paper, with dark ink; in the dark theme it stays
+   on the green wall. Its section titles have a button (or a label) on their right.
+========================================================= */
+:root[data-theme="light"] .home-body {
+  --background: #faf6ed; --surface: #fbf8f0; --surface-solid: #fffdf7; --surface-hover: #f1ebdd; --border: #e2dac8; --border-color: var(--border);
+  --foreground: #1b1f1b; --foreground-muted: #5c574c; --accent: #23664e; --accent-hover: #2f7a60;
+  background: #faf6ed; color: var(--foreground);
+}
+:root[data-theme="light"] .home-body :is(.section-heading, .contact-status, .connect-form .form-field-label)::before { content: none; }
+:root[data-theme="light"] .home-body .project-card { --surface: #fbf8f0; --border: #e2dac8; box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12); }
+:root[data-theme="light"] .home-body .connect-form :is(input, select, textarea) { background-color: #fbf8f0; border-color: #ddd3c1; }
+:root[data-theme="light"] .home-body .strap { background: #204b3f; }
+.home-body { padding-bottom: 4.5rem; }
+body:has(.home-body) .site-footer { margin-top: 0; }
+.home-body .section-heading { font-weight: 500; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem); }
+.home-body .tech { padding-top: 3.5rem; }
+.home-body .strap { margin-top: 2.6rem; }
+.home-body .strap ul { padding-block: clamp(1.1rem, 1.8vw, 1.6rem); }
+.home-body .strap li { font: 500 clamp(1.4rem, 2.2vw, 2rem)/1.2 var(--font-display); padding-inline: clamp(1rem, 2.2vw, 2rem); }
+
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.section-btn, .section-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; border: 1px solid var(--border); border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--surface-solid) 55%, transparent); color: var(--foreground); font: 600 0.97rem/1.2 var(--font-sans);
+}
+.section-pill { font-weight: 500; }
+.section-btn:hover { background: var(--surface-hover); }
+.section-btn svg { transition: translate 200ms ease; } .section-btn:hover svg { translate: 3px 0; }
+.home-row { padding-top: 5rem; display: grid; gap: 2rem; }
+.home-install { padding-top: 3.5rem; }
+.home-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.5rem 1.7rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
+/* the compact project card: the picture inside the card, no line over the footer, Related articles in ink */
+.project-card.is-compact { padding: 1.05rem 1.05rem 0.35rem; }
+.project-card.is-compact .project-preview { border-radius: 0.4rem; border: 1px solid var(--border); }
+.project-card.is-compact > .px-4 { padding-inline: 0.05rem; padding-top: 1.6rem; }
+.project-card.is-compact h3 { font-size: 1.35rem; }
+.project-card.is-compact .project-foot { border-top: 0; padding-inline: 0; padding-top: 1.1rem; }
+.project-card.is-compact .project-foot .arrow-link { color: var(--foreground); font: 600 1rem var(--font-sans); }
+.project-card.is-compact .project-links { padding-right: 0; border-right: 0; }
+.project-card.is-compact .tech-chips li { padding: 0.2rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--surface-solid) 60%, transparent); font: 500 0.95rem/1.4 var(--font-sans); color: var(--foreground); }
+
+/* an article on a page torn from the journal, pinned to the wall (home/JournalCard): torn along the bottom, lifted off
+   the wall by a shadow on the <li> (the clip-path of the <a> would cut a box-shadow off) */
+.jcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2.25rem 1.6rem; margin: 0; padding: 0.75rem 0 0; list-style: none; }
+.jcard { position: relative; filter: drop-shadow(0 6px 8px rgba(40, 30, 15, 0.25)) drop-shadow(0 1px 1px rgba(40, 30, 15, 0.2)); transition: translate 200ms ease; }
+.jcard a {
+  display: flex; flex-direction: column; height: 100%; min-height: 13.4rem; padding: 1.35rem 1.35rem 1.9rem; background: #f1ece0; color: #1f1c17;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 94% calc(100% - 3px), 87% calc(100% - 7px), 79% calc(100% - 2px), 71% calc(100% - 6px), 63% calc(100% - 3px), 55% calc(100% - 8px), 47% calc(100% - 3px), 39% calc(100% - 6px), 31% calc(100% - 2px), 23% calc(100% - 7px), 15% calc(100% - 3px), 7% calc(100% - 6px), 0 calc(100% - 3px));
+}
+.jcard-kicker { padding-bottom: 0.85rem; border-bottom: 1px solid #d8cfbd; font: 500 0.93rem/1.4 var(--font-sans); color: #3d3a33; }
+.jcard-name { text-transform: uppercase; letter-spacing: 0.04em; }
+.jcard-title { margin-top: 1.1rem; font: 500 1.2rem/1.45 var(--font-display); letter-spacing: -0.02em; text-wrap: pretty; }
+.jcard-foot { margin-top: auto; padding-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; font: 500 0.93rem var(--font-sans); color: #5c574c; }
+.jcard-foot svg { color: #1f1c17; transition: translate 200ms ease; }
+.jcard:hover { translate: 0 -4px; } .jcard a:hover .jcard-foot svg { translate: 3px -3px; }
+.jcard a:focus-visible { outline: none; } .jcard:has(a:focus-visible) { outline: 3px solid var(--foreground); outline-offset: 3px; }
+.jcard .peg-hook { top: -13px; }
+
+/* the call to action: orange, on the banners and the form */
+.btn-cta { display: inline-flex; align-items: center; min-height: 2.9rem; background: #b9542f; color: #fff; font-weight: 600; transition: background 150ms ease, transform 150ms ease; }
+.btn-cta:hover { background: #a3482a; }
+.btn-cta:active { transform: scale(0.98); }
+.btn-cta:focus-visible { outline: 3px solid #f0b79f; outline-offset: 2px; }
+
+/* =========================================================
    HOME: INSTALL THE APP BANNER
 ========================================================= */
 .journal-install { padding-bottom: 3.5rem; }
+/* a banner across the page: the services under the showcase, and installing the app (also on the journal) */
 .banner {
-  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); border-radius: 0.9rem; font-family: var(--font-sans);
-  border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-card);
+  padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.75rem) clamp(1.1rem, 0.8rem + 1.4vw, 2rem); border-radius: 0.6rem; font-family: var(--font-sans);
+  background: #0f251d; color: #f5f1e6; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.45);
+  --foreground: #f5f1e6; --foreground-muted: #c9d6cd;
 }
-.banner-icon {
-  display: grid; place-items: center; flex-shrink: 0; width: 4.5rem; height: 4.5rem; border-radius: 1rem;
-  background: var(--tube); color: var(--paper); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-}
+.banner[data-tone="green"] { background: #1b4134; }
+.banner-icon { display: grid; place-items: center; flex-shrink: 0; width: 4rem; height: 4rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.07); color: #dbe7dc; }
 .banner-copy { flex: 1 1 22rem; min-width: 0; }
-.banner-title { margin: 0; font-family: var(--font-display); letter-spacing: -0.035em; font-size: clamp(1.368rem, 1.14rem + 0.76vw, 1.824rem); font-weight: 600; line-height: 1.12; }
-.install-notes { margin: 0; color: var(--accent); }
-.banner-action { flex: 0 1 auto; align-items: flex-start; max-width: 22rem; }
-.banner-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.25rem; border-radius: 0.375rem; font: 600 0.95rem/1.2 var(--font-sans); text-decoration: none; }
+.banner-title { margin: 0; font: 500 clamp(1.25rem, 1.05rem + 0.6vw, 1.6rem)/1.2 var(--font-display); letter-spacing: -0.03em; }
+.banner-action { flex: 0 1 auto; align-items: flex-start; max-width: 22rem; margin-left: auto; }
+.banner-btn { gap: 0.55rem; padding: 0.75rem 1.35rem; border-radius: 0.35rem; font: 600 1rem/1.2 var(--font-sans); text-decoration: none; }
 .install-help { margin: 0; color: var(--foreground-muted); line-height: 1.5; }
 .install-done { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.9rem; }
 
@@ -991,8 +1024,8 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   .motion .home-sections li:nth-child(2) > .project-card.is-in, .motion .home-sections .project-card + .project-card.is-in { animation-delay: 220ms; }
 
   /* the banner drops onto the wall */
-  .motion .home-sections :is([data-reveal], .postit, .clip, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
-  .motion .home-sections :is([data-reveal], .postit, .clip, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
+  .motion .home-sections :is([data-reveal], .postit, .jcard, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item) { opacity: 0; }
+  .motion .home-sections :is([data-reveal], .postit, .jcard, .connect-photo, .connect-form, .pf-note, .pf-plan, .pf-item).is-in { opacity: 1; }
   .motion .home-sections [data-reveal].is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; }
 
   .motion .home-sections :is(.pf-plan, .pf-item).is-in { animation: drop 800ms cubic-bezier(0.2, 1.1, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 130ms); }
@@ -1002,8 +1035,8 @@ a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
   /* the notes are stuck on one after another */
   .motion .postit.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
   .postit:nth-child(2) { --i: 1; } .postit:nth-child(3) { --i: 2; } .postit:nth-child(4) { --i: 3; }
-  .motion .clip.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
-  .clip:nth-child(2) { --i: 1; } .clip:nth-child(3) { --i: 2; }
+  .motion .jcard.is-in { animation: stick 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 150ms + 250ms); }
+  .jcard:nth-child(2) { --i: 1; } .jcard:nth-child(3) { --i: 2; } .jcard:nth-child(4) { --i: 3; }
 
   /* the photo slides in from the left, the form from the right */
   .motion .connect-photo.is-in { animation: from-left 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }

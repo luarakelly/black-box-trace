@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="A bride and groom holding hands between two laurel branches">
+  <rect width="400" height="200" fill="#f3ecdd"/>
+  <line x1="128" y1="187" x2="272" y2="187" stroke="#d8cbb0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M200 50 C178 36 180 20 191 20 C196 20 200 24 200 28 C200 24 204 20 209 20 C220 20 222 36 200 50 Z" fill="#d9bd8d"/>
+  <g fill="#cbb490"><circle cx="166" cy="40" r="1.8"/><circle cx="236" cy="38" r="1.8"/><circle cx="156" cy="60" r="1.6"/><circle cx="246" cy="58" r="1.6"/></g>
+  <path d="M126.0 186.0 L120.2 171.8 L115.9 157.4 L113.0 142.6 L111.5 127.5 L111.5 112.1 L112.9 96.4 L115.7 80.3 L120.0 64.0" fill="none" stroke="#b0926a" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="111.5" cy="168.7" rx="12.4" ry="5.2" transform="rotate(-160.2 111.5 168.7)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="124.3" cy="163.5" rx="12.4" ry="5.2" transform="rotate(-64.2 124.3 163.5)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="107.9" cy="153.6" rx="11.8" ry="5.0" transform="rotate(-154.7 107.9 153.6)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="120.5" cy="149.8" rx="11.8" ry="5.0" transform="rotate(-58.7 120.5 149.8)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="105.8" cy="138.3" rx="11.2" ry="4.7" transform="rotate(-149.1 105.8 138.3)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="118.0" cy="135.9" rx="11.2" ry="4.7" transform="rotate(-53.1 118.0 135.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="105.1" cy="122.8" rx="10.6" ry="4.5" transform="rotate(-143.6 105.1 122.8)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="116.9" cy="121.6" rx="10.6" ry="4.5" transform="rotate(-47.6 116.9 121.6)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="105.9" cy="107.1" rx="10.0" ry="4.2" transform="rotate(-138.1 105.9 107.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="117.0" cy="107.1" rx="10.0" ry="4.2" transform="rotate(-42.1 117.0 107.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="108.1" cy="91.2" rx="9.4" ry="3.9" transform="rotate(-132.9 108.1 91.2)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="118.5" cy="92.1" rx="9.4" ry="3.9" transform="rotate(-36.9 118.5 92.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="111.7" cy="75.1" rx="8.8" ry="3.7" transform="rotate(-127.9 111.7 75.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="121.3" cy="76.9" rx="8.8" ry="3.7" transform="rotate(-31.9 121.3 76.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="116.6" cy="58.9" rx="8.2" ry="3.4" transform="rotate(-123.3 116.6 58.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="125.5" cy="61.2" rx="8.2" ry="3.4" transform="rotate(-27.3 125.5 61.2)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="120.0" cy="57.0" rx="4.6" ry="9" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <path d="M274.0 186.0 L279.8 171.8 L284.1 157.4 L287.0 142.6 L288.5 127.5 L288.5 112.1 L287.1 96.4 L284.3 80.3 L280.0 64.0" fill="none" stroke="#b0926a" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="275.7" cy="163.5" rx="12.4" ry="5.2" transform="rotate(-115.8 275.7 163.5)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="288.5" cy="168.7" rx="12.4" ry="5.2" transform="rotate(-19.8 288.5 168.7)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="279.5" cy="149.8" rx="11.8" ry="5.0" transform="rotate(-121.3 279.5 149.8)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="292.1" cy="153.6" rx="11.8" ry="5.0" transform="rotate(-25.3 292.1 153.6)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="282.0" cy="135.9" rx="11.2" ry="4.7" transform="rotate(-126.9 282.0 135.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="294.2" cy="138.3" rx="11.2" ry="4.7" transform="rotate(-30.9 294.2 138.3)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="283.1" cy="121.6" rx="10.6" ry="4.5" transform="rotate(-132.4 283.1 121.6)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="294.9" cy="122.8" rx="10.6" ry="4.5" transform="rotate(-36.4 294.9 122.8)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="283.0" cy="107.1" rx="10.0" ry="4.2" transform="rotate(-137.9 283.0 107.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="294.1" cy="107.1" rx="10.0" ry="4.2" transform="rotate(-41.9 294.1 107.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="281.5" cy="92.1" rx="9.4" ry="3.9" transform="rotate(-143.1 281.5 92.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="291.9" cy="91.2" rx="9.4" ry="3.9" transform="rotate(-47.1 291.9 91.2)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="278.7" cy="76.9" rx="8.8" ry="3.7" transform="rotate(-148.1 278.7 76.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="288.3" cy="75.1" rx="8.8" ry="3.7" transform="rotate(-52.1 288.3 75.1)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="274.5" cy="61.2" rx="8.2" ry="3.4" transform="rotate(-152.7 274.5 61.2)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="283.4" cy="58.9" rx="8.2" ry="3.4" transform="rotate(-56.7 283.4 58.9)" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <ellipse cx="280.0" cy="57.0" rx="4.6" ry="9" fill="#e9dfca" stroke="#b0926a" stroke-width="1.6"/>
+  <!-- the bride -->
+  <path d="M171 84 C166 100 160 130 152 168 C160 160 166 132 172 104 Z" fill="#ffffff" fill-opacity="0.85" stroke="#b8a587" stroke-width="1.4"/>
+  <path d="M174 104 L188 104 L190 124 C198 146 206 168 210 186 L156 186 C160 166 166 144 172 124 Z" fill="#fffdf8" stroke="#b8a587" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M172 124 L190 124" stroke="#b8a587" stroke-width="1.2"/>
+  <path d="M176 130 C174 150 170 168 166 184 M184 132 C186 152 190 170 194 184" fill="none" stroke="#e2d6bf" stroke-width="1.2"/>
+  <rect x="178" y="96" width="6" height="9" fill="#f1d5b8" stroke="#9a7656" stroke-width="1.2"/>
+  <circle cx="181" cy="86" r="11" fill="#f1d5b8" stroke="#9a7656" stroke-width="1.4"/>
+  <path d="M170 86 C168 72 184 68 191 78 C186 76 178 78 174 88 Z" fill="#8a6446"/>
+  <circle cx="169" cy="80" r="5.5" fill="#8a6446"/>
+  <path d="M189 108 C194 118 196 128 197 138" fill="none" stroke="#9a7656" stroke-width="5" stroke-linecap="round"/>
+  <path d="M189 108 C194 118 196 128 197 138" fill="none" stroke="#f1d5b8" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fffdf8" stroke="#b8a587" stroke-width="1.2"><circle cx="195" cy="142" r="4.2"/><circle cx="201" cy="140" r="4.2"/><circle cx="198" cy="147" r="4.2"/></g>
+  <path d="M198 151 L196 162" stroke="#9fae8a" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- the groom -->
+  <rect x="215" y="140" width="9" height="46" fill="#a8875f" stroke="#7c6142" stroke-width="1.4"/>
+  <rect x="225" y="140" width="9" height="46" fill="#a8875f" stroke="#7c6142" stroke-width="1.4"/>
+  <path d="M211 104 C214 99 236 99 239 104 L241 146 L209 146 Z" fill="#a8875f" stroke="#7c6142" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M219 101 L225 118 L231 101 Z" fill="#fffdf8" stroke="#7c6142" stroke-width="1.2"/>
+  <path d="M225 104 L223 114 L225 118 L227 114 Z" fill="#5d4732"/>
+  <path d="M219 101 L225 124 M231 101 L225 124" fill="none" stroke="#7c6142" stroke-width="1.3"/>
+  <path d="M211 108 C207 120 205 130 204 140" fill="none" stroke="#7c6142" stroke-width="7" stroke-linecap="round"/>
+  <path d="M211 108 C207 120 205 130 204 140" fill="none" stroke="#a8875f" stroke-width="4.6" stroke-linecap="round"/>
+  <rect x="222" y="92" width="6" height="9" fill="#f1d5b8" stroke="#9a7656" stroke-width="1.2"/>
+  <circle cx="225" cy="82" r="11" fill="#f1d5b8" stroke="#9a7656" stroke-width="1.4"/>
+  <path d="M214 82 C212 68 238 66 236 82 C232 74 220 74 214 82 Z" fill="#8a6446"/>
+</svg>

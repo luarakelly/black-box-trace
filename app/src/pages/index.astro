@@ -35,30 +35,43 @@ const featured: HomeProject[] = [
     live: "https://luarakelly.github.io/intrinsic-ui/",
     github: "https://github.com/luarakelly/intrinsic-ui",
   },
+  {
+    title: "Mursu Sushi",
+    description: "A full-stack restaurant ordering platform with real-time order tracking.",
+    relatedHref: "/blog?project=mursu-sushi",
+    openHref: "/projects?project=mursu-sushi",
+    image: "/projects/mursu-sushi.webp",
+    imageAlt: "The Mursu Sushi ordering site, with a bonsai beside the menu",
+    stack: ["React", "Express", "MySQL"],
+    live: "https://mursu-sushi-restaurant.vercel.app/",
+    github: "https://github.com/x-bananer/mursu-sushi-restaurant",
+  },
 ];
 
-const latestPosts = posts.slice(0, 3).map(toPostSummary);
+const latestPosts = posts.slice(0, 4).map(toPostSummary);
 ---
 
-<!-- The portfolio. The desk fills the first screen; the strap of favorite tools runs across the whole page; the rest
-     sits in the page's column: my freelance work, projects and articles, the app, about me and a way to get in
-     touch. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
+<!-- The portfolio. The hero is on the pegboard; under it (.home-body: cream paper in the light theme) the strap of
+     favorite tools runs across the whole page, and the rest sits in the page's column: my freelance work, projects
+     and articles, the app, about me and a way to get in touch. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
 <BaseLayout
   wide
   description="My Workstation, by Luara Silva: explore my desk in 3D, my projects and my articles. Full-stack systems, local AI, industrial digital twins and automation."
 >
-  <DeskHero client:load />
-  <TechStrap />
-  <div class="page-shell home-sections">
-    <Showcase />
-    <WorkAndWriting projects={featured} posts={latestPosts} />
-    <div data-reveal><InstallBanner client:visible /></div>
-    <ConnectSection>
-      <ContactForm slot="form" client:visible />
-    </ConnectSection>
+  <DeskHero />
+  <div class="home-body">
+    <TechStrap />
+    <div class="page-shell home-sections">
+      <Showcase />
+      <WorkAndWriting projects={featured} posts={latestPosts} />
+      <div class="home-install" data-reveal><InstallBanner client:visible /></div>
+      <ConnectSection>
+        <ContactForm slot="form" client:visible />
+      </ConnectSection>
+    </div>
   </div>
   <RevealOnScroll
     client:idle
-    selector=".home-sections :is(.section-heading, .section-link, .project-card, .clip, .connect .tape, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
+    selector=".home-sections :is(.section-heading, .section-btn, .project-card, .jcard, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
   />
 </BaseLayout>

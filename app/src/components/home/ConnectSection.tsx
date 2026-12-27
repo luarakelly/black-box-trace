@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-import { Section, Stack, Text } from "@luarakelly/intrinsic-ui";
+import { Section, Text } from "@luarakelly/intrinsic-ui";
 
 import { SITE } from "../../lib/site";
 
@@ -12,26 +12,24 @@ import { SITE } from "../../lib/site";
 export function ConnectSection({ form }: { form?: React.ReactNode }) {
   return (
     <Section id="contact" className="connect" aria-labelledby="lets-connect">
-      <Stack direction="row" wrap="wrap" gap="7" align="stretch">
-        <div className="connect-photo">
-          <Stack gap="2" className="connect-title">
-            <Text as="h2" id="about-me" className="section-heading">About me</Text>
-            <a className="tape text-sm section-link" href="/about">
-              Know more about me <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </Stack>
-          <figure className="portrait-frame connect-frame">
-            <img src="/about/portrait.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width={760} height={882} loading="lazy" />
-          </figure>
+      <div className="connect-photo">
+        <div className="section-head">
+          <Text as="h2" id="about-me" className="section-heading">About me</Text>
+          <a className="section-btn" href="/about">
+            Know more about me <ArrowRight size={16} aria-hidden="true" />
+          </a>
         </div>
-        <div className="connect-form">
-          <Stack gap="2" className="connect-title">
-            <Text as="h2" id="lets-connect" className="section-heading">Let's Connect</Text>
-            <Text as="p" className="tape text-sm">Open to work</Text>
-          </Stack>
-          {form}
+        <figure className="portrait-frame connect-frame">
+          <img src="/about/portrait-wide.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width={1000} height={635} loading="lazy" />
+        </figure>
+      </div>
+      <div className="connect-form">
+        <div className="section-head">
+          <Text as="h2" id="lets-connect" className="section-heading">Let's Connect</Text>
+          <Text as="p" className="section-pill">Open to work</Text>
         </div>
-      </Stack>
+        {form}
+      </div>
     </Section>
   );
 }
