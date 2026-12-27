@@ -425,6 +425,9 @@ code {
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
+/* intrinsic-ui keeps the header in view while anything in it has focus, so after a mouse click on the theme or
+   language button it would never hide again: here only keyboard focus or the open mobile menu keep it */
+.site-header.hides-on-scroll[data-hidden="true"]:not(:has(:focus-visible, [aria-expanded="true"])) { transform: translateY(-100%); }
 /* in-page jumps (back to top, #contact) glide instead of jumping */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
