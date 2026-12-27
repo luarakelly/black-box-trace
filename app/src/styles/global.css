@@ -586,8 +586,12 @@ code {
 .project-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .project-card:hover { transform: rotate(-1.1deg); } }
 /* the steel hook: a rod out of a peg hole, bent up in front of the card's top edge */
-.peg-hook { position: absolute; z-index: 3; top: -17px; left: 50%; width: 12px; height: 30px; margin-left: -6px; border-radius: 6px; pointer-events: none; background: linear-gradient(90deg, #6d7672, #eef2ee 38%, #9aa39e 62%, #4d5552); box-shadow: 0 5px 6px -1px rgba(0, 0, 0, 0.55); }
-.peg-hook::before { content: ""; position: absolute; left: -4px; top: -5px; width: 20px; height: 14px; border-radius: 50%; background: #0b1410; z-index: -1; }
+/* the pushpin a card hangs from: a grey round head over the card's top edge */
+.peg-hook {
+  position: absolute; z-index: 3; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0 7%, #d3d8d5 20%, #959d99 55%, #5e6662 100%);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.3);
+}
 .project-preview { border-radius: 0.7rem 0.7rem 0 0; position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface-solid); border-bottom: 1px solid var(--border); }
 .project-preview img { transition: transform 300ms ease; }
 .project-card:hover .project-preview img { transform: scale(1.03); }
@@ -911,7 +915,6 @@ body:has(.home-body) .site-footer { margin-top: 0; }
 .jcard-foot svg { color: #1f1c17; transition: translate 200ms ease; }
 .jcard:hover { translate: 0 -4px; } .jcard a:hover .jcard-foot svg { translate: 3px -3px; }
 .jcard a:focus-visible { outline: none; } .jcard:has(a:focus-visible) { outline: 3px solid var(--foreground); outline-offset: 3px; }
-.jcard .peg-hook { top: -13px; }
 
 /* the call to action: orange, on the banners and the form */
 .btn-cta { display: inline-flex; align-items: center; min-height: 2.9rem; background: #b9542f; color: #fff; font-weight: 600; transition: background 150ms ease, transform 150ms ease; }
