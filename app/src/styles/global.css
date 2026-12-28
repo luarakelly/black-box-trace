@@ -739,10 +739,13 @@ a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px;
 
 /* a painting in a wooden frame (the about page, the home page's About me) */
 .portrait-frame {
-  padding: 12px; background: linear-gradient(135deg, #6a4128, #3e2414 45%, #5b3720); border-radius: 2px;
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), inset 0 0 0 5px rgba(255, 210, 160, 0.12), 0 22px 30px -14px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.35);
+  position: relative; background: #1c120b; background-clip: padding-box;
+  border: clamp(24px, 2.6vw, 36px) solid #3e2414; border-image: url("/frame-wood.webp") 128 / clamp(24px, 2.6vw, 36px) stretch;
+  box-shadow: 0 22px 30px -14px rgba(0, 0, 0, 0.7), 0 3px 6px rgba(0, 0, 0, 0.35);
 }
-.portrait-frame img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4); }
+.portrait-frame img { display: block; width: 100%; height: auto; }
+/* the painting sits a little behind the frame: its shadow falls on it */
+.portrait-frame::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 0 2px rgba(0, 0, 0, 0.7); }
 
 /* a long strip of tape with a line and a button: the about page's "work together" */
 .cta-strip {
