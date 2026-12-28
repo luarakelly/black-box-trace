@@ -1,8 +1,7 @@
 /**
  * The quick tour's stops, in the order it visits them. The 3D desk's tour bar (components/desk) and the
- * home page's pictures (components/home/DeskHero) both say these words: change them here. `href` is where the
- * home page's "More" goes. The pictures are public/desk/views/{evening,day}-<id>[-tall].webp;
- * "hello" has none, it is drawn by components/home/Hello.
+ * pictures on the home page's laptop (components/home/DeskHero) both say these words: change them here. `href`
+ * is where the home page's "More" goes. "hello" and "contact" have no picture on the laptop.
  */
 export const TOUR = [
   { id: "hello", name: "Nice to meet you", text: "I'm Luara Silva, a full-stack developer based in Finland. Open to work.", href: "/about" },
