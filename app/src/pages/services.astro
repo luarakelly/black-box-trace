@@ -4,7 +4,7 @@ import RevealOnScroll from "../components/home/RevealOnScroll";
 import { ServicesTop } from "../components/services/ServicesTop";
 import { ServiceBuilder } from "../components/services/ServiceBuilder";
 import { FAQ, STEPS } from "../lib/services";
-import { ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import "../styles/services.css";
 ---
 
@@ -16,6 +16,8 @@ import "../styles/services.css";
   description="Websites, full-stack applications, automation and integrations by Luara Silva in Helsinki: clear prices, a cart, and a time to talk."
 >
   <ServicesTop client:load />
+  <!-- under the hero: cream paper in the light theme, like the home page (global.css .home-body) -->
+  <div class="home-body">
   <div class="page-shell home-sections pf sv">
 
     <section id="how" class="pf-section" aria-labelledby="sv-how">
@@ -29,15 +31,16 @@ import "../styles/services.css";
 
     <section id="questions" class="pf-section" aria-labelledby="sv-faq">
       <h2 id="sv-faq" class="section-heading connect-head">Frequent questions</h2>
-      <div class="sheet sv-faq">
+      <div class="sv-faq">
         {FAQ.map((f) => (
           <details>
-            <summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary>
+            <summary>{f.q}<span class="sv-faq-mark" aria-hidden="true"><Plus size={16} /></span></summary>
             <p class="text-body">{f.a}</p>
           </details>
         ))}
       </div>
     </section>
+  </div>
   </div>
   <RevealOnScroll client:idle selector=".sv :is(#how, #questions) :is(.section-heading, .pf-note, .sv-faq)" />
 </BaseLayout>

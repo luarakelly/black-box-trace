@@ -879,7 +879,7 @@ a.case-pill:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px;
   --foreground: #1b1f1b; --foreground-muted: #5c574c; --accent: #23664e; --accent-hover: #2f7a60;
   background: #f6f2e9; color: var(--foreground);
 }
-:root[data-theme="light"] .home-body :is(.section-heading, .contact-status, .connect-form .form-field-label)::before { content: none; }
+.home-body :is(.section-heading, .contact-status, .connect-form .form-field-label)::before { content: none; }
 :root[data-theme="light"] .home-body .project-card { box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12); }
 :root[data-theme="light"] .home-body .connect-form :is(input, select, textarea) { background-color: #fffdf8; border-color: #ddd3c1; }
 .home-body { padding-bottom: 4.5rem; }

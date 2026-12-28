@@ -37,7 +37,11 @@ const dayLabel = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "long", d
  * to me by Web3Forms, like the contact form; nothing is paid here.
  */
 export function ServiceBuilder() {
-  const [choice, setChoice] = useState<Choice>({ pkg: "fullstack", extras: [], apps: 0, custom: false });
+  const [choice, setChoice] = useState<Choice>({ pkg: null, extras: [], apps: 0, custom: false });
+  // "I'm not sure yet": booking a talk without choosing a service
+  const [notSure, setNotSure] = useState(false);
+  // what Continue says when something is missing
+  const [hint, setHint] = useState("");
   const sum = useMemo(() => summarize(choice), [choice]);
 
   const toggleExtra = (id: string) =>
@@ -60,6 +64,15 @@ export function ServiceBuilder() {
   const atFirstMonth = month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
   // the steps can be visited in order: Day any time, Details once a day and a time are picked
   const canGo = (s: number) => s <= 1 || !!(day && slot);
+  const hasServices = sum.lines.length > 0;
+  // the full-stack package includes extras: how many of them are still to choose
+  const freeLeft = (sum.pkg?.freeExtras ?? 0) - sum.free.size;
+  const go = (s: number) => {
+    setHint("");
+    setStep(s);
+  };
+  const continueFromServices = () => (hasServices || notSure ? go(1) : setHint("Choose a service first, or say that you are not sure yet."));
+  const continueFromDay = () => (!day ? setHint("Choose a day.") : !slot ? setHint("Choose a time of the day.") : go(2));
 
   async function send(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +97,7 @@ export function ServiceBuilder() {
           phone: data.get("phone"),
           day: day ? dayLabel(day) : "",
           time: slot,
-          services: sum.lines.map((l) => `${l.name}: ${l.price}`).join("\n") || "Nothing chosen yet",
+          services: sum.lines.map((l) => `${l.name}: ${l.price}`).join("\n") || (notSure ? "Not sure yet" : "Nothing chosen yet"),
           price: sum.price,
           fee: sum.fee ? `${eur(sum.fee)} / month` : "",
           message: data.get("message"),
@@ -92,7 +105,7 @@ export function ServiceBuilder() {
       });
       const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
       if (!res.ok || !json.success) throw new Error(json.message || `status ${res.status}`);
-      setStatus({ kind: "sent", text: "Thanks! Your booking is on its way. I'll confirm the time and the price by email." });
+      setStatus({ kind: "sent", text: "Thank you! I answer by email, usually within 24 hours, and we agree on the exact time." });
     } catch {
       setStatus({ kind: "error", text: "Sorry, the booking couldn't be sent. Please try again in a moment." });
     }
@@ -107,9 +120,13 @@ export function ServiceBuilder() {
             const chosen = choice.pkg === p.id;
             return (
               <li key={p.id} className="pf-plan sheet sv-package" data-chosen={chosen || undefined}>
-                <h3>{p.name}</h3>
-                <p className="text-body sv-package-text">{p.text}</p>
-                <p className="pf-price">{eur(p.price)}</p>
+                <span className="peg-hook" aria-hidden="true" />
+                {/* the name, what it is for and the price, on a dark green band */}
+                <div className="sv-pkg-head">
+                  <h3>{p.name}</h3>
+                  <p className="sv-package-text">{p.text}</p>
+                  <p className="pf-price">{eur(p.price)}</p>
+                </div>
                 <p className="sv-fee"><b>Fee: {eur(p.fee)} / month</b><small>for updates, backups and small changes</small></p>
                 <ul>{p.features.map((f) => <li key={f}><Check size={16} aria-hidden="true" /> {f}</li>)}</ul>
                 <button
@@ -125,7 +142,7 @@ export function ServiceBuilder() {
           })}
         </ul>
 
-        <h2 className="section-heading connect-head pf-gap">Additional services</h2>
+        <h2 id="extras" className="section-heading connect-head pf-gap">Additional services</h2>
         <ul className="sv-extras">
           {EXTRAS.map((e) => {
             const Icon = ICONS[e.icon];
@@ -181,9 +198,18 @@ export function ServiceBuilder() {
             <ShoppingCart size={22} aria-hidden="true" />
             {sum.count > 0 && <span className="sv-count">{sum.count}<span className="sr-only"> in your cart</span></span>}
           </span>
-          <b className="sv-total">{sum.price}</b>
-          {sum.fee > 0 && <span className="sv-cart-fee">and {eur(sum.fee)} / month</span>}
-          <a className="btn-accent sv-book-link" href="#book">Book a time</a>
+          {hasServices ? (
+            <>
+              <b className="sv-total">{sum.price}</b>
+              <span className="sv-cart-fee">{sum.fee > 0 ? `and ${eur(sum.fee)} / month` : "no monthly fee"}</span>
+            </>
+          ) : (
+            <>
+              <b className="sv-total sv-cart-empty">Your cart is empty</b>
+              <span className="sv-cart-fee">Choose what you need</span>
+            </>
+          )}
+          <a className="btn-cta sv-book-link" href="#book" data-empty={!hasServices || undefined}>Book a time</a>
         </div>
       </section>
 
@@ -194,7 +220,7 @@ export function ServiceBuilder() {
             <ol className="sv-steps">
               {STEP_NAMES.map((s, i) => (
                 <li key={s}>
-                  <button type="button" aria-current={step === i ? "step" : undefined} disabled={!canGo(i) || status.kind === "sent"} onClick={() => setStep(i)}>
+                  <button type="button" aria-current={step === i ? "step" : undefined} disabled={!canGo(i) || status.kind === "sent"} onClick={() => go(i)}>
                     {i + 1}. {s}
                   </button>
                 </li>
@@ -203,24 +229,57 @@ export function ServiceBuilder() {
 
             {step === 0 && (
               <div className="sv-panel">
-                <h3>Check your services</h3>
-                {sum.lines.length ? (
-                  <ul className="sv-lines">
-                    {sum.lines.map((l) => (
-                      <li key={l.key}>
-                        <span>{l.name}</span>
-                        <b>{l.price}</b>
-                        <button type="button" aria-label={`Remove ${l.name}`} onClick={() => l.remove && setChoice(l.remove())}>
-                          <X size={16} aria-hidden="true" />
+                {hasServices ? (
+                  <>
+                    <h3>Check your services</h3>
+                    <ul className="sv-lines">
+                      {sum.lines.map((l) => (
+                        <li key={l.key}>
+                          <span>{l.name}</span>
+                          <b>{l.price}</b>
+                          <button type="button" aria-label={`Remove ${l.name}`} onClick={() => l.remove && setChoice(l.remove())}>
+                            <X size={16} aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    {!sum.pkg && (
+                      <p className="sv-note">
+                        These go into the website you already have. No website yet?{" "}
+                        <button type="button" className="sv-link" onClick={() => setChoice((c) => ({ ...c, pkg: "fullstack" }))}>
+                          Add the full-stack package
                         </button>
-                      </li>
-                    ))}
-                  </ul>
+                      </p>
+                    )}
+                    {sum.pkg && freeLeft > 0 && (
+                      <p className="sv-note">
+                        One additional service is included. <a className="sv-link" href="#extras">Choose yours</a>
+                      </p>
+                    )}
+                  </>
+                ) : notSure ? (
+                  <>
+                    <h3>You're not sure yet</h3>
+                    <p className="sv-note">That's fine. Tell me what takes your time, and we find the right service together.</p>
+                    <div className="sv-choices">
+                      <a className="sv-btn-line" href="#prices" onClick={() => setNotSure(false)}>Choose from the services</a>
+                    </div>
+                  </>
                 ) : (
-                  <p className="sv-empty">Nothing chosen yet. Pick a service above, or just tell me in the details what you need.</p>
+                  <>
+                    <h3>Choose a service first</h3>
+                    <p className="sv-note">Add what you need from the services, or tell me that you don't know yet.</p>
+                    <div className="sv-choices">
+                      <a className="sv-btn-dark" href="#prices">See the services</a>
+                      <button type="button" className="sv-btn-line" onClick={() => { setNotSure(true); setHint(""); }}>
+                        I'm not sure yet
+                      </button>
+                    </div>
+                  </>
                 )}
                 <div className="sv-nav">
-                  <button type="button" className="btn-accent sv-next" onClick={() => setStep(1)}>
+                  {hint && <p className="sv-hint" role="status">{hint}</p>}
+                  <button type="button" className="btn-accent sv-next" onClick={continueFromServices}>
                     Continue <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
@@ -251,7 +310,7 @@ export function ServiceBuilder() {
                           disabled={!bookable(d, today)}
                           aria-pressed={!!day && sameDay(d, day)}
                           aria-label={dayLabel(d)}
-                          onClick={() => setDay(d)}
+                          onClick={() => { setDay(d); setHint(""); }}
                         >
                           {d.getDate()}
                         </button>
@@ -262,13 +321,14 @@ export function ServiceBuilder() {
                   </div>
                   <div className="sv-slots" role="group" aria-label="Time of day">
                     {SLOTS.map((s) => (
-                      <button key={s} type="button" aria-pressed={slot === s} onClick={() => setSlot(s)}>{s}</button>
+                      <button key={s} type="button" aria-pressed={slot === s} onClick={() => { setSlot(s); setHint(""); }}>{s}</button>
                     ))}
                   </div>
                 </div>
                 <div className="sv-nav">
-                  <button type="button" className="sv-back" onClick={() => setStep(0)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
-                  <button type="button" className="btn-accent sv-next" disabled={!day || !slot} onClick={() => setStep(2)}>
+                  <button type="button" className="sv-back" onClick={() => go(0)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+                  {hint && <p className="sv-hint" role="status">{hint}</p>}
+                  <button type="button" className="btn-accent sv-next" onClick={continueFromDay}>
                     Continue <ArrowRight size={16} aria-hidden="true" />
                   </button>
                 </div>
@@ -277,22 +337,25 @@ export function ServiceBuilder() {
 
             {step === 2 && (
               <form className="sv-panel" onSubmit={send}>
-                <h3>Your details</h3>
                 {status.kind === "sent" ? (
-                  <p className="sv-sent" role="status">{status.text}</p>
+                  <div role="status">
+                    <h3>Your booking is sent</h3>
+                    <p className="sv-sent">{status.text}</p>
+                  </div>
                 ) : (
                   <>
+                    <h3>Your details</h3>
                     <div className="sv-fields">
                       <label>Name<input name="name" required autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
                       <label>Email<input name="email" type="email" required autoComplete="email" maxLength={200} /></label>
                       <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
                     </div>
-                    <label className="sv-need">What do you need?<textarea name="message" rows={3} maxLength={5000} /></label>
+                    <label className="sv-need">Anything I should know? (optional)<textarea name="message" rows={3} maxLength={5000} /></label>
                     <input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-                    {status.kind === "error" && <p className="contact-status is-error" role="alert">{status.text}</p>}
                     <div className="sv-nav">
-                      <button type="button" className="sv-back" onClick={() => setStep(1)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
-                      <button type="submit" className="btn-accent sv-next" disabled={status.kind === "sending"}>
+                      <button type="button" className="sv-back" onClick={() => go(1)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+                      {status.kind === "error" && <p className="sv-hint is-error" role="alert">{status.text}</p>}
+                      <button type="submit" className="btn-cta sv-next" disabled={status.kind === "sending"}>
                         {status.kind === "sending" ? "Sending…" : "Send booking"}
                       </button>
                     </div>
@@ -312,10 +375,17 @@ export function ServiceBuilder() {
             <p className="sv-sum-label">Services</p>
             <ul className="sv-sum-lines">
               {sum.lines.map((l) => <li key={l.key}><b>{l.name}</b><span>{l.price === "Ask for a price" ? "Ask" : l.price}</span></li>)}
+              {!hasServices && notSure && <li><b>Not sure yet</b></li>}
             </ul>
             <div className="sv-sum-total">
-              <span>Price</span><b className="sv-sum-price">{sum.price}</b>
-              <span>Fee</span><b>{sum.fee ? `${eur(sum.fee)} / month` : "None"}</b>
+              <span>Price</span>
+              <b className="sv-sum-price">{hasServices ? sum.price : notSure ? "After we talk" : ""}</b>
+              {sum.fee > 0 && (
+                <>
+                  <span>Fee</span>
+                  <b>{eur(sum.fee)} / month</b>
+                </>
+              )}
             </div>
             <p className="sv-sum-note">Nothing to pay now. I confirm the price before we start.</p>
           </aside>
