@@ -62,17 +62,20 @@ export const CASES: Record<string, Case> = {
     preview: "https://twinora-lab.onrender.com/facilities/valmet/areas",
     cta: "Put your company's information in one place",
   },
-  next: {
-    id: "next",
-    name: "Next project",
-    text: "This place on the wall is kept for the next client's work. It could be yours.",
-    status: "Not available yet",
-    cta: "Start your project",
+  smoney: {
+    id: "smoney",
+    name: "S-Money Coach",
+    text: "Built in one weekend for S-Pankki's challenge at Junction: an AI coach that helps people understand their own money.",
+    image: "/projects/s-money.svg",
+    alt: "A phone showing a spending chart, a stack of coins and a speech bubble with a rising line",
+    bg: "#dfe7d6",
+    status: "Junction 2026",
+    cta: "Help your customers with AI",
   },
 };
 
 /** the home page's freelance showcase, in order */
-export const SHOWCASE = [CASES.garage, CASES.wedding, CASES.next];
+export const SHOWCASE = [CASES.garage, CASES.wedding, CASES.smoney];
 
 export type Help = { icon: "window" | "layers" | "factory" | "plug"; name: string; text: string; tone: string; example: string };
 
