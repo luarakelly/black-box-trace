@@ -66,7 +66,7 @@ export const CASES: Record<string, Case> = {
     id: "smoney",
     name: "S-Money Coach",
     text: "Built in one weekend for S-Pankki's challenge at Junction: an AI coach that helps people understand their own money.",
-    image: "/projects/s-money.svg",
+    image: "/projects/s-money.webp",
     alt: "A phone showing a spending chart, a stack of coins and a speech bubble with a rising line",
     bg: "#dfe7d6",
     status: "Junction 2026",
