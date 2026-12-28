@@ -1,106 +1,109 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RevealOnScroll from "../components/home/RevealOnScroll";
-import { LANGUAGES, STACK, STUDIES, WORK } from "../lib/about";
+import { AboutTop } from "../components/about/AboutTop";
+import { ProjectCard, type ProjectCardInfo } from "../components/shell/project-card/ProjectCard";
+import { HACKATHONS, LANGUAGES, PATH, STACK } from "../lib/about";
+import { getProjects } from "../lib/content";
+import { isInProgress } from "../lib/content-utils";
 import { SITE } from "../lib/site";
-import { Download } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import "../styles/about.css";
+
+const projects = await getProjects();
+const built: ProjectCardInfo[] = HACKATHONS.flatMap(({ slug, text }) => {
+  const p = projects.find((x) => x.id === slug);
+  if (!p) return [];
+  return [{
+    title: p.data.title,
+    description: text,
+    openHref: `/projects?project=${slug}`,
+    image: p.data.cover,
+    stack: p.data.stack,
+    live: p.data.demo,
+    github: p.data.github,
+    tag: p.data.event ?? (isInProgress(p.data.status) ? "In progress" : undefined),
+  }];
+});
 ---
 
-<!-- For recruiters and the curious: who I am (beside my portrait), my path at work and in school, my tools, what I
-     do away from the keyboard, and a way to get in touch. -->
+<!-- For recruiters and the curious: who I am beside a pile of photos, what I've built at hackathons, my path in a
+     notebook, my tools and languages, and a way to get in touch. -->
 <BaseLayout
   title="About me"
   wide
-  description="Luara Silva, full-stack developer in Helsinki: from the lab and the classroom to software. Work, studies, tools and languages."
+  description="Luara Silva, software developer in Helsinki: from the lab and the classroom to software. Work, studies, tools and languages."
 >
-  <div class="page-shell home-sections pf ab">
-    <header class="ab-top">
-      <div class="ab-intro">
-        <h1 class="page-title">About me<span class="text-accent">.</span></h1>
-        <div class="ab-paper text-body">
-          <p>
-            I didn't start out in software. My first job was in a botany lab in São Paulo, and after that I taught biology
-            for three years. The lab taught me to test before I believe, and the classroom to explain until it is clear.
-            Both turned out to be good training for writing code.
-          </p>
-          <p>
-            These days I live in Helsinki and study software engineering at Metropolia. What interests me most is software
-            for industry: digital twins, local AI and noticing that a machine needs care before it breaks.
-          </p>
+  <AboutTop client:load cv={SITE.cv} />
+  <div class="home-body">
+    <div class="page-shell home-sections pf ab">
+      <section class="home-row" aria-labelledby="ab-built">
+        <div class="section-head">
+          <h2 id="ab-built" class="section-heading">What I've built from hackathons</h2>
+          <a href="/projects" class="section-btn">View all projects <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
-        <a class="btn-accent pf-cv" href={SITE.cv} target="_blank" rel="noopener">
-          <Download size={18} aria-hidden="true" /> Download CV
-        </a>
-      </div>
-      <figure class="portrait-frame ab-portrait">
-        <img src="/about/portrait.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width="760" height="882" />
-      </figure>
-    </header>
+        <ul class="home-projects ab-built">
+          {built.map((p) => <li><ProjectCard project={p} /></li>)}
+        </ul>
+      </section>
 
-    <section class="pf-section" aria-labelledby="ab-path">
-      <h2 id="ab-path" class="section-heading connect-head">My path</h2>
-      <div class="ab-cols">
-        <div class="sheet ab-card" data-reveal>
-          <h3>Work</h3>
-          <ol class="ab-list">
-            {WORK.map((w) => (
-              <li>
-                <time>{w.when}</time>
-                <div><b>{w.what}</b><span>{w.where}</span><p>{w.did}</p></div>
-              </li>
+      <!-- my path, in a spiral notebook: work on the left, studies on the right, a time line between them -->
+      <section class="ab-notebook" aria-labelledby="ab-path" data-reveal>
+        <span class="ab-rings" aria-hidden="true"></span>
+        <h2 id="ab-path" class="ab-hand-title">My path</h2>
+        <ol class="ab-path">
+          {PATH.map((row) => (
+            <li>
+              <div class="ab-side ab-work">
+                <span class="ab-kind">Work</span>
+                <b>{row.work.what}</b>
+                <span>{row.work.where}</span>
+                {row.work.did && <p>{row.work.did}</p>}
+              </div>
+              <span class="ab-when">{row.when}</span>
+              <div class="ab-side ab-study">
+                <span class="ab-kind">Studies</span>
+                <b>{row.study.what}</b>
+                <span>{row.study.where}</span>
+                {row.study.did && <p>{row.study.did}</p>}
+              </div>
+              <p class="ab-learned">{row.learned}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="ab-cards">
+        <section aria-labelledby="ab-tools">
+          <h2 id="ab-tools" class="section-heading">Tech and tools</h2>
+          <div class="ab-card ab-stack" data-reveal>
+            <span class="peg-hook" aria-hidden="true"></span>
+            {STACK.map((g) => (
+              <div>
+                <h3>{g.name}</h3>
+                <p>{g.items}</p>
+              </div>
             ))}
-          </ol>
-        </div>
-        <div class="sheet ab-card" data-reveal>
-          <h3>Studies</h3>
-          <ol class="ab-list">
-            {STUDIES.map((s) => (
-              <li>
-                <time>{s.when}</time>
-                <div><b>{s.what}</b><span>{s.where}</span></div>
-              </li>
-            ))}
-          </ol>
-          <h3 class="ab-sub">Languages I speak</h3>
-          <dl class="ab-langs">
+          </div>
+        </section>
+        <section aria-labelledby="ab-langs">
+          <h2 id="ab-langs" class="section-heading">Languages I speak</h2>
+          <dl class="ab-card ab-langs" data-reveal>
+            <span class="peg-hook" aria-hidden="true"></span>
             {LANGUAGES.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
           </dl>
-        </div>
+        </section>
       </div>
-    </section>
 
-    <div class="ab-cols ab-more">
-      <section class="pf-section" aria-labelledby="ab-tools">
-        <h2 id="ab-tools" class="section-heading connect-head">Tools and stack</h2>
-        <div class="sheet ab-card ab-stack" data-reveal>
-          {STACK.map((g) => (
-            <div>
-              <h3>{g.name}</h3>
-              <ul>{g.items.map((t) => <li>{t}</li>)}</ul>
-            </div>
-          ))}
+      <aside class="banner ab-banner" aria-labelledby="ab-cta" data-reveal>
+        <span class="banner-icon" aria-hidden="true"><Mail size={26} strokeWidth={1.5} /></span>
+        <div class="banner-copy">
+          <h2 id="ab-cta" class="banner-title">Want to work together?</h2>
+          <p>Tell me about the job or the project. I answer by email.</p>
         </div>
-      </section>
-      <section class="pf-section ab-away" aria-labelledby="ab-afk">
-        <h2 id="ab-afk" class="section-heading connect-head">Away from the keyboard</h2>
-        <p class="ab-paper text-body">You'll find me climbing or at the sewing machine, usually with some bossa nova playing.</p>
-        <div class="pf-items" aria-hidden="true">
-          <img class="pf-item" src="/desk/items/tubes.webp" alt="" width="419" height="341" loading="lazy" />
-          <img class="pf-item" src="/desk/items/sewing.webp" alt="" width="763" height="507" loading="lazy" />
-          <img class="pf-item pf-shoes" src="/desk/items/shoes.webp" alt="" width="233" height="474" loading="lazy" />
-          <span class="shelf"></span>
-        </div>
-      </section>
+        <a class="btn-cta banner-btn" href="/#contact">Let's connect <ArrowRight size={18} aria-hidden="true" /></a>
+      </aside>
     </div>
-
-    <aside class="cta-strip" aria-labelledby="ab-cta" data-reveal>
-      <div>
-        <h2 id="ab-cta">Want to work together?</h2>
-        <p>Tell me about the job or the project. I answer by email.</p>
-      </div>
-      <a class="btn-accent" href="/#contact">Let's connect</a>
-    </aside>
   </div>
-  <RevealOnScroll client:idle selector=".ab :is(.section-heading, .pf-item, [data-reveal])" />
+  <RevealOnScroll client:idle selector=".ab :is(.section-heading, .section-btn, .project-card, [data-reveal])" />
 </BaseLayout>
