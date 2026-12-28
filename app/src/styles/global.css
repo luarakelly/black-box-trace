@@ -6,7 +6,6 @@
    DESIGN TOKENS
 ========================================================= */
 
-
 :root {
   /* Fonts */
   /* Geist Mono for the site name, titles, navigation, labels, dates and code; Geist Sans for anything read as a
@@ -363,11 +362,10 @@ code {
 .border-accent { border-color: var(--accent); }
 .nowrap { white-space: nowrap; }
 
-
 .brand-name { font-family: var(--font-display); letter-spacing: -0.035em; font-weight: 600; font-size: 1.33rem; line-height: 1.12; white-space: nowrap; }
-.brand-by { color: var(--foreground-muted); font-size: 0.95rem; font-weight: 500; }
+.brand-by { display: block; color: var(--foreground-muted); font-size: 0.82rem; font-weight: 500; letter-spacing: -0.02em; }
 /* phones: the name under the title */
-@media (max-width: 28rem) { .brand-name { font-size: 1.2rem; } .brand-by { display: block; font-size: 0.92rem; } }
+@media (max-width: 28rem) { .brand-name { font-size: 1.2rem; } }
 
 .nav-link { position: relative; color: var(--foreground-muted); }
 .nav-link:hover { color: var(--foreground); }
@@ -429,6 +427,11 @@ code {
 }
 .footer-link:hover { color: var(--accent); background: var(--surface-hover); }
 .footer-top { border: 1px solid var(--accent); color: var(--accent); margin-left: 0.5rem; }
+.site-footer.site-footer { flex-direction: column; align-items: stretch; padding-top: 1.75rem; }
+.footer-find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.footer-title { font: 600 1rem var(--font-display); letter-spacing: -0.02em; color: var(--foreground); }
+.footer-find .footer-link { gap: 0.4rem; }
+.footer-base { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.25rem; }
 
 /* =========================================================
    PAGE WIDTH: content, header and footer share one gutter and one max width
@@ -527,7 +530,6 @@ code {
   .hero-side { width: 2.9rem; height: 2.9rem; } .hero-prev { left: 0.5rem; } .hero-next { right: 0.5rem; }
 }
 
-
 /* Tech & Tools: a woven strap over the wall, stitched along both edges */
 .tech { padding-block: 1.5rem 0; }
 .strap {
@@ -539,15 +541,11 @@ code {
   background: repeating-linear-gradient(90deg, var(--paper) 0 12px, transparent 12px 20px);
 }
 .strap::before { top: 9px; } .strap::after { bottom: 9px; }
-.strap-roll { display: flex; width: max-content; animation: strap 60s linear infinite; }
-.strap:hover .strap-roll { animation-play-state: paused; }
+.strap-still ul { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; }
 .strap ul { display: flex; flex: none; margin: 0; padding: clamp(1.4rem, 2.4vw, 2.2rem) 0; list-style: none; }
 .strap li { font: 600 clamp(1.976rem, 4.256vw, 4.18rem)/1.12 var(--font-display); letter-spacing: -0.035em; white-space: nowrap; padding-inline: clamp(1.1rem, 2.4vw, 2.4rem); }
-@keyframes strap { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
-  .strap-roll { animation: none; width: auto; }
   .strap ul { flex: auto; flex-wrap: wrap; justify-content: center; row-gap: 0.75rem; }
-  .strap ul + ul { display: none; }
   .strap li { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 }
 .home-sections { padding-top: 0; }
@@ -594,6 +592,10 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
+/* the home page's freelance showcase: three cards in a row, two, then one */
+.showcase { padding-top: 3rem; display: grid; gap: 2.5rem; }
+.showcase-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 2 * var(--space-5)) / 3)), 1fr)); gap: 2.5rem var(--space-5); margin: 0; padding: 0.75rem 0 0; list-style: none; }
+.showcase .cta-strip { margin-block: 0.5rem 0; }
 /* a freelance case (services/CaseCard): the home page's showcase and the services page's examples */
 .case-card { display: flex; flex-direction: column; }
 .case-preview { display: grid; place-items: center; background: #ddd3bb; color: #23664e; }
@@ -690,13 +692,16 @@ code {
 .connect-photo { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; }
 /* the title sits in the room over the photo, level with the top of the form */
 .connect-title { align-self: stretch; }
+.connect-form > .connect-title { margin-bottom: 1.5rem; }
+.connect-frame { margin: 0; width: min(92%, 25rem, calc((100svh - 14rem) * 0.83)); }
 /* the photo is only as tall as the screen leaves room for, beside the title; the shelf is a little wider
    than my arms, the same on both sides */
 .connect-pic { display: block; width: fit-content; max-width: 100%; }
 .connect-photo .connect-me { display: block; width: auto; max-width: 92%; height: auto; max-height: calc(100svh - 12rem); margin-inline: auto; }
 /* the form sits straight on the wall, as tall as the photo: the message box takes the room that is left */
-.connect-form { flex: 1 1 24rem; min-width: 0; display: flex; }
-.connect-form > *, .connect-form .contact-form { flex: 1; min-width: 0; }
+.connect-form { flex: 1 1 24rem; min-width: 0; display: flex; flex-direction: column; }
+.connect-form > :not(.connect-title), .connect-form .contact-form { flex: 1; min-width: 0; }
+.connect-form > .connect-title { flex: none; }
 .connect-form .contact-form { display: flex; flex-direction: column; min-height: 100%; }
 .connect-form .field:has(textarea) { flex: 1; display: flex; flex-direction: column; }
 .connect-form .field textarea { flex: 1; min-height: 6rem; }
@@ -859,7 +864,6 @@ code {
 .install-help { margin: 0; color: var(--foreground-muted); line-height: 1.5; }
 .install-done { margin: 0; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent); font-size: 0.9rem; }
 
-
 /* small text straight on the wall sits on a strip of paper tape, like the labels over the sticky notes */
 .tape {
   display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; width: fit-content; min-height: 0; margin: 0;
@@ -933,53 +937,18 @@ a.tape:hover { background: #f3ecd8; }
   font: 500 1rem/1.45 var(--font-sans); transition: rotate 250ms ease, translate 250ms ease;
 }
 .pf-note:nth-child(even) { rotate: 0.9deg; }
-.pf-note[data-tone="green"] { --note: #bcd3ac; } .pf-note[data-tone="blue"] { --note: #b3d0da; }
+.pf-note[data-tone="green"] { --note: #bcd3ac; } .pf-note[data-tone="paper"] { --note: #e3d8bd; } .pf-note[data-tone="blue"] { --note: #b3d0da; }
 .pf-note[data-tone="orange"] { --note: #efbf92; } .pf-note[data-tone="purple"] { --note: #d2b7de; }
 .pf-note b { font: 600 1.254rem/1.12 var(--font-display); letter-spacing: -0.035em; }
 a.pf-note:hover, a.pf-note:focus-visible { rotate: 0deg; translate: 0 -4px; }
 .pf-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
 .pf-steps { counter-reset: step; } .pf-steps .pf-note::before { counter-increment: step; content: "0" counter(step); font: 600 1.14rem/1.12 var(--font-display); letter-spacing: -0.035em; color: #a8380f; }
 
-/* Selected work: each card as wide as a featured card on the home page (the same sum as .listing-columns), three
-   in a row on a wide screen; two, then one, as the row narrows */
-.pf-work-area { container-type: inline-size; }
-.pf .pf-works {
-  --card-w: calc((36rem + (100cqi - 56rem - var(--space-7)) * 0.6 - var(--space-5)) / 2);
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-w)), var(--card-w))); gap: 2.25rem var(--space-5); padding-top: 0.75rem;
-}
-@container (max-width: 59rem) { .pf .pf-works { --card-w: calc((100cqi - var(--space-5)) / 2); } }
-@container (max-width: 33.5rem) { .pf .pf-works { --card-w: 100cqi; } }
-.pf-work-body { padding: 0.95rem 1.05rem 1.1rem; }
-.pf-work .project-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.pf-work h3 { margin: 0.15rem 0 0.4rem; font: 600 1.254rem/1.12 var(--font-display); letter-spacing: -0.035em; }
-.pf-work h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; } .pf-work h3 a:hover { color: var(--accent); }
-.pf-work h3 svg { display: inline; vertical-align: 0; }
-.pf-kind { color: var(--accent); font-size: 0.88rem; }
-.pf-work dl { margin: 0.9rem 0 0; display: grid; gap: 0.3rem; font: 500 0.95rem/1.45 var(--font-sans); }
-.pf-work dl div, .pf-facts dl div { display: flex; gap: 0.75rem; } .pf-work dt { flex: 0 0 3rem; color: var(--foreground-muted); } .pf dd { margin: 0; }
-
-.pf-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; }
 .pf-plan { padding: 1.5rem 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; }
 .pf-plan h3 { font: 600 1.52rem/1.12 var(--font-display); letter-spacing: -0.035em; }
 .pf-price { font: 600 2.584rem/1.12 var(--font-display); letter-spacing: -0.035em; color: var(--accent); margin: 0.3rem 0 0.5rem; } .pf-price small { font: 500 1rem var(--font-sans); color: var(--foreground-muted); }
 .pf-plan ul { display: grid; gap: 0.45rem; font: 500 1rem/1.4 var(--font-sans); } .pf-plan li { display: flex; gap: 0.55rem; } .pf-plan li svg { flex: none; margin-top: 0.12rem; color: var(--accent); }
-.pf-care { margin-top: auto; padding-top: 0.9rem; font: 500 0.9rem/1.4 var(--font-sans); color: var(--foreground-muted); }
 
-.pf-about { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: stretch; }
-/* left, for recruiters: the path so far, then the tools and languages, then the CV */
-.pf-facts { flex: 1 1 27rem; min-width: 0; padding: clamp(1.25rem, 2.5vw, 2rem); display: flex; flex-direction: column; align-items: flex-start; }
-.pf-facts dl { margin: 1.4rem 0 1.6rem; display: grid; gap: 0.85rem; font: 500 1rem/1.5 var(--font-sans); } .pf-facts dt { flex: 0 0 6rem; color: var(--accent); }
-.pf-timeline { align-self: stretch; }
-.pf-timeline li:last-child { border-bottom: 0; }
-.pf-timeline li { display: grid; grid-template-columns: 7.2rem 1fr; column-gap: 1rem; padding-block: 0.7rem; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 28%, transparent); font: 500 1rem/1.4 var(--font-sans); }
-.pf-timeline li:first-child { padding-top: 0; }
-.pf-timeline time { font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.6; grid-row: span 2; } .pf-timeline b { font-weight: 650; } .pf-timeline span { color: var(--foreground-muted); }
-/* right, the person: a few lines on paper over the things from my desk */
-.pf-me { flex: 1 1 22rem; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
-.pf-me-text { padding: 1.15rem 1.35rem 1.3rem; background: var(--paper); color: #1f1c17; rotate: 0.6deg; box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4); font: 450 1.05rem/1.6 var(--font-sans); text-wrap: pretty; }
-.pf-me-text p { margin: 0; } .pf-me-text p + p { margin-top: 0.8rem; }
-.pf-me-hi { font: 600 1.52rem/1.12 var(--font-display); letter-spacing: -0.035em; }
-.pf-me-hi span { color: #2f7a60; font-size: 0.8em; margin-inline: 0.12em; }
 .pf-items { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-evenly; column-gap: 4%; }
 .pf-items img { height: auto; width: 27%; margin-bottom: -2px; } .pf-items img:nth-child(2) { width: 40%; margin-bottom: -10px; position: relative; z-index: 5; } .pf-items .pf-shoes { width: 15%; margin-bottom: 26px; transform-origin: 38% 0; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .pf-shoes:hover, .pf-scene:hover .pf-lamp { animation: sway 1.8s ease-in-out; } }

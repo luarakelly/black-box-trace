@@ -168,7 +168,7 @@ addEventListener('storage',e=>{if(e.key=='theme')location.reload()});
    loads the whole page from a tap, in the lighter mode: after a graphics crash browsers refuse 3D until then */
 function noDesk(reason){if(document.documentElement.classList.contains('no3d'))return;try{desk?.run(false)}catch{/* its graphics are gone already */}if(tour)stopTour(true);desk=null;console.info('The 3D desk stopped:',reason);
  const again=sessionStorage.getItem('desk-lite')=='1',d=document.createElement('section');d.id='why';d.setAttribute('role','alert');
- d.innerHTML=`<h2>The 3D desk is resting</h2><p>${again?'This browser has turned 3D off for now. Close it completely and open it again, or look at the simple version.':'It asked for more graphics memory than this device had free. Try a lighter one, or look at the simple version.'}</p><div><button type="button">Try again</button><a href="/portfolio">Simple version</a></div><details><summary>What happened</summary></details>`;
+ d.innerHTML=`<h2>The 3D desk is resting</h2><p>${again?'This browser has turned 3D off for now. Close it completely and open it again, or look at the simple version.':'It asked for more graphics memory than this device had free. Try a lighter one, or look at the simple version.'}</p><div><button type="button">Try again</button><a href="/">Simple version</a></div><details><summary>What happened</summary></details>`;
  d.querySelector('details').append(String(reason));d.querySelector('button').onclick=()=>{sessionStorage.setItem('desk-lite','1');location.reload()};
  document.documentElement.classList.add('no3d');document.body.append(d)}
 // the graphics came back by themselves: start once more, lighter
