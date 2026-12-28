@@ -41,7 +41,7 @@ export const CASES: Record<string, Case> = {
     image: "/projects/jshaat.svg",
     alt: "A drawing of a bride and groom holding hands between two laurel branches",
     bg: "#f3ecdd",
-    status: "In progress",
+    status: "In planning",
     cta: "Give your guests all the answers",
   },
   sushi: {
