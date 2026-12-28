@@ -1,47 +1,75 @@
 /* =========================================================
-   ABOUT PAGE (pages/about.astro): me beside my portrait, my path, my tools, away from the keyboard, getting in
-   touch. The cards are paper in both themes.
+   ABOUT PAGE (pages/about.astro): the hero with my photos (hero-stack.css), what I've built at hackathons, my path
+   in a spiral notebook, my tools and languages on pinned cards, getting in touch. The paper is the same in both themes.
 ========================================================= */
-.ab .sheet {
-  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --border: #d6cdba; --border-color: var(--border);
-  --foreground: #1f1c17; --foreground-muted: #575043; --accent: #23664e;
-  color: var(--foreground); color-scheme: light; background: var(--surface); border-color: var(--border);
+.ab-top .ph-text + .ph-text { margin-top: calc(-1 * clamp(0.3rem, 1svh, 0.8rem)); }
+.ph-cv { gap: 0.55rem; padding: 0.7rem 1.1rem; border-radius: 3px; font: 500 1rem/1.2 var(--font-mono); text-decoration: none; }
+
+/* the hackathon projects: the project cards, with three lines of text and where each was made on its picture */
+.ab-built .clamp-2 { -webkit-line-clamp: 3; line-clamp: 3; }
+.card-tag {
+  position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 1; padding: 0.2rem 0.55rem; border: 1px solid #d9d1bf; border-radius: 2px;
+  background: #fffdf8; color: #1f1c17; font: 500 0.8rem/1.4 var(--font-mono);
 }
 
-/* the top: the title, a sheet of paper about me and the CV, my portrait in its frame */
-.ab-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 2.5rem 3.5rem; padding-top: clamp(2rem, 5vw, 3.5rem); }
-.ab-intro { flex: 1 1 26rem; display: grid; justify-items: start; gap: 1.6rem; padding-top: 1.5rem; }
-.ab-intro .page-title { font-size: clamp(2.6rem, 1.8rem + 3.4vw, 4.6rem); line-height: 1.05; }
-.ab-paper {
-  padding: 1.1rem 1.4rem 1.2rem; background: var(--paper); color: #1f1c17; rotate: 0.5deg;
-  box-shadow: 0 6px 12px -3px rgba(0, 0, 0, 0.4); font: 450 1.05rem/1.6 var(--font-sans); text-wrap: pretty;
+/* my path: a spiral notebook of ruled paper, its black rings along the top and its dark cover behind */
+.ab-notebook {
+  --rule: 1.55rem;
+  position: relative; margin-top: clamp(4rem, 7vw, 5.5rem); padding: 3.2rem clamp(1.2rem, 4vw, 3.5rem) 2.6rem;
+  background: #f8f3e4 repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), #e3dac6 calc(var(--rule) - 1px) var(--rule));
+  border-radius: 4px 14px 14px 4px; color: #1f1c17;
+  box-shadow: 0 1px 0 #e9e1cd, 10px 10px 0 -2px #1d2e25, 0 30px 40px -22px rgba(30, 20, 5, 0.5);
 }
-.ab-paper p + p { margin-top: 0.8rem; }
-.ab-portrait { flex: 0 1 25rem; margin: 0; }
-@media (max-width: 48rem) { .ab-portrait { flex-basis: 100%; max-width: 22rem; margin-inline: auto; order: -1; } .ab-intro { padding-top: 0; } }
+.ab-rings {
+  position: absolute; left: 4%; right: 4%; top: -2.6rem; height: 4.2rem; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 70'%3E%3Cellipse cx='30' cy='62' rx='12' ry='4' fill='%23d9cfb8'/%3E%3Cpath d='M18 62 V28 a12 14 0 0 1 24 0 V62' fill='none' stroke='%23161a18' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M21 30 a9 11 0 0 1 9 -10' fill='none' stroke='%23596660' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='13' y='58' width='10' height='9' rx='2' fill='%23161a18'/%3E%3Crect x='37' y='58' width='10' height='9' rx='2' fill='%23161a18'/%3E%3C/svg%3E")
+    left top / 3.75rem 100% space;
+}
+.ab-hand-title { margin: 0 0 1.4rem; font: 700 clamp(2.6rem, 4vw, 3.4rem)/1 "Caveat", cursive; rotate: -2deg; }
+.ab-path { position: relative; display: grid; gap: 0; }
+.ab-path::before { content: ""; position: absolute; left: 50%; top: 0.6rem; bottom: 2.4rem; width: 1px; background: #4d8a70; }
+.ab-path > li { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: clamp(1.2rem, 4vw, 3.5rem); align-items: start; }
+.ab-side { display: grid; justify-items: start; font: 450 1rem/var(--rule) var(--font-sans); }
+.ab-work { justify-items: end; text-align: right; }
+.ab-side b { font: 700 clamp(1.45rem, 2vw, 1.75rem)/1.1 "Caveat", cursive; margin-bottom: 0.15rem; }
+.ab-side p { margin: 0; max-width: 24rem; }
+.ab-kind { font: 500 0.8rem/var(--rule) var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: #23664e; }
+.ab-when {
+  position: relative; z-index: 1; margin-top: 0.1rem; padding: 0.15rem 0.6rem; border-radius: 2px; background: #134a32; color: #f2c230;
+  font: 600 0.95rem/1.4 var(--font-mono); white-space: nowrap;
+}
+.ab-learned {
+  position: relative; z-index: 1; grid-column: 1 / -1; justify-self: center; margin: 1.1rem 0 1.6rem; padding: 0.45rem 1.1rem;
+  background: #f1d97e; color: #1f1b14; rotate: -1.2deg; box-shadow: 0 6px 10px -6px rgba(60, 40, 0, 0.45);
+  font: 600 clamp(1.3rem, 1.8vw, 1.55rem)/1.2 "Caveat", cursive;
+}
+.ab-path > li:nth-child(even) .ab-learned { rotate: 1deg; }
+.ab-path > li:last-child .ab-learned { margin-bottom: 0; }
+@media (max-width: 44rem) {
+  .ab-path::before { left: 0.5rem; }
+  .ab-path > li { grid-template-columns: 1fr; padding-left: 1.6rem; row-gap: 0.6rem; }
+  .ab-when { grid-row: 1; justify-self: start; margin-left: -1.6rem; }
+  .ab-work { justify-items: start; text-align: left; }
+  .ab-learned { justify-self: start; }
+}
 
-/* my path: work on one card, studies and languages on the other */
-.ab-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 2.5rem; align-items: start; }
-.ab-card { padding: 1.6rem 1.9rem 1.8rem; }
-.ab-card h3 { font: 600 1.2rem/1.2 var(--font-display); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-.ab-list li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.85rem 0; font: 500 0.95rem/1.45 var(--font-sans); }
-.ab-list li + li { border-top: 1px solid var(--border); }
-.ab-list time { font: 500 0.85rem/1.6 var(--font-mono); color: var(--foreground); }
-.ab-list b { display: block; font-weight: 650; }
-.ab-list span { display: block; color: var(--foreground-muted); }
-.ab-list p { margin-top: 0.35rem; }
-@media (max-width: 30rem) { .ab-list li { grid-template-columns: 1fr; gap: 0.2rem; } }
-.ab-sub { margin-top: 1.6rem; }
-.ab-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.5rem; font: 500 0.95rem/1.45 var(--font-sans); }
+/* my tools and my languages, on pinned white cards */
+.ab-cards { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(16rem, 1fr); gap: 1.5rem; margin-top: clamp(3.5rem, 6vw, 5rem); align-items: stretch; }
+.ab-cards > section { display: flex; flex-direction: column; gap: 1.6rem; }
+@media (max-width: 52rem) { .ab-cards { grid-template-columns: 1fr; } }
+.ab-card {
+  position: relative; flex: 1; margin: 0; padding: 1.8rem 1.6rem 1.6rem; background: #fffdf8; color: #1f1c17; border: 1px solid #e0d9ca;
+  box-shadow: 0 10px 22px -14px rgba(60, 45, 20, 0.35), 0 1px 2px rgba(60, 45, 20, 0.12);
+}
+.ab-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.1rem 2rem; align-content: start; }
+.ab-stack h3 { margin: 0 0 0.2rem; font: 650 1rem/1.3 var(--font-sans); color: #23664e; }
+.ab-stack p { margin: 0; font: 450 1rem/1.45 var(--font-sans); }
+.ab-langs { display: grid; align-content: start; font: 450 1rem/1.4 var(--font-sans); }
+.ab-langs div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; }
+.ab-langs div + div { border-top: 1px solid #e0d9ca; }
 .ab-langs dt { font-weight: 650; }
-.ab-langs dd { margin: 0; }
+.ab-langs dd { margin: 0; text-align: right; }
 
-/* tools by kind, as paper tiles; away from the keyboard, the things from my desk on a shelf */
-.ab-more > section { padding-top: 0; }
-.ab-stack { display: grid; gap: 1.1rem; }
-.ab-stack h3 { margin: 0 0 0.45rem; font: 650 1rem/1.3 var(--font-sans); letter-spacing: 0; color: var(--accent); }
-.ab-stack ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.ab-stack li { padding: 0.25rem 0.6rem; background: #e6dfcc; border-radius: 2px; font: 500 0.85rem/1.5 var(--font-mono); color: #2b2a22; }
-.ab-away { display: flex; flex-direction: column; gap: 2rem; align-self: stretch; }
-.ab-away .ab-paper { rotate: -0.4deg; }
-.ab-away .pf-items { margin-top: auto; }
+.ab-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: clamp(3rem, 5vw, 4rem); }
+.ab-banner p { margin: 0.25rem 0 0; font: 450 1rem/1.5 var(--font-sans); }
+.ab-banner .banner-btn { margin-left: auto; }
