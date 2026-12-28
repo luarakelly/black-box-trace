@@ -26,6 +26,8 @@ export type ProjectCardInfo = {
   github?: string;
   /** small labels on the image's top-left corner, e.g. "In progress", "Featured" */
   badges?: { label: string; tone: "progress" | "shipped" | "featured" }[];
+  /** a label on the image's bottom-right corner, like a sticker: where it was made, or "In progress" */
+  tag?: string;
 };
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -90,6 +92,7 @@ export function ProjectCard({ project, compact = false }: { project: ProjectCard
             <Play size={26} aria-hidden="true" />
           </a>
         )}
+        {project.tag && <span className="card-tag">{project.tag}</span>}
         {/* status badges sit on the image, in its top-left corner */}
         {project.badges && project.badges.length > 0 && (
           <List direction="row" className="card-badges" aria-label="Status">
