@@ -1,0 +1,206 @@
+/* =========================================================
+   SERVICES PAGE (pages/services.astro): the question and the notes, how I work, the shop (basic and additional
+   services, the cart), booking a time, the frequent questions. The panels are paper in both themes.
+========================================================= */
+.sv .sheet, .sv .sv-extra {
+  --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
+  --border: #d6cdba; --border-color: var(--border); --foreground: #1f1c17; --foreground-muted: #575043;
+  --accent: #23664e; --accent-hover: #2f7a60;
+  color: var(--foreground); color-scheme: light;
+}
+.sv .sheet { background: var(--surface); border-color: var(--border); }
+
+/* the top: the question beside my laptop on its shelf, then a note for each kind of work */
+.sv-top { padding-top: clamp(2rem, 5vw, 3.5rem); }
+.sv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.sv-head .page-title { flex: 1 1 22rem; max-width: 34rem; font-size: clamp(2.4rem, 1.6rem + 3.2vw, 4.2rem); line-height: 1.12; }
+.sv-scene { flex: 0 1 19rem; display: flex; flex-direction: column; align-items: center; }
+.sv-scene img { width: 70%; height: auto; margin-bottom: -0.6rem; position: relative; z-index: 5; }
+.sv-scene .shelf { align-self: stretch; }
+@media (max-width: 40rem) {
+  .sv-head { flex-direction: column-reverse; align-items: stretch; gap: 1.25rem; }
+  .sv-head .page-title { flex-basis: auto; }
+  .sv-scene { flex-basis: auto; width: min(100%, 18rem); align-self: center; }
+  .sv-notes .pf-note { min-height: 0; }
+}
+.sv-notes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
+.sv-notes .pf-note { min-height: 12.5rem; }
+.sv-notes .pf-note b { font-size: 1.1rem; }
+.sv-notes .pf-note > span { font-size: 0.92rem; }
+.sv-example {
+  all: unset; cursor: pointer; margin-top: auto; padding-top: 1rem; display: inline-flex; align-items: center; gap: 0.3rem;
+  font: 600 0.9rem/1.3 var(--font-sans); color: #1d3f31; text-decoration: underline; text-underline-offset: 3px;
+}
+.sv-example:hover { color: #0f2a1f; }
+.sv-example:focus-visible { outline: 2px solid #1d3f31; outline-offset: 3px; }
+
+/* the example, in a modal */
+.case-modal { width: min(24rem, 100% - 2 * var(--space-4)); border: 0; background: transparent; overflow: visible; }
+.case-modal .modal-content { padding: 0; overflow: visible; }
+.case-modal::backdrop { background: rgb(0 0 0 / 0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.case-modal-in { position: relative; }
+.case-modal .peg-hook { display: none; }
+.case-close {
+  all: unset; cursor: pointer; position: absolute; z-index: 6; top: 0.6rem; right: 0.6rem; display: grid; place-items: center;
+  width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #f6f2e8; color: #1f1c17; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.case-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* how I work */
+.sv-how { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+
+/* the basic services */
+.sv-packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.4rem; }
+.sv-package { gap: 0.35rem; }
+.sv-package-text { font-size: 0.92rem; color: var(--foreground-muted); }
+.sv .pf-price { margin: 0.4rem 0 0.1rem; }
+.sv-fee { display: grid; gap: 0.1rem; margin-bottom: 0.6rem; font: 500 0.95rem/1.4 var(--font-sans); }
+.sv-fee small { font-size: 0.78rem; color: var(--foreground-muted); }
+.sv .pf-plan ul { font-size: 0.92rem; gap: 0.35rem; }
+.sv-choose {
+  all: unset; cursor: pointer; box-sizing: border-box; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  min-height: 2.6rem; border-radius: 0.35rem; background: var(--tube); color: var(--paper); font: 600 0.92rem/1 var(--font-sans);
+  transition: background 150ms ease;
+}
+.sv-choose:hover { background: var(--tube-hover); }
+.sv-choose.is-chosen { background: #1b3f31; }
+.sv-choose:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sv-package[data-chosen] { box-shadow: 0 0 0 2px #2f7a60, var(--shadow-card); }
+
+/* the additional services: a tile each, green with a check once in the cart */
+.sv-extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(14rem, (100% - 1.8rem) / 4)), 1fr)); gap: 0.6rem; }
+.sv-extras .sv-wide { grid-column: 1 / -1; }
+.sv-extra {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 100%; min-height: 3.6rem; display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.6rem 0.7rem 0.6rem 0.8rem; border-radius: 0.4rem; background: var(--surface); color: var(--foreground);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2), 0 6px 10px -6px rgba(0, 0, 0, 0.45); transition: background 150ms ease;
+}
+.sv-extra > svg { flex: none; color: var(--accent); }
+.sv-extra-text { flex: 1; display: grid; min-width: 0; font: 500 0.88rem/1.3 var(--font-sans); }
+.sv-extra-text b { font-weight: 600; }
+.sv-extra-text span { color: var(--foreground-muted); }
+.sv-mark { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--border); color: var(--accent); background: var(--surface-solid); }
+button.sv-extra:hover { background: var(--surface-hover); }
+.sv-extra[aria-pressed="true"], .sv-apps[data-on] { background: #cfe3d4; }
+button.sv-extra[aria-pressed="true"]:hover { background: #c3dccb; }
+.sv-extra[aria-pressed="true"] .sv-extra-text span { color: #2f5a46; }
+.sv-extra[aria-pressed="true"] .sv-mark { background: #2f7a60; border-color: #2f7a60; color: #fff; }
+.sv-extra:disabled { cursor: default; }
+button.sv-extra:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sv-apps { cursor: default; flex-wrap: wrap; row-gap: 0.5rem; }
+.sv-apps .sv-extra-text { flex: 1 1 15rem; }
+.sv-apps-price { font: 600 0.88rem/1.3 var(--font-sans); }
+.sv-stepper { display: inline-flex; align-items: center; gap: 0.5rem; }
+.sv-stepper button {
+  all: unset; cursor: pointer; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 0.3rem; border: 1px solid var(--border);
+  background: var(--surface-solid); color: var(--accent);
+}
+.sv-stepper button:disabled { cursor: default; color: var(--border); }
+.sv-stepper button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sv-stepper output { min-width: 1.2rem; text-align: center; font: 600 0.95rem var(--font-sans); }
+
+/* the cart: a dark bar that follows the screen's bottom while the services are in view */
+.sv-cartbar {
+  position: sticky; bottom: 0.9rem; z-index: 6; margin-top: 1.6rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.65rem 0.75rem 0.65rem 1rem; border-radius: 0.5rem; background: #14231c; color: #f5f1e6; border: 1px solid #2c4a3c;
+  box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.7);
+}
+.sv-cart-icon { position: relative; display: inline-grid; }
+.sv-count {
+  position: absolute; top: -0.55rem; left: -0.55rem; min-width: 1.1rem; height: 1.1rem; padding-inline: 0.2rem; border-radius: 999px;
+  background: #d39b74; color: #1f1c17; font: 700 0.68rem/1.1rem var(--font-sans); text-align: center;
+}
+.sv-total { font: 600 1.15rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.sv-cart-fee { font: 500 0.88rem var(--font-sans); color: #cddad0; }
+.sv-book-link { margin-left: auto; min-height: 2.4rem; padding-inline: 1.1rem; border-radius: 0.35rem; font-size: 0.9rem; text-decoration: none; }
+
+/* booking a time: the steps on the left, what is booked on the right */
+.sv-book { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 52rem) { .sv-book { grid-template-columns: 1fr; } }
+.sv-wizard { overflow: hidden; }
+.sv-steps { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+.sv-steps button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; padding: 0.8rem 0.5rem; text-align: center; border-bottom: 2px solid transparent;
+  font: 500 0.85rem var(--font-mono); color: var(--foreground-muted);
+}
+.sv-steps button[aria-current="step"] { color: var(--accent); border-bottom-color: var(--accent); }
+.sv-steps button:disabled { cursor: default; opacity: 0.55; }
+.sv-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sv-panel { padding: 1.25rem 1.4rem 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.sv-panel h3, .sv-summary h3 { font: 600 1.2rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.sv-lines { border-top: 1px solid var(--border); }
+.sv-lines li { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font: 500 0.9rem/1.35 var(--font-sans); }
+.sv-lines li span { flex: 1; }
+.sv-lines li button { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; color: var(--foreground-muted); }
+.sv-lines li button:hover { background: var(--surface-hover); color: var(--foreground); }
+.sv-lines li button:focus-visible { outline: 2px solid var(--accent); }
+.sv-empty { font: 500 0.92rem/1.5 var(--font-sans); color: var(--foreground-muted); }
+.sv-nav { display: flex; justify-content: space-between; gap: 1rem; margin: 0.4rem -1.4rem -0.1rem; padding: 0.9rem 1.4rem 0; border-top: 1px solid var(--border); }
+.sv-nav .sv-next { margin-left: auto; gap: 0.45rem; min-height: 2.5rem; padding-inline: 1rem; border: 0; border-radius: 0.35rem; cursor: pointer; font: 600 0.9rem var(--font-sans); }
+.sv-nav .sv-next:disabled { opacity: 0.5; cursor: default; }
+.sv-back {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.9rem; min-height: 2.5rem; border-radius: 0.35rem;
+  border: 1px solid var(--border); background: var(--surface-solid); font: 600 0.9rem var(--font-sans);
+}
+.sv-back:focus-visible, .sv-nav .sv-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sv-cal { max-width: 21rem; display: grid; gap: 0.6rem; font-family: var(--font-sans); }
+.sv-cal-head { display: flex; align-items: center; gap: 0.4rem; }
+.sv-cal-head b { flex: 1; font-size: 0.95rem; }
+.sv-cal-head button { all: unset; cursor: pointer; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.3rem; }
+.sv-cal-head button:disabled { cursor: default; opacity: 0.35; }
+.sv-cal-head button:focus-visible { outline: 2px solid var(--accent); }
+.sv-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+.sv-wd { text-align: center; font-size: 0.78rem; color: var(--foreground-muted); padding-bottom: 0.2rem; }
+.sv-day {
+  all: unset; cursor: pointer; aspect-ratio: 1.2; display: grid; place-items: center; border-radius: 0.3rem; background: #d9e8dc;
+  font: 600 0.88rem var(--font-sans); color: #1f3a2d;
+}
+.sv-day:hover { background: #c3dccb; }
+.sv-day:disabled { cursor: default; background: none; color: var(--foreground-muted); font-weight: 400; opacity: 0.7; }
+.sv-day[aria-pressed="true"] { background: #2f7a60; color: #fff; }
+.sv-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sv-slots { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.3rem; }
+.sv-slots button {
+  all: unset; cursor: pointer; padding: 0.55rem 0.9rem; border-radius: 0.35rem; border: 1px solid var(--border); background: var(--surface-solid);
+  font: 600 0.88rem var(--font-sans);
+}
+.sv-slots button[aria-pressed="true"] { background: #2f7a60; border-color: #2f7a60; color: #fff; }
+.sv-slots button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sv-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 0.8rem; }
+.sv-panel label { display: grid; gap: 0.35rem; font: 600 0.85rem var(--font-sans); }
+.sv-panel input:not([type="checkbox"]), .sv-panel textarea {
+  box-sizing: border-box; width: 100%; padding: 0.6rem 0.7rem; border-radius: 0.35rem; border: 1px solid var(--border); background: #fffdf7;
+  color: var(--foreground); font: 500 0.9rem var(--font-sans);
+}
+.sv-panel textarea { resize: vertical; }
+.sv-panel input:focus-visible, .sv-panel textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.sv-sent { font: 500 1rem/1.5 var(--font-sans); color: var(--accent); }
+
+.sv-summary { padding: 1.25rem 1.4rem; display: grid; gap: 0.6rem; font: 500 0.9rem/1.4 var(--font-sans); }
+.sv-when { border-top: 1px solid var(--border); }
+.sv-when div { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.sv-when dt, .sv-sum-label { color: var(--foreground-muted); }
+.sv-when dd { margin: 0; font-weight: 600; }
+.sv-sum-lines { display: grid; gap: 0.2rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+.sv-sum-lines li { display: flex; justify-content: space-between; gap: 1rem; }
+.sv-sum-lines li span { font-weight: 600; text-align: right; }
+.sv-sum-total { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.15rem 1rem; }
+.sv-sum-total b { text-align: right; }
+.sv-sum-price { font: 600 1.35rem/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--accent); }
+.sv-sum-note { font-size: 0.82rem; color: var(--foreground-muted); }
+
+/* the frequent questions */
+.sv-faq { padding: 0; overflow: hidden; }
+.sv-faq details + details { border-top: 1px solid var(--border); }
+.sv-faq summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.95rem 1.1rem;
+  font: 500 0.95rem/1.4 var(--font-mono);
+}
+.sv-faq summary::-webkit-details-marker { display: none; }
+.sv-faq summary svg { flex: none; transition: transform 200ms ease; }
+.sv-faq details[open] summary svg { transform: rotate(180deg); }
+.sv-faq summary:hover { background: var(--surface-hover); }
+.sv-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sv-faq details p { padding: 0 1.1rem 1.1rem; max-width: 52rem; font-size: 0.95rem; line-height: 1.6; }

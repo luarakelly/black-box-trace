@@ -594,6 +594,18 @@ code {
 .project-foot { border-top: 1px solid var(--border); }
 /* the title opens the details and covers the card; the footer's links stay above it */
 .project-card { position: relative; }
+/* a freelance case (services/CaseCard): the home page's showcase and the services page's examples */
+.case-card { display: flex; flex-direction: column; }
+.case-preview { display: grid; place-items: center; background: #ddd3bb; color: #23664e; }
+.case-preview img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.case-body { padding: 1rem 1.1rem 0.9rem; display: grid; gap: 0.55rem; }
+.case-body h3 { font: 600 1.15rem/1.2 var(--font-display); letter-spacing: -0.02em; }
+.case-body p { font-size: 0.9rem; line-height: 1.6; color: var(--foreground-muted); }
+.case-foot { margin-top: auto; padding: 0.85rem 1.1rem 1.1rem; border-top: 1px solid var(--border); display: grid; justify-items: start; gap: 0.8rem; }
+.case-preview-link { display: inline-flex; align-items: center; gap: 0.3rem; font: 500 0.85rem var(--font-mono); color: var(--accent); }
+.case-preview-link:hover { text-decoration: underline; }
+.case-status { font: 500 0.85rem var(--font-mono); color: var(--foreground-muted); }
+.case-cta { min-height: 2.3rem; padding-inline: 0.85rem; border-radius: 0.3rem; font: 600 0.82rem var(--font-sans); text-decoration: none; }
 /* project cards are paper in both themes, as in the light one: the same colours as its panels */
 .project-card {
   --background: #f6f2e8; --surface: #f6f2e8; --surface-solid: #fffdf7; --surface-hover: #ebe5d6;
