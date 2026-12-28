@@ -46,6 +46,26 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
   ) : (
     project.title
   );
+  const links = (
+    <Stack direction="row" align="center" gap="1" className="project-links">
+      {project.live && (
+        <Button as="a" href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
+          <SquareArrowOutUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
+        </Button>
+      )}
+      {project.github && (
+        <Button as="a" href={project.github} {...external} className="icon-action" aria-label={`${project.title}: GitHub repository`} title="GitHub repository">
+          <GithubIcon size={20} />
+        </Button>
+      )}
+    </Stack>
+  );
+  const related = project.relatedHref && (
+    <Button as="a" href={project.relatedHref} className="arrow-link text-sm">
+      Related articles <ArrowRight size={14} aria-hidden="true" />
+      <span className="sr-only">: {project.title}</span>
+    </Button>
+  );
   return (
     <Card className="project-card h-full">
       {/* the hook it hangs from on the pegboard */}
@@ -88,24 +108,8 @@ export function ProjectCard({ project }: { project: ProjectCardInfo }) {
         </List>
       </Stack>
       <Stack direction="row" align="center" justify="space-between" gap="3" className="project-foot px-3 py-2">
-        <Stack direction="row" align="center" gap="1" className="project-links">
-          {project.live && (
-            <Button as="a" href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
-              <SquareArrowOutUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
-            </Button>
-          )}
-          {project.github && (
-            <Button as="a" href={project.github} {...external} className="icon-action" aria-label={`${project.title}: GitHub repository`} title="GitHub repository">
-              <GithubIcon size={20} />
-            </Button>
-          )}
-        </Stack>
-        {project.relatedHref && (
-          <Button as="a" href={project.relatedHref} className="arrow-link text-sm">
-            Related articles <ArrowRight size={14} aria-hidden="true" />
-            <span className="sr-only">: {project.title}</span>
-          </Button>
-        )}
+        {links}
+        {related}
       </Stack>
     </Card>
   );

@@ -13,6 +13,8 @@ export type PostSummary = {
   readTime: number;
   /** the project it belongs to (a projects slug), if any */
   project?: string;
+  /** its number in a series of articles, if it is in one */
+  part?: number;
 };
 
 /** Published (non-draft) posts, newest first. */
@@ -34,6 +36,7 @@ export function toPostSummary(post: CollectionEntry<"blog">): PostSummary {
     tags: post.data.tags,
     readTime: readingTime(post.body),
     project: post.data.project,
+    part: post.data.part,
   };
 }
 

@@ -84,7 +84,7 @@ export default function ContactForm() {
       </FormField>
       <Input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <Stack direction="row" wrap="wrap" align="center" gap="4" className="contact-foot">
-        <Button type="submit" className="btn-accent font-mono px-5 rounded-md contact-send" disabled={sending}>
+        <Button type="submit" className="btn-cta px-5 rounded-md contact-send" disabled={sending}>
           {sending ? "Sending…" : "Send message"}
         </Button>
         {/* one live region for every state, so each new message is announced */}

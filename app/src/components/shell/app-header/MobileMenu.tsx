@@ -9,14 +9,9 @@ type Props = {
     href: string;
     label: string;
   }[];
-
-  githubUrl: string;
 };
 
-export function MobileMenu({
-  navLinks,
-  githubUrl,
-}: Props) {
+export function MobileMenu({ navLinks }: Props) {
   return (
     <Dropdown
       align="right"
@@ -34,10 +29,7 @@ export function MobileMenu({
           style={{ background: "var(--background)" }}
         >
           {/* "mobile": these controls are hidden from the header below md, so show them here */}
-          <HeaderControls
-            githubUrl={githubUrl}
-            variant="mobile"
-          />
+          <HeaderControls variant="mobile" />
 
           <Navigation direction="column" align="flex-start">
             {navLinks.map((link) => (

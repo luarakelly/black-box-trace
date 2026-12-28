@@ -67,10 +67,10 @@ export function AppHeader({ currentPath }: Props) {
       {/* RIGHT / ACTIONS */}
       <Stack direction="row" align="center" className="gap-2 shrink-0">
         <div className="hide md:show-flex">
-          <HeaderControls githubUrl={SITE.github} />
+          <HeaderControls />
         </div>
 
-        <MobileMenu navLinks={navLinks} githubUrl={SITE.github} />
+        <MobileMenu navLinks={navLinks} />
       </Stack>
     </Header>
   );

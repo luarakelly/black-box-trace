@@ -10,10 +10,11 @@ export type Case = {
   id: string;
   name: string;
   text: string;
-  /** a picture of the work, or an icon name when there is none yet */
+  /** a picture of the work, 2:1, and the colour of its background: the card fills the room around it with that colour
+   * when the picture is made shorter to fit the screen; a case not ready to show has none, and shows an empty frame */
   image?: string;
   alt?: string;
-  icon?: "gem" | "sparkles";
+  bg?: string;
   /** where Preview goes (opens in a new tab) */
   preview?: string;
   /** said instead of Preview while there is nothing to see */
@@ -27,8 +28,9 @@ export const CASES: Record<string, Case> = {
     id: "garage",
     name: "Valkeakosken Autohuolto",
     text: "A proposal to help the garage get more customers with online booking added in one tap, and save time on phone calls.",
-    image: "/projects/autohuolto.webp",
-    alt: "The garage's website, with the building behind the headline",
+    image: "/projects/autohuolto-device.webp",
+    alt: "The garage's website on a tablet, with the building behind the headline",
+    bg: "#dfe2e0",
     preview: "/desk/sites/garage.html",
     cta: "Make booking simple for your clients",
   },
@@ -36,16 +38,11 @@ export const CASES: Record<string, Case> = {
     id: "wedding",
     name: "J&S Häät",
     text: "Made to save time before the wedding: guests find what they need on one website, instead of asking.",
-    icon: "gem",
+    image: "/projects/jshaat.svg",
+    alt: "A drawing of a bride and groom holding hands between two laurel branches",
+    bg: "#f3ecdd",
     status: "In progress",
     cta: "Give your guests all the answers",
-  },
-  next: {
-    id: "next",
-    name: "Next project",
-    text: "This space is saved for my next project. I will share it here when it is ready.",
-    icon: "sparkles",
-    status: "Coming soon",
   },
   sushi: {
     id: "sushi",
@@ -64,6 +61,13 @@ export const CASES: Record<string, Case> = {
     alt: "The scanned boiler room in Twinora",
     preview: "https://twinora-lab.onrender.com/facilities/valmet/areas",
     cta: "Put your company's information in one place",
+  },
+  next: {
+    id: "next",
+    name: "Next project",
+    text: "This place on the wall is kept for the next client's work. It could be yours.",
+    status: "Not available yet",
+    cta: "Start your project",
   },
 };
 

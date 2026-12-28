@@ -4,7 +4,6 @@ import { Download, Moon, Sun } from "lucide-react";
 import { Button, Stack } from "@luarakelly/intrinsic-ui";
 
 import { SITE } from "../../../lib/site";
-import { GithubIcon, LinkedinIcon } from "../icons";
 
 /**
  * "desktop": controls appear from the md/lg breakpoints up (inline header).
@@ -97,55 +96,10 @@ export function LangToggle({ variant = "desktop" }: { variant?: Variant }) {
 }
 
 //
-// SOCIAL LINKS
-//
-export function GithubLink({
-  href,
-  variant = "desktop",
-}: {
-  href: string;
-  variant?: Variant;
-}) {
-  return (
-    <Button
-      as="a"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${visibility(variant, "hide lg:show-flex")} rounded-md text-muted icon-link`}
-      aria-label="GitHub"
-    >
-      <GithubIcon />
-    </Button>
-  );
-}
-
-export function LinkedinLink({ variant = "desktop" }: { variant?: Variant }) {
-  return (
-    <Button
-      as="a"
-      href={SITE.linkedin}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${visibility(variant, "hide lg:show-flex")} rounded-md text-muted icon-link`}
-      aria-label="LinkedIn"
-    >
-      <LinkedinIcon />
-    </Button>
-  );
-}
-
-//
 // CONTROLS COMPOSITION
 //
 
-export function HeaderControls({
-  githubUrl,
-  variant = "desktop",
-}: {
-  githubUrl: string;
-  variant?: Variant;
-}) {
+export function HeaderControls({ variant = "desktop" }: { variant?: Variant }) {
   return (
     <Stack
       direction="row"
@@ -154,11 +108,6 @@ export function HeaderControls({
       <LangToggle variant={variant} />
 
       <ThemeToggle variant={variant} />
-
-      <GithubLink href={githubUrl} variant={variant} />
-
-      <LinkedinLink variant={variant} />
-
 
       <Button
         as="a"
