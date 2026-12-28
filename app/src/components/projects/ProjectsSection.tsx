@@ -1,46 +1,59 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Collection, Empty, Modal, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
+import { Modal } from "@luarakelly/intrinsic-ui";
+import { ArrowRight, Code2, SquareArrowOutUpRight } from "lucide-react";
 
-import { Sidebar } from "../shell/sidebar/Sidebar";
+import { HeroStack } from "../shell/hero-stack/HeroStack";
+import { ListingBar, ListingEmpty, ListingHead } from "../shell/listing-bar/ListingBar";
+import { GithubIcon } from "../shell/icons";
 import { ProjectCard, toCardInfo, type ProjectCardData } from "./ProjectsCard";
 import { PROJECT_DETAILS_TITLE_ID, ProjectDetails } from "./ProjectDetails";
 import { isInProgress } from "../../lib/content-utils";
 
 type Project = ProjectCardData;
 
-type Props = {
-  projects: Project[];
-};
+/** how many projects the hero's pile holds: the featured ones first */
+const HERO_MAX = 6;
 
-const PROJECTS_PER_PAGE = 4;
-
-/** the status chips; "All" clears the status filter */
 const STATUS_OPTIONS = [
-  { label: "In Progress", value: "in-progress" },
+  { label: "In progress", value: "in-progress" },
   { label: "Shipped", value: "shipped" },
-] as const;
+];
+const statusGroup = (p: Project) => (p.status === "completed" ? "shipped" : isInProgress(p.status) ? "in-progress" : "other");
 
-export function ProjectsSection({ projects }: Props) {
-  // "In Progress" covers both "active" and "in-progress"; "Shipped" is a completed project
-  const withGroup = useMemo(
-    () =>
-      projects.map((p) => ({
-        ...p,
-        statusGroup: p.status === "completed" ? "shipped" : isInProgress(p.status) ? "in-progress" : "other",
-      })),
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/**
+ * The projects page: a pile of project cards on the pegboard, then a bar to search them and filter them by status
+ * and technology, and the list. With no search or filter the list shows the projects that aren't on the pile; with
+ * one it shows every project that matches, those on the pile too. A project's details open in a modal.
+ */
+export function ProjectsSection({ projects }: { projects: Project[] }) {
+  const hero = useMemo(() => [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].slice(0, HERO_MAX), [projects]);
+
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [tech, setTech] = useState("");
+  const techOptions = useMemo(
+    () => [...new Set(projects.flatMap((p) => p.stack))].sort((a, b) => a.localeCompare(b)).map((t) => ({ value: t, label: t })),
     [projects],
   );
-
-  // status (one at a time), then search, then tech (a project needs every chosen one), then pages;
-  // any change goes back to page 1
-  const list = useHookCollection(withGroup, {
-    status: step.filter({ key: "statusGroup", multiple: false }),
-    search: step.search({ keys: ["title", "description", "stack"] }),
-    tech: step.filter({ key: "stack", mode: "and" }),
-    page: step.paginate({ perPage: PROJECTS_PER_PAGE }),
-  });
-  const { status, search, tech, page } = list;
+  const filtering = query.trim() !== "" || status !== "" || tech !== "";
+  const shown = useMemo(() => {
+    if (!filtering) return projects.filter((p) => !hero.includes(p));
+    const q = query.trim().toLowerCase();
+    return projects.filter(
+      (p) =>
+        (!status || statusGroup(p) === status) &&
+        (!tech || p.stack.includes(tech)) &&
+        (!q || [p.title, p.description, ...p.stack].some((s) => s.toLowerCase().includes(q))),
+    );
+  }, [projects, hero, filtering, query, status, tech]);
+  const reset = () => {
+    setQuery("");
+    setStatus("");
+    setTech("");
+  };
 
   // the open project's details, in a modal; kept in the URL (?project=<slug>) so a link can open it
   // (the home page's cards, an article's related project) and Back or a shared link shows the same thing
@@ -76,85 +89,87 @@ export function ProjectsSection({ projects }: Props) {
   }, [openSlug]);
 
   return (
-    // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
-    <div className="listing-layout">
-      <Section
-        columns="var(--layout-cols)"
-        gap="7"
-        className="listing-columns"
-      >
-        <Text as="h2" className="sr-only">Projects</Text>
+    <>
+      <HeroStack
+        variant="project"
+        label="My projects"
+        legend
+        legendTitle="Featured Projects"
+        items={hero.map((p) => ({ id: p.slug, label: p.title }))}
+        intro={
+          <h1 className="ph-title">
+            Projects &amp; Experiments<span className="ph-dot">.</span>
+          </h1>
+        }
+        renderCard={(i) => {
+          const p = hero[i];
+          return (
+            <article className="hs-project">
+              <span className="hs-pin" aria-hidden="true" />
+              {p.cover ? (
+                <img src={p.cover} alt="" width={960} height={480} loading={i === 0 ? "eager" : "lazy"} />
+              ) : (
+                <span className="hs-noimg" aria-hidden="true"><Code2 size={40} strokeWidth={1.25} /></span>
+              )}
+              <h2>{p.title}</h2>
+              <p>{p.description}</p>
+              {p.stack.length > 0 && (
+                <ul className="hs-chips" aria-label="Technologies">
+                  {p.stack.slice(0, 4).map((t) => <li key={t}>{t}</li>)}
+                </ul>
+              )}
+              <div className="hs-foot">
+                <button type="button" className="hs-link" onClick={() => open(p.slug)} aria-haspopup="dialog">
+                  See the project <ArrowRight size={16} aria-hidden="true" />
+                  <span className="sr-only">: {p.title}</span>
+                </button>
+                <span className="hs-icons">
+                  {p.demo && (
+                    <a href={p.demo} {...external} aria-label={`${p.title}: live project`} title="Live project">
+                      <SquareArrowOutUpRight aria-hidden="true" />
+                    </a>
+                  )}
+                  {p.github && (
+                    <a href={p.github} {...external} aria-label={`${p.title}: GitHub repository`} title="GitHub repository">
+                      <GithubIcon size={18} />
+                    </a>
+                  )}
+                </span>
+              </div>
+            </article>
+          );
+        }}
+      />
 
-        {/* on paper, as on the blog: the labels on tape, the chips as paper tiles */}
-        <Sidebar
-          paper
-          totalCount={list.count}
-          countLabel="project"
-          search={{
-            value: search.query,
-            onChange: search.setQuery,
-            placeholder: "Search...",
-            label: "Search projects",
-          }}
-          allTags={tech.options}
-          activeTags={tech.active}
-          tagsLabel="Tech & tools"
-          onTagToggle={tech.toggle}
-          onClearTags={tech.hasActive ? tech.clear : undefined}
-          extraActiveFilters={status.active.length}
-        >
-          {/* STATUS: added to the sidebar as its children */}
-          <Stack gap="2">
-            <Text className="tape text-xs">Status</Text>
-
-            <Stack direction="row" wrap="wrap" gap="2">
-              {[{ label: "All", value: null }, ...STATUS_OPTIONS].map(({ label, value }) => {
-                const pressed = value === null ? !status.hasActive : status.isActive(value);
-                return (
-                  <Button
-                    key={label}
-                    onClick={() => (value === null ? status.clear() : status.set([value]))}
-                    aria-pressed={pressed}
-                    className={[
-                      "filter-chip text-sm border rounded-md",
-                      pressed ? "text-accent border-accent" : "text-muted",
-                    ].join(" ")}
-                  >
-                    {label}
-                  </Button>
-                );
-              })}
-            </Stack>
-          </Stack>
-        </Sidebar>
-
-        <Stack gap="4">
-          {page.results.length > 0 ? (
-            <Collection className="projects-grid">
-              {page.results.map((project) => (
-                <ProjectCard key={project.slug} project={project} onOpen={() => open(project.slug)} onPlay={() => open(project.slug, true)} />
-              ))}
-            </Collection>
+      <div className="home-body">
+        <section className="page-shell listing" aria-labelledby="projects-list">
+          <ListingBar
+            search={{ value: query, onChange: setQuery, label: "Search projects" }}
+            selects={[
+              { label: "Status", allLabel: "Any status", value: status, options: STATUS_OPTIONS, onChange: setStatus },
+              { label: "Technology", allLabel: "All tech", value: tech, options: techOptions, onChange: setTech },
+            ]}
+          />
+          {filtering || shown.length > 0 ? (
+            <ListingHead id="projects-list" title={filtering ? "Found" : "More projects"} count={shown.length} noun="project" />
           ) : (
-            <Empty role="status" className="font-mono text-sm px-6 py-6">
-              No projects match your filters.
-            </Empty>
+            <h2 id="projects-list" className="sr-only">More projects</h2>
           )}
-
-          {page.totalPages > 1 && (
-            <Pagination
-              currentPage={page.page}
-              hasPrevious={page.hasPrevious}
-              hasNext={page.hasNext}
-              onPrevious={page.goPrevious}
-              onNext={page.goNext}
-              previousLabel="← Previous"
-              nextLabel="Next →"
-              currentLabel={`${page.page} / ${page.totalPages}`}
-            />
+          {shown.length > 0 ? (
+            <ul className="home-projects listing-grid">
+              {shown.map((p) => (
+                <li key={p.slug}>
+                  <ProjectCard project={p} onOpen={() => open(p.slug)} onPlay={() => open(p.slug, true)} />
+                </li>
+              ))}
+            </ul>
+          ) : filtering ? (
+            <ListingEmpty onReset={reset} resetLabel="Show all projects" />
+          ) : (
+            <p className="lnote">Every project is on the pile above. Search or filter to list them here.</p>
           )}
-        </Stack>
-      </Section>
+        </section>
+      </div>
 
       <Modal open={!!openProject} onClose={close} aria-labelledby={PROJECT_DETAILS_TITLE_ID} className="project-modal">
         {openProject && (
@@ -167,6 +182,6 @@ export function ProjectsSection({ projects }: Props) {
           />
         )}
       </Modal>
-    </div>
+    </>
   );
 }

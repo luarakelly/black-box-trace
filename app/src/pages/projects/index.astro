@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ProjectsHeader } from "../../components/projects/ProjectsHeader";
 import { ProjectsSection } from "../../components/projects/ProjectsSection";
 import { getProjects, getPublishedPosts } from "../../lib/content";
 
@@ -23,8 +22,8 @@ const projects = (await getProjects()).map((p) => ({
 
 <BaseLayout
   title="Projects"
+  wide
   description="Projects I'm working on, have shipped, or am experimenting with."
 >
-  <ProjectsHeader />
   <ProjectsSection client:load projects={projects} />
 </BaseLayout>
