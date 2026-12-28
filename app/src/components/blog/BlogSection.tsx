@@ -1,167 +1,126 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Button, Dropdown, Empty, List, Pagination, Section, Stack, Text, step, useHookCollection } from "@luarakelly/intrinsic-ui";
-import { Check, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { Sidebar } from "../shell/sidebar/Sidebar";
-import { PostIt } from "../home/PostIt";
-
-type Post = {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  tags: string[];
-  readTime: number;
-  project?: string;
-};
+import type { PostSummary } from "../../lib/content";
+import { formatDate } from "../../lib/content-utils";
+import { JournalCard } from "../home/JournalCard";
+import { HeroStack } from "../shell/hero-stack/HeroStack";
+import { ListingBar, ListingEmpty, ListingHead } from "../shell/listing-bar/ListingBar";
 
 type Props = {
-  posts: Post[];
-  /** projects that have posts: the PROJECT filter's chips */
+  posts: PostSummary[];
+  /** projects that have posts: the project filter's choices */
   projects?: { value: string; label: string }[];
 };
 
-const POSTS_PER_PAGE = 4;
+/** how many of the latest articles the hero's pile holds */
+const HERO_COUNT = 3;
 
+/**
+ * The journal: the latest articles as a pile of torn pages on the pegboard, then a bar to search the articles and
+ * filter them by project and topic, and the list. With no search or filter the list shows the older articles; with
+ * one it shows every article that matches, the latest ones too.
+ * The project filter lives in the URL (?project=<slug>), so a project's "Related articles" link opens the journal
+ * already filtered, and the filtered list can be shared.
+ */
 export function BlogSection({ posts, projects = [] }: Props) {
-  // project (one at a time), then search, then tags (a post needs every chosen tag), then pages;
-  // any change goes back to page 1
-  const list = useHookCollection(posts, {
-    project: step.filter({ key: "project", multiple: false }),
-    search: step.search({ keys: ["title", "description", "tags"] }),
-    tags: step.filter({ key: "tags", mode: "and" }),
-    page: step.paginate({ perPage: POSTS_PER_PAGE }),
-  });
-  const { project, search, tags, page } = list;
+  const hero = posts.slice(0, HERO_COUNT);
 
-  // the project filter lives in the URL (?project=<slug>), so a project's "Related articles" link opens
-  // the blog already filtered, and the filtered list can be shared. Read once on load, then kept in step.
-  const urlRead = useRef(false);
-  const setProject = project.set;
-  useEffect(() => {
-    if (urlRead.current) return; // once: the hook's setter is a new function on every render
-    const slug = new URLSearchParams(window.location.search).get("project");
-    if (slug && projects.some((p) => p.value === slug)) setProject([slug]);
-    urlRead.current = true;
-  }, [projects, setProject]);
-  const activeProject = project.active[0];
-  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
-  const chooseProject = (value: string | null) => {
-    if (value === null) project.clear();
-    else project.set([value]);
-    setProjectMenuOpen(false);
+  const [query, setQuery] = useState("");
+  const [project, setProject] = useState("");
+  const [topic, setTopic] = useState("");
+  const topics = useMemo(
+    () => [...new Set(posts.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b)).map((t) => ({ value: t, label: t })),
+    [posts],
+  );
+  const filtering = query.trim() !== "" || project !== "" || topic !== "";
+  const shown = useMemo(() => {
+    if (!filtering) return posts.slice(HERO_COUNT);
+    const q = query.trim().toLowerCase();
+    return posts.filter(
+      (p) =>
+        (!project || p.project === project) &&
+        (!topic || p.tags.includes(topic)) &&
+        (!q || [p.title, p.description, ...p.tags].some((s) => s.toLowerCase().includes(q))),
+    );
+  }, [posts, filtering, query, project, topic]);
+  const reset = () => {
+    setQuery("");
+    setProject("");
+    setTopic("");
   };
+
+  const urlRead = useRef(false);
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("project");
+    if (slug && projects.some((p) => p.value === slug)) setProject(slug);
+    urlRead.current = true;
+  }, [projects]);
   useEffect(() => {
     if (!urlRead.current) return;
     const url = new URL(window.location.href);
-    if (activeProject) url.searchParams.set("project", activeProject);
+    if (project) url.searchParams.set("project", project);
     else url.searchParams.delete("project");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [activeProject]);
+  }, [project]);
 
   return (
-    // the columns come from global.css (.listing-columns): the filters as wide as the home page's articles
-    <div className="listing-layout">
-      <Section columns="var(--layout-cols)" gap="7" className="listing-columns">
-      <Text as="h2" className="sr-only">Articles</Text>
-
-      {/* on paper, like the notes: the labels on tape, the tags as paper tiles */}
-      <Sidebar
-        paper
-        tagsLabel="Tags"
-        totalCount={list.count}
-        countLabel="article"
-        search={{
-          value: search.query,
-          onChange: search.setQuery,
-          placeholder: "Search articles...",
-          label: "Search articles",
+    <>
+      <HeroStack
+        variant="article"
+        label="The latest articles"
+        legend
+        legendTitle="Latest Articles"
+        items={hero.map((p) => ({ id: p.slug, label: p.title }))}
+        intro={
+          <h1 className="ph-title">
+            Writing &amp; Insights<span className="ph-dot">.</span>
+          </h1>
+        }
+        renderCard={(i) => {
+          const p = hero[i];
+          return (
+            <article className="hs-article">
+              <span className="hs-pin" aria-hidden="true" />
+              <div className="hs-kicker">
+                <span>{p.part ? `Part ${p.part}` : (p.tags[0]?.replaceAll("-", " ") ?? "The Journal")}</span> · <time dateTime={p.date}>{formatDate(p.date)}</time>
+              </div>
+              <h2>{p.title}</h2>
+              <p>{p.description}</p>
+              <div className="hs-foot">
+                <a href={`/blog/${p.slug}`}>
+                  Read the article <ArrowRight size={16} aria-hidden="true" />
+                  <span className="sr-only">: {p.title}</span>
+                </a>
+                <span>{p.readTime} min</span>
+              </div>
+            </article>
+          );
         }}
-        allTags={tags.options}
-        activeTags={tags.active}
-        onTagToggle={tags.toggle}
-        onClearTags={tags.hasActive ? tags.clear : undefined}
-        extraActiveFilters={project.active.length}
-      >
-        {/* PROJECT: added to the sidebar as its children; one button that opens the list of projects */}
-        {projects.length > 0 && (
-          <Stack gap="2">
-            <Text id="project-filter-label" className="tape text-xs">Project</Text>
-            <Dropdown
-              open={projectMenuOpen}
-              onOpenChange={setProjectMenuOpen}
-              className="project-filter"
-              contentClassName="project-filter-menu"
-              trigger={
-                <Button
-                  aria-haspopup="menu"
-                  aria-expanded={projectMenuOpen}
-                  aria-labelledby="project-filter-label project-filter-value"
-                  className={[
-                    "filter-chip project-filter-button text-sm border rounded-md gap-2",
-                    project.hasActive ? "text-accent border-accent" : "text-muted",
-                  ].join(" ")}
-                >
-                  <span id="project-filter-value">
-                    {projects.find((p) => p.value === activeProject)?.label ?? "All projects"}
-                  </span>
-                  <ChevronDown size={16} aria-hidden="true" className="filters-chevron" />
-                </Button>
-              }
-              content={
-                <Stack gap="1" className="project-filter-list border rounded-md p-1">
-                  {[{ label: "All projects", value: null }, ...projects].map(({ label, value }) => {
-                    const checked = value === null ? !project.hasActive : project.isActive(value);
-                    return (
-                      <Button
-                        key={label}
-                        role="menuitemradio"
-                        aria-checked={checked}
-                        onClick={() => chooseProject(value)}
-                        className={["project-filter-option text-sm gap-2", checked ? "text-accent" : ""].join(" ")}
-                      >
-                        <Check size={14} aria-hidden="true" style={{ visibility: checked ? "visible" : "hidden" }} />
-                        {label}
-                      </Button>
-                    );
-                  })}
-                </Stack>
-              }
-            />
-          </Stack>
-        )}
-      </Sidebar>
+      />
 
-      <Stack gap="4">
-        {page.results.length > 0 ? (
-          // each article on a sticky note, as on the home page, with its description and tags
-          <List gap="4" className="postits blog-notes">
-            {page.results.map((post) => (
-              <PostIt key={post.slug} post={post} details />
-            ))}
-          </List>
-        ) : (
-          <Empty role="status" className="font-mono text-sm px-6 py-6">
-            No posts match your filters.
-          </Empty>
-        )}
-
-        {page.totalPages > 1 && (
-          <Pagination
-            className="pager"
-            currentPage={page.page}
-            hasPrevious={page.hasPrevious}
-            hasNext={page.hasNext}
-            onPrevious={page.goPrevious}
-            onNext={page.goNext}
-            previousLabel="← Previous"
-            nextLabel="Next →"
-            currentLabel={`${page.page} / ${page.totalPages}`}
+      <div className="home-body">
+        <section className="page-shell listing" aria-labelledby="articles-list">
+          <ListingBar
+            search={{ value: query, onChange: setQuery, label: "Search articles" }}
+            selects={[
+              ...(projects.length > 0 ? [{ label: "Project", allLabel: "All projects", value: project, options: projects, onChange: setProject }] : []),
+              { label: "Topic", allLabel: "All topics", value: topic, options: topics, onChange: setTopic },
+            ]}
           />
-        )}
-      </Stack>
-    </Section>
-    </div>
+          <ListingHead id="articles-list" title={filtering ? "Found" : "More articles"} count={shown.length} noun="article" />
+          {shown.length > 0 ? (
+            <ul className="jcards listing-grid">
+              {shown.map((post) => (
+                <JournalCard key={post.slug} post={post} details />
+              ))}
+            </ul>
+          ) : filtering ? (
+            <ListingEmpty onReset={reset} resetLabel="Show all articles" />
+          ) : null}
+        </section>
+      </div>
+    </>
   );
 }

@@ -41,3 +41,11 @@ body:has(.site-header:not([data-hidden="true"])) .lbar { top: var(--header-h, 4r
 
 /* the cards in a list are white paper, as on the home page */
 .listing .project-card.project-card { background: #fffdf8; }
+
+/* the journal's list: the torn pages with their description */
+.jcard-text {
+  margin-top: 0.7rem; color: #4e4a40; font: 450 0.97rem/1.55 var(--font-sans);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+}
+.jcards.listing-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.journal-install { padding-top: 0.5rem; }

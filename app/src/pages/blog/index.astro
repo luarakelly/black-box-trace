@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-import { BlogHeader } from "../../components/blog/BlogHeader";
 import { BlogSection } from "../../components/blog/BlogSection";
 import { InstallBanner } from "../../components/home/InstallBanner";
 import { getProjectsWithPosts, getPublishedPosts, toPostSummary } from "../../lib/content";
@@ -12,10 +11,10 @@ const projects = await getProjectsWithPosts();
 
 <BaseLayout
   title="Journal"
+  wide
   description="Engineering notes from my workstation: building systems, full-stack architecture and tools."
 >
-  <BlogHeader />
   <BlogSection client:load posts={posts} projects={projects} />
   <!-- take the journal along: install the site as an app -->
-  <div class="journal-install"><InstallBanner client:visible /></div>
+  <div class="home-body"><div class="page-shell journal-install"><InstallBanner client:visible /></div></div>
 </BaseLayout>
