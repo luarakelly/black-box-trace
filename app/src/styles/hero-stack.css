@@ -153,3 +153,4 @@
 .ph-article .ph-pile, .ph-project .ph-pile { margin-top: 10px; }
 /* the torn edge clips the page, so its shadow is drawn around the card holding it */
 .ph-article .ph-card { filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.28)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2)); }
+.ph-card:not([data-depth="0"]) .hs-pin { visibility: hidden; }
