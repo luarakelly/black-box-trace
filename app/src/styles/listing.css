@@ -28,14 +28,16 @@ body:has(.site-header:not([data-hidden="true"])) .lbar { top: var(--header-h, 4r
 .lhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: clamp(1.6rem, 3vw, 2.2rem) 0 1.6rem; }
 .lhead h2 { margin: 0; font: 500 clamp(1.6rem, 1.2rem + 1vw, 2.1rem)/1.12 var(--font-display); letter-spacing: -0.035em; }
 .lpill { padding: 0.25rem 0.7rem; border: 1px solid #d9d1bf; border-radius: 3px; background: #fffdf8; color: #1f1c17; font: 500 0.85rem/1.4 var(--font-sans); white-space: nowrap; }
-.lempty, .lnote { margin: 1.6rem 0 0; font: 450 1rem/1.5 var(--font-sans); }
+.lempty { margin: 1.6rem 0 0; font: 450 1rem/1.5 var(--font-sans); }
 .lempty button {
   margin-left: 0.4rem; padding: 0.3rem 0.7rem; border: 1px solid #d9d1bf; border-radius: 3px; background: #fffdf8; color: #1f1c17;
   font: 600 0.9rem var(--font-sans); cursor: pointer;
 }
 .lempty button:focus-visible { outline: 2px solid #23664e; outline-offset: 2px; }
-.lnote { color: var(--foreground-muted); }
 .listing-grid.listing-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); padding-top: 0.6rem; row-gap: 2.6rem; }
 
 /* a project with no picture on the hero's pile */
 .hs-noimg { display: grid; place-items: center; aspect-ratio: 2 / 1.05; background: #eef0e8; color: #5c6b62; }
+
+/* the cards in a list are white paper, as on the home page */
+.listing .project-card.project-card { background: #fffdf8; }

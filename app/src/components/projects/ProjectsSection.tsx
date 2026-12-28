@@ -12,8 +12,6 @@ import { isInProgress } from "../../lib/content-utils";
 
 type Project = ProjectCardData;
 
-/** how many projects the hero's pile holds: the featured ones first */
-const HERO_MAX = 6;
 
 const STATUS_OPTIONS = [
   { label: "In progress", value: "in-progress" },
@@ -24,12 +22,12 @@ const statusGroup = (p: Project) => (p.status === "completed" ? "shipped" : isIn
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /**
- * The projects page: a pile of project cards on the pegboard, then a bar to search them and filter them by status
- * and technology, and the list. With no search or filter the list shows the projects that aren't on the pile; with
+ * The projects page: the featured projects as a pile of cards on the pegboard, then a bar to search them and filter them by status
+ * and technology, and the list. With no search or filter the list shows the other projects ("More projects"); with
  * one it shows every project that matches, those on the pile too. A project's details open in a modal.
  */
 export function ProjectsSection({ projects }: { projects: Project[] }) {
-  const hero = useMemo(() => [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].slice(0, HERO_MAX), [projects]);
+  const hero = useMemo(() => projects.filter((p) => p.featured), [projects]);
 
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -150,11 +148,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
               { label: "Technology", allLabel: "All tech", value: tech, options: techOptions, onChange: setTech },
             ]}
           />
-          {filtering || shown.length > 0 ? (
-            <ListingHead id="projects-list" title={filtering ? "Found" : "More projects"} count={shown.length} noun="project" />
-          ) : (
-            <h2 id="projects-list" className="sr-only">More projects</h2>
-          )}
+          <ListingHead id="projects-list" title={filtering ? "Found" : "More projects"} count={shown.length} noun="project" />
           {shown.length > 0 ? (
             <ul className="home-projects listing-grid">
               {shown.map((p) => (
@@ -165,9 +159,7 @@ export function ProjectsSection({ projects }: { projects: Project[] }) {
             </ul>
           ) : filtering ? (
             <ListingEmpty onReset={reset} resetLabel="Show all projects" />
-          ) : (
-            <p className="lnote">Every project is on the pile above. Search or filter to list them here.</p>
-          )}
+          ) : null}
         </section>
       </div>
 
