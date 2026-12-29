@@ -1,109 +1,53 @@
 ---
+import { Mail } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import RevealOnScroll from "../components/home/RevealOnScroll";
-import { AboutTop } from "../components/about/AboutTop";
-import { ProjectCard, type ProjectCardInfo } from "../components/shell/project-card/ProjectCard";
-import { HACKATHONS, LANGUAGES, PATH, STACK } from "../lib/about";
+import { AboutTop, Built, MyPath, Skills } from "../components/portfolio/About";
+import { ActionBanner } from "../components/shell/ActionBanner";
+import type { ProjectCardInfo } from "../components/shell/project-card/ProjectCard";
 import { getProjects } from "../lib/content";
-import { isInProgress } from "../lib/content-utils";
-import { SITE } from "../lib/site";
-import { ArrowRight, Mail } from "lucide-react";
-import "../styles/about.css";
 
-const projects = await getProjects();
-const built: ProjectCardInfo[] = HACKATHONS.flatMap(({ slug, text }) => {
-  const p = projects.find((x) => x.id === slug);
-  if (!p) return [];
-  return [{
-    title: p.data.title,
-    description: text,
-    openHref: `/projects?project=${slug}`,
-    image: p.data.cover,
-    stack: p.data.stack,
-    live: p.data.demo,
-    github: p.data.github,
-    tag: p.data.event ?? (isInProgress(p.data.status) ? "In progress" : undefined),
-  }];
+// from hackathons, and the tool that came after them: the texts are in the projects' own files
+const BUILT = [
+  { id: "s-money-coach", badge: { label: "Junction 2026", tone: "shipped" } },
+  { id: "twinora-lab", badge: { label: "Since AI 2026", tone: "shipped" } },
+  { id: "groundwork", badge: { label: "In progress", tone: "progress" } },
+] as const;
+const all = await getProjects();
+const projects: ProjectCardInfo[] = BUILT.map(({ id, badge }) => {
+  const { data } = all.find((p) => p.id === id)!;
+  return {
+    title: data.title,
+    value: data.value,
+    context: data.context,
+    result: data.result,
+    openHref: `/projects?project=${id}`,
+    image: data.cover,
+    imageAlt: `${data.title} preview`,
+    stack: data.stack,
+    live: data.demo,
+    github: data.github,
+    badges: [badge],
+  };
 });
 ---
 
-<!-- For recruiters and the curious: who I am beside a pile of photos, what I've built at hackathons, my path in a
-     notebook, my tools and languages, and a way to get in touch. -->
+<!-- For recruiters and anyone curious: who I am, my path, what I work with, and the CV. -->
 <BaseLayout
   title="About me"
   wide
-  description="Luara Silva, software developer in Helsinki: from the lab and the classroom to software. Work, studies, tools and languages."
+  description="Luara Silva, software developer in Helsinki: what I have built, work history, studies, tools, languages and CV."
 >
-  <AboutTop client:load cv={SITE.cv} />
-  <div class="home-body">
-    <div class="page-shell home-sections pf ab">
-      <section class="home-row" aria-labelledby="ab-built">
-        <div class="section-head">
-          <h2 id="ab-built" class="section-heading">What I've built from hackathons</h2>
-          <a href="/projects" class="section-btn">View all projects <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>
-        <ul class="home-projects ab-built">
-          {built.map((p) => <li><ProjectCard project={p} /></li>)}
-        </ul>
-      </section>
-
-      <!-- my path, in a spiral notebook: work on the left, studies on the right, a time line between them -->
-      <section class="ab-notebook" aria-labelledby="ab-path" data-reveal>
-        <span class="ab-rings" aria-hidden="true"></span>
-        <h2 id="ab-path" class="ab-hand-title">My path</h2>
-        <ol class="ab-path">
-          {PATH.map((row) => (
-            <li>
-              <div class="ab-side ab-work">
-                <span class="ab-kind">Work</span>
-                <b>{row.work.what}</b>
-                <span>{row.work.where}</span>
-                {row.work.did && <p>{row.work.did}</p>}
-              </div>
-              <span class="ab-when">{row.when}</span>
-              <div class="ab-side ab-study">
-                <span class="ab-kind">Studies</span>
-                <b>{row.study.what}</b>
-                <span>{row.study.where}</span>
-                {row.study.did && <p>{row.study.did}</p>}
-              </div>
-              <p class="ab-learned">{row.learned}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div class="ab-cards">
-        <section aria-labelledby="ab-tools">
-          <h2 id="ab-tools" class="section-heading">Tech and tools</h2>
-          <div class="ab-card ab-stack" data-reveal>
-            <span class="peg-hook" aria-hidden="true"></span>
-            {STACK.map((g) => (
-              <div>
-                <h3>{g.name}</h3>
-                <p>{g.items}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-        <section aria-labelledby="ab-langs">
-          <h2 id="ab-langs" class="section-heading">Languages I speak</h2>
-          <dl class="ab-card ab-langs" data-reveal>
-            <span class="peg-hook" aria-hidden="true"></span>
-            {LANGUAGES.map((l) => <div><dt>{l.name}</dt><dd>{l.level}</dd></div>)}
-          </dl>
-        </section>
-      </div>
-
-      <aside class="banner ab-banner" aria-labelledby="ab-cta" data-reveal>
-        <span class="banner-icon" aria-hidden="true"><Mail size={26} strokeWidth={1.5} /></span>
-        <div class="banner-copy">
-          <h2 id="ab-cta" class="banner-title">Want to work together?</h2>
-          <p>Tell me about the job or the project. I answer by email.</p>
-        </div>
-        <a class="btn-cta banner-btn" href="/#contact">Let's connect <ArrowRight size={18} aria-hidden="true" /></a>
-      </aside>
-    </div>
+  <AboutTop client:load />
+  <div class="page-shell home-sections pf">
+    <Built projects={projects} />
+    <MyPath />
+    <Skills />
+    <ActionBanner icon={Mail} title="Want to work together?" text="Tell me about the job or the project. I answer by email." href="/#contact" action="Let's connect" />
   </div>
-  <RevealOnScroll client:idle selector=".ab :is(.section-heading, .section-btn, .project-card, [data-reveal])" />
 </BaseLayout>
+
+<script>
+  import { openNotebook } from "../motion/notebook";
+
+  openNotebook();
+</script>
