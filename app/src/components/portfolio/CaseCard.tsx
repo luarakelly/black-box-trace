@@ -33,8 +33,8 @@ const wedding: Case = {
 const money: Case = {
   name: "S-Money Coach",
   helps: "Made with a team for S-Pankki's challenge: customers ask about their own money in a chat, and get an answer with real numbers.",
-  image: "/projects/money-coach.svg",
-  alt: "",
+  image: "/projects/s-money.webp",
+  alt: "The S-Money Coach app on two phones: the bonus on the home screen, and the coach asking what you would like to do",
   status: "Hackathon project",
   href: "/projects?project=s-money-coach",
   action: "Add a chat assistant to your app",
