@@ -23,7 +23,7 @@ const autohuolto: Case = {
 const wedding: Case = {
   name: "J&S Häät",
   helps: "Made to save time before the wedding: guests find what they need on one website, instead of asking.",
-  status: "In progress",
+  status: "In planning",
   action: "Give your guests all the answers",
   pick: "basic",
   image: "/projects/haat.svg",
