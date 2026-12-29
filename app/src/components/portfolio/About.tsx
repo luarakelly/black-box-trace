@@ -22,7 +22,7 @@ const PATH = [
   },
   {
     when: "2024",
-    work: { what: "Software Developer Intern", where: "Codemenders Oy, Espoo", text: "Helped several teams reuse the same UI instead of building it again. In a team of three developers, built a frontend SDK that turned code for one website into shared components for different websites, platforms and markets. Worked with JavaScript, REST APIs and unit testing." },
+    work: { what: "Software Developer Intern", where: "Codemenders Oy, Espoo", text: "Helped three teams, in Finland, India and the UK, reuse the same UI instead of building it again. In a team of three developers, built a frontend SDK that turned code for one website into shared components for different websites, platforms and markets. Worked with JavaScript, REST APIs and unit testing." },
     study: { what: "Vocational Qualification in ICT, Software Development", where: "Omnia" },
     gave: "Here I learned to read old code before I change it.",
   },
