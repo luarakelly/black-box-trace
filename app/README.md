@@ -55,11 +55,16 @@ The home page opens on my desk in 3D: a page of its own, `src/pages/desk.astro` 
 frame. Its code is in `src/components/desk/`, built with the rest of the site (three.js is loaded only there,
 after its loading screen is up):
 
-- `config.js`: the settings and texts: the freelancing plans and prices, the floppy drives, the computer's
-  apps, the song, the care fee period. `CFG.ready` lists the finished freelance projects; to finish another,
-  put its page in `public/desk/sites/<id>.html` and add its id there. Until then its card says "Coming soon".
+- `config.js`: the settings and texts: the groups of projects in the box, the computer's apps, the song. `SHELVES` holds
+  the groups (freelancing showcase, hackathon builds, featured projects) with three drives each, and the arrow on the box
+  goes from one to the next. A drive opens a page of this site (`page`), a sample site in `public/desk/sites/<id>.html`,
+  or a short note when the project is not ready to show (`text`).
 - `desk-scene.js`: the scene; `desk-hud.js`: everything laid over it (music, computer, phone, quick tour);
   `games.js`, `sound.js`, `cv.js`, `loader.js`: the games, the generated sounds, the CV, the loading screen.
+- The services poster has no prices: its tags (`TAGS` in `src/lib/plans.ts`) are pressed, and the starting price is added
+  up with the same rules as on the services page.
+- The notebook shows the same path as the about page (`src/lib/path.ts`). Its map (`map.webp`) is made from NASA's Blue
+  Marble and Natural Earth, both in the public domain.
 - The textures are in `src/assets/desk/`. The workshop light (`workshop.exr`) is a CC0 HDRI from Poly Haven,
   by way of `@pmndrs/assets`.
 - The phone writes down what is said (the browser's speech-to-text) and emails the words with the contact
