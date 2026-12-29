@@ -81,3 +81,6 @@
 @keyframes unfold { 0%, 46% { clip-path: inset(0 -6px 50%); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); } 74%, 100% { clip-path: inset(0 -6px 0); } }
 @keyframes shade { 0%, 46% { opacity: 1; transform: scaleY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); } 74%, 100% { opacity: 0; transform: none; } }
 @keyframes clip-on { 0%, 70% { opacity: 0; translate: 0 -46px; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1); } 75% { opacity: 1; } 88% { translate: 0 4px; } 95%, 100% { translate: 0; } }
+
+/* Finnish words are long: they break at the edge of the narrow columns instead of widening the paper */
+:lang(fi) :is(.news-text, .news-title, .news-line) { overflow-wrap: anywhere; hyphens: auto; }

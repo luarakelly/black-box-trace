@@ -230,3 +230,8 @@
 @media (max-width: 64rem) {
   .article-aside { position: static; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
 }
+
+/* Finnish words are long: on a phone they break instead of widening the article */
+:lang(fi) .article-body { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+:lang(fi) :is(.article-h1, .article-body :is(h2, h3, p, li, .ab-layer-title, .ab-side-title)) { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 64rem) { :lang(fi) .article-body table { display: block; overflow-x: auto; } }
