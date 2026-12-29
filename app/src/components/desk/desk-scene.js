@@ -23,6 +23,7 @@ import jKnit from '../../assets/desk/knit.jpg?url';
 import jSuede from '../../assets/desk/suede.jpg?url';
 import jScuff from '../../assets/desk/scuff.jpg?url';
 import WP from '../../assets/desk/wp.jpg?url';
+import { tr } from '../../lib/i18n';
 import { PATH } from '../../lib/path';
 import { SITE } from '../../lib/site';
 
@@ -130,28 +131,30 @@ function page(n, draw, o = {}) { return tex(1000, 1340, (x, w, h) => {
 }); }
 const RINGS = 14, ringAt = i => (i + .75) / (RINGS + .5);
 /* a page of My path, like on the About page: the time on the line, what it taught me on a yellow note, then the work and the studies */
-const pathPage = (n, {when, work, study, gave}, title) => page(n, (x, w, h, k) => {
+const said = s => ({what: tr(s.what), where: tr(s.where), text: s.text && tr(s.text)});
+const pathPage = (n, step, title) => page(n, (x, w, h, k) => {
+  const when = tr(step.when), gave = tr(step.gave), work = said(step.work), study = said(step.study);
   const X = n % 2 ? 128 : 78, W0 = 800, row = i => 34 + 58 * i - 14, GR = '#124a31'; if (title) k.t(title, X - 4, row(1) + 34, 124, INK, -.02);
   k.l(5, '#124a3173', 0, row(3) - 14, w, row(3) - 14); x.font = `600 40px ${MONO}`; const tw = x.measureText(when).width; x.fillStyle = GR; x.beginPath(); x.roundRect(X, row(3) - 44, tw + 48, 60, 7); x.fill(); x.fillStyle = '#f4c21f'; x.fillText(when, X + 24, row(3));
   { x.font = '700 62px Caveat,cursive'; const q = x.measureText(gave).width, z = Math.min(62, 62 * (W0 - 50) / q), nw = q * z / 62 + 56; x.save(); x.translate(X, row(4) + 2); x.rotate(-.014); x.shadowColor = '#46381e59'; x.shadowBlur = 9; x.shadowOffsetY = 5; x.fillStyle = '#f0db82'; x.fillRect(0, 0, nw, 88); x.shadowColor = '#0000'; x.fillStyle = '#17251f'; x.font = `700 ${z}px Caveat,cursive`; x.fillText(gave, 28, 62); x.restore(); }
-  let i = 7; for (const [kind, s] of [['WORK', work], ['STUDIES', study]]) {
+  let i = 7; for (const [kind, s] of [[tr('Work').toUpperCase(), work], [tr('Studies').toUpperCase(), study]]) {
     x.fillStyle = '#1c5842'; x.font = `500 34px ${MONO}`; x.fillText(kind, X, row(i++)); x.fillStyle = INK; x.font = '700 74px Caveat,cursive'; i += Math.round((wrap(x, s.what, X, row(i), W0, 58) - row(i)) / 58);
-    x.fillStyle = '#4d5650'; x.font = `450 36px ${SANS}`; x.fillText(s.where, X, row(i++)); if (s.text) { x.fillStyle = INK; x.font = `450 37px ${SANS}`; i += Math.round((wrap(x, s.text, X, row(i), W0, 58) - row(i)) / 58); } i++; }
+    x.fillStyle = '#4d5650'; let z = 36; do x.font = `450 ${z--}px ${SANS}`; while (x.measureText(s.where).width > W0); x.fillText(s.where, X, row(i++)); if (s.text) { x.fillStyle = INK; x.font = `450 37px ${SANS}`; i += Math.round((wrap(x, s.text, X, row(i), W0, 58) - row(i)) / 58); } i++; }
 });
 const notebookPages = (me, map) => [
   page(0, (x, w, h, k) => { x.fillStyle = '#1d4b3a'; x.fillRect(0, 0, w, h); let s = 3; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5200; i++) { x.fillStyle = r() > .5 ? '#0000001c' : '#ffffff0f'; x.fillRect(r() * w, r() * h, 2 + r() * 9, 1 + r() * 2); }
     // my portrait, the painting of the About page, glued on
     x.save(); x.translate(545, 480); x.rotate(-.022); x.shadowColor = '#0009'; x.shadowBlur = 18; x.shadowOffsetY = 8; x.fillStyle = '#4a2f20'; x.fillRect(-325, -374, 650, 748); x.shadowColor = '#0000'; if (me) { x.drawImage(me, -325, -374, 650, 748); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#dcc8b8'; x.fillRect(-325, -374, 650, 748); const q = x.createLinearGradient(0, 60, 0, 190); q.addColorStop(0, '#fff'); q.addColorStop(1, '#a8553c'); x.fillStyle = q; x.fillRect(-296, 60, 592, 284); } x.restore();
-    x.textAlign = 'center'; k.t('About me', 545, 1085, 210, '#fbf7ea', -.02); x.fillStyle = '#d9e6d2'; x.font = `600 50px ${MONO}`; x.fillText('Luara Silva', 545, 1200); }, {plain: 1, cover: 1}),
+    x.textAlign = 'center'; k.t(tr('About me'), 545, 1085, 210, '#fbf7ea', -.02); x.fillStyle = '#d9e6d2'; x.font = `600 50px ${MONO}`; x.fillText('Luara Silva', 545, 1200); }, {plain: 1, cover: 1}),
   // from São Paulo to Helsinki
   page(0, (x, w, h) => { if (!map) return; x.drawImage(map, 0, 0, w, h); const label = (s, X, Y, z, a) => { x.save(); x.translate(X, Y); x.rotate(a); x.font = `700 ${z}px Caveat,cursive`; const q = x.measureText(s).width; x.shadowColor = '#0007'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.fillStyle = '#fbf7ea'; x.fillRect(0, -z * .82, q + 44, z * 1.16); x.shadowColor = '#0000'; x.fillStyle = INK; x.fillText(s, 22, 0); x.restore(); };
-    label('São Paulo', 292, 1112, 64, -.02); label('Helsinki', 610, 190, 64, .015); label('From Brazil to Finland', 210, 1268, 84, -.012); }, {plain: 1}),
+    label('São Paulo', 292, 1112, 64, -.02); label('Helsinki', 610, 190, 64, .015); label(tr('From Brazil to Finland'), 210, 1268, 84, -.012); }, {plain: 1}),
   // the first page says what the first page of the site says
-  page(1, (x, w, h, k) => { k.t('Hi, I am', 118, 210, 150); k.t('Luara Silva', 118, 350, 170, '#124a31'); x.fillStyle = INK; x.font = `650 50px ${SANS}`; x.fillText('Full-stack developer in Helsinki', 124, 484); k.p('I help companies build their online presence and automate repetitive manual tasks.', 124, 542, 780, 43);
+  page(1, (x, w, h, k) => { k.t(tr('Hi, I am'), 118, 210, 150); k.t('Luara Silva', 118, 350, 170, '#124a31'); x.fillStyle = INK; x.font = `650 50px ${SANS}`; x.fillText(tr('Full-stack developer in Helsinki'), 124, 484); k.p(tr('I help companies build their online presence and automate repetitive manual tasks.'), 124, 542, 780, 43);
     const note = (X, Y, a, bg, c, q, t) => { x.save(); x.translate(X, Y); x.rotate(a); x.shadowColor = '#46381e66'; x.shadowBlur = 12; x.shadowOffsetY = 7; x.fillStyle = bg; x.fillRect(0, 0, 376, 400); x.shadowColor = '#0000'; x.fillStyle = c; x.font = '700 70px Caveat,cursive'; const y = wrap(x, q, 30, 92, 330, 66); x.font = `450 36px ${SANS}`; wrap(x, t, 30, y + 14, 325, 50); x.restore(); };
-    note(118, 800, -.02, '#fffdf6', INK, 'Do you need something built?', 'Choose it on the poster on the wall.'); note(530, 812, .018, '#124a31', '#fbf7ea', 'Are you hiring?', 'My path starts on the next page.'); }),
-  pathPage(2, PATH[0], 'My path'), pathPage(3, PATH[1]), pathPage(4, PATH[2]), pathPage(5, PATH[3]),
-  page(6, (x, w, h, k) => { k.t('Next page:', 100, 300, 130); k.t('your project?', 100, 440, 150, G1); k.p('Tell me what you do and what your website should help with.', 104, 590, 780, 48); k.p('Leave me a voice message on the phone, or write to', 104, 800, 780, 48); x.fillStyle = INK; x.font = `700 50px ${HAND}`; x.fillText(SITE.email, 104, 940); k.t('Luara', 560, 1170, 170, BLU, -.08); }, {plain: 1, bg: '#f7edcb'}),
+    note(118, 800, -.02, '#fffdf6', INK, tr('Do you need something built?'), tr('Choose it on the poster on the wall.')); note(530, 812, .018, '#124a31', '#fbf7ea', tr('Are you hiring?'), tr('My path starts on the next page.')); }),
+  pathPage(2, PATH[0], tr('My path')), pathPage(3, PATH[1]), pathPage(4, PATH[2]), pathPage(5, PATH[3]),
+  page(6, (x, w, h, k) => { k.t(tr('Next page:'), 100, 300, 130); k.t(tr('your project?'), 100, 440, 150, G1); k.p(tr('Tell me what you do and what your website should help with.'), 104, 590, 780, 48); k.p(tr('Leave me a voice message on the phone, or write to'), 104, 800, 780, 48); x.fillStyle = INK; x.font = `700 50px ${HAND}`; x.fillText(SITE.email, 104, 940); k.t('Luara', 560, 1170, 170, BLU, -.08); }, {plain: 1, bg: '#f7edcb'}),
   page(7, () => {}) // and here it is, still empty
 ];
 
@@ -202,7 +205,7 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
   const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 648; const st = new T.CanvasTexture(sc); st.colorSpace = T.SRGBColorSpace; st.anisotropy = 8;
   const scr = mesh(new T.PlaneGeometry(SW, SH), new T.MeshBasicMaterial({map: st, toneMapped: false}), 0, SC, .052); lid.add(scr);
   const glass = mesh(new T.PlaneGeometry(SW, SH), new T.MeshPhysicalMaterial({color: 0xffffff, transparent: true, opacity: .05, roughness: .2, clearcoat: .6, depthWrite: false}), 0, SC, .056); lid.add(glass);
-  const sl = new T.PointLight(0x6fa8e8, 2, 5, 1.8); sl.position.set(0, 1.2, .5); pc.add(sl); add('computer', pc, {label: 'Use the computer', noLift: 1, wide: [0, 0, -.1], tall: [-.42, 0, -.55]});
+  const sl = new T.PointLight(0x6fa8e8, 2, 5, 1.8); sl.position.set(0, 1.2, .5); pc.add(sl); add('computer', pc, {label: tr('Use the computer'), noLift: 1, wide: [0, 0, -.1], tall: [-.42, 0, -.55]});
 
   const HUES = [[0x8fa2ff, 0xa886f7, 0x86c4d6], [0x7dffd0, 0x35d79c, 0x8fe0ff], [0xffc08a, 0xf59a4a, 0xff8f7a]]; let hue = 0, fanV = 1;
   /* tower: glass side and front, drives go in at the top */
@@ -255,7 +258,7 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
       const bl = new T.Group(); bl.position.z = .012; bl.add(mesh(rotor(7, .1, .278, .5, .5, .008), new T.MeshPhysicalMaterial({color: 0x9c94b8, transparent: true, opacity: .2, roughness: .35, clearcoat: 1})), mesh(cyl(.066, .03, 32), plas, 0, 0, .012, hx), mesh(new T.TorusGeometry(.082, .012, 10, 44), lit3(k, {}, .85), 0, 0, .02)); f.add(bl); fans.push(bl); tw.add(f, mesh(new T.PlaneGeometry(.96, .96), hz(k, .2), 0, y, TD / 2 + .035)); }
     const front = mesh(new T.PlaneGeometry(TWW - .02, TH - .5), gM.clone(), 0, 1.06, TD / 2 + .02); front.material.opacity = .12; front.userData.noShadow = 1; tw.add(front); for (const x of [-1, 1]) box(.03, TH - .46, .014, gloss, x * (TWW / 2 - .02), 1.06, TD / 2 + .012, .004);
     box(TWW - .1, .2, .06, gloss, 0, TH - .26, TD / 2 + .01, .02); tw.add(mesh(new T.BoxGeometry(.8, .045, .03), std(0x000000, .9), 0, TH - .24, TD / 2 + .035), led, mesh(cyl(.034, .016, 28), silv, -.36, TH + .004, .72), mesh(new T.TorusGeometry(.04, .005, 8, 32), lit3(0), -.36, TH + .003, .72, hx)); for (let k = 0; k < 2; k++) box(.09, .008, .034, std(0x000000, .9), -.18 + k * .14, TH, .72, .003);
-    add('tower', tw, {label: 'My PC: drives go in here', noLift: 1, wide: [2.62, 0, -1.45, .98], tall: [1.36, 0, -1.8, .85], s: 1.2, sTall: 1.08}); }
+    add('tower', tw, {label: tr('My PC: drives go in here'), noLift: 1, wide: [2.62, 0, -1.45, .98], tall: [1.36, 0, -1.8, .85], s: 1.2, sTall: 1.08}); }
 
 
 
@@ -288,13 +291,13 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
     for (const k of [-1, 1]) { const c = new T.Group(); c.position.set(k * (L / 2 + .052), 0, 0); c.rotation.y = k * Math.PI / 2; c.add(mesh(new T.CircleGeometry(R0 - .15, 44), std(0x0b0c0e, .75)), mesh(new T.TorusGeometry(.27, .03, 10, 40), std(0x141518, .6), 0, 0, .005), mesh(new T.SphereGeometry(.2, 26, 12, 0, 7, 0, 1.1), std(0x1a1b1e, .5, .2), 0, 0, -.09, Math.PI / 2)); cones.push(c); lay.add(c); }
     lay.add(mesh(rbox(.74, .03, .16, .014), std(0x15171c, .5), 0, R0 + .005, .04)); for (let i = 0; i < 4; i++) lay.add(mesh(cyl(.034, .02, 18), std(0x3a3c41, .7), -.24 + i * .16, R0 + .025, .04));
     for (let i = 0; i < 12; i++) { const m = mesh(rbox(.085, .035, .02, .01, 2), new T.MeshBasicMaterial({color: 0x101114, toneMapped: false}), -.605 + i * .11, -.2, R0 - .028, .45); bars.push(m); lay.add(m); }
-    bb.add(mesh(rbox(1.2, .07, .34, .03), std(0x101216, .8), 0, .035, 0)); add('music', bb, {label: 'Play music', wide: [4.45, 0, -.1, -.16], tall: [-1.05, 0, 4.2, .14], s: .84, sTall: .72}); }
+    bb.add(mesh(rbox(1.2, .07, .34, .03), std(0x101216, .8), 0, .035, 0)); add('music', bb, {label: tr('Play music'), wide: [4.45, 0, -.1, -.16], tall: [-1.05, 0, 4.2, .14], s: .84, sTall: .72}); }
 
   /* cell phone on a small stand */
-  const hs = new T.Group(); let PT = null; const phoneArt = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0f3d30'); g.addColorStop(1, '#06140f'); x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, w, h, 46); x.fill(); x.fillStyle = '#000'; x.beginPath(); x.arc(w / 2, 34, 13, 0, 7); x.fill(); if (PT) return; x.textAlign = 'center'; x.fillStyle = '#f3efe2'; x.font = `600 58px ${SANS}`; x.fillText('Leave me', w / 2, 190); x.fillText('a voice', w / 2, 260); x.fillText('message', w / 2, 330); x.fillStyle = '#ff4b36'; x.beginPath(); x.arc(w / 2, 560, 118, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(w / 2 - 28, 486, 56, 100, 28); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 11; x.lineCap = 'round'; x.beginPath(); x.arc(w / 2, 560, 48, .1, 3.04); x.stroke(); x.beginPath(); x.moveTo(w / 2, 608); x.lineTo(w / 2, 634); x.stroke(); x.fillStyle = '#ffffff99'; x.beginPath(); x.roundRect(w / 2 - 66, h - 34, 132, 9, 5); x.fill(); }; PT = null; const PT0 = tex(420, 880, phoneArt); PT = 1; const PT1 = tex(420, 880, phoneArt), phM = new T.MeshBasicMaterial({map: PT0, toneMapped: false, transparent: true});
+  const hs = new T.Group(); let PT = null; const phoneArt = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0f3d30'); g.addColorStop(1, '#06140f'); x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, w, h, 46); x.fill(); x.fillStyle = '#000'; x.beginPath(); x.arc(w / 2, 34, 13, 0, 7); x.fill(); if (PT) return; x.textAlign = 'center'; x.fillStyle = '#f3efe2'; x.font = `600 58px ${SANS}`; tr('Leave me|a voice|message').split('|').forEach((l, i) => x.fillText(l, w / 2, 190 + i * 70)); x.fillStyle = '#ff4b36'; x.beginPath(); x.arc(w / 2, 560, 118, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(w / 2 - 28, 486, 56, 100, 28); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 11; x.lineCap = 'round'; x.beginPath(); x.arc(w / 2, 560, 48, .1, 3.04); x.stroke(); x.beginPath(); x.moveTo(w / 2, 608); x.lineTo(w / 2, 634); x.stroke(); x.fillStyle = '#ffffff99'; x.beginPath(); x.roundRect(w / 2 - 66, h - 34, 132, 9, 5); x.fill(); }; PT = null; const PT0 = tex(420, 880, phoneArt); PT = 1; const PT1 = tex(420, 880, phoneArt), phM = new T.MeshBasicMaterial({map: PT0, toneMapped: false, transparent: true});
   { const p = new T.Group(); p.add(mesh(rbox(.92, .08, .8, .035), ink, 0, .04, .02), mesh(rbox(.9, .1, .1, .03), ink, 0, .12, .32), mesh(rbox(.5, 1.0, .07, .03), ink, 0, .52, -.12, -.3));
     hs.add(mesh(slab(.86, 1.72, .085, .11, .02), std(0x2b2d31, .28, .9), 0, .85, 0), mesh(slab(.83, 1.69, .01, .1, .003), std(0x040505, .12), 0, .85, .038), mesh(new T.PlaneGeometry(.775, 1.624), phM, 0, .85, .0455), mesh(rbox(.012, .2, .03, .005), M.steel, .424, 1.15, 0)); hs.position.set(0, .13, .25); hs.rotation.x = -.3; p.add(hs);
-    add('contact', p, {label: 'Leave me a voice message', wide: [5.48, 0, 1.2, -.32], tall: [1.12, 0, 4.75, -.22], sTall: .72}); }
+    add('contact', p, {label: tr('Leave me a voice message'), wide: [5.48, 0, 1.2, -.32], tall: [1.12, 0, 4.75, -.22], sTall: .72}); }
 
   /* price card, ID card, CV: paper things */
   const paper = (w, h, t, e = 0) => mesh(new T.PlaneGeometry(w, h), std(0xffffff, .85, 0, {map: t, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: e}));
@@ -314,8 +317,8 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
         for (let i = 0; i < 520; i++) { x.fillStyle = rnd() > .45 ? `rgba(4,34,23,${.04 + rnd() * .13})` : `rgba(66,140,100,${.03 + rnd() * .1})`; x.fillRect(-W0 / 2 + rnd() * W0, -H0 / 2 + rnd() * H0, 90 + rnd() * 620, 1 + rnd() * 7); }
         for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(241,234,214,${.08 + rnd() * .3})`; const q = rnd(); x.fillRect(-W0 / 2 + rnd() * W0, -H0 / 2 + rnd() * H0, 1 + q * q * 9, 1 + rnd() * 2.4); } x.restore(); };
       inkBlock([[46, 44], [1356, 52], [1350, 520], [50, 580]], -.02); inkBlock([[52, 1556], [1352, 1526], [1354, 1868], [46, 1866]], .015);
-      tx('Luara Silva', 104, 136, 62, 700, CR); tx('software development', 372, 136, 50, 500, KH); x.fillStyle = Y; x.fillRect(104, 160, 230, 11);
-      ['HAVE AN IDEA?', 'LET’S BUILD IT.'].forEach((q, k) => tx(q, 100, 336 + k * 160, 176, 900, k ? Y : KH, 850, 'left', '"Big Shoulders"'));
+      tx('Luara Silva', 104, 136, 62, 700, CR); tx(tr('software development'), 372, 136, 50, 500, KH); x.fillStyle = Y; x.fillRect(104, 160, 230, 11);
+      [tr('HAVE AN IDEA?'), tr('LET’S BUILD IT.')].forEach((q, k) => tx(q, 100, 336 + k * 160, 176, 900, k ? Y : KH, 850, 'left', '"Big Shoulders"'));
       // exploded view of a website: page, logic, data
       const U = .82, V = .37, iso = (cx, cy, k, fn) => { x.save(); x.transform(U * k, V * k, -U * k, V * k, cx, cy); fn(); x.restore(); };
       const plate = (cx, cy, k, on, lw, c, fill, art) => { const q = 130 * k, e = 17 * k, A = [cx, cy - 2 * q * V], B = [cx + 2 * q * U, cy], C = [cx, cy + 2 * q * V], D = [cx - 2 * q * U, cy]; x.fillStyle = fill; x.beginPath(); for (const p of [A, B, [B[0], B[1] + e], [C[0], C[1] + e], [D[0], D[1] + e], D]) x.lineTo(...p); x.closePath(); x.fill();
@@ -329,8 +332,8 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
           x.save(); x.shadowColor = '#3a2c1055'; x.shadowBlur = 7; x.shadowOffsetY = 5; x.fillStyle = o ? GR : '#fffaf0'; x.beginPath(); x.roundRect(X, ty, tw, 98, 9); x.fill(); x.restore(); x.strokeStyle = GR; x.lineWidth = 4; x.stroke(); x.beginPath(); x.roundRect(X, ty, tw, 98, 9); x.stroke();
           if (o) ln(9, Y, X + 30, ty + 52, X + 46, ty + 68, X + 72, ty + 32); tx(name, X + (o ? 88 : 30), ty + 69, 58, 700, o ? CR : K); spots.push({id, x: X, y: ty, w: tw, h: 98}); X += tw + 16; } ty += 98 + 76; }
       // the sum
-      if (price) { tx('Starting price', 102, 1636, 56, 500, KH); tx(price, 98, 1776, 150, 900, Y, 640, 'left', '"Big Shoulders"'); tx(small, 102, 1838, 48, 500, CR, 1180); x.fillStyle = CR; x.beginPath(); x.roundRect(860, 1622, 440, 130, 9); x.fill(); tx('Book a time', 896, 1709, 68, 700, K); ln(7, K, 1208, 1687, 1260, 1687); ln(7, K, 1238, 1665, 1260, 1687, 1238, 1709); spots.push({id: 'book', x: 860, y: 1622, w: 440, h: 130}); }
-      else { tx('CHOOSE WHAT YOU NEED', 102, 1716, 112, 900, Y, 1200, 'left', '"Big Shoulders"'); tx('and see your starting price here', 102, 1798, 66, 500, CR); }
+      if (price) { tx(tr('Starting price'), 102, 1636, 56, 500, KH); tx(price, 98, 1776, 150, 900, Y, 640, 'left', '"Big Shoulders"'); tx(small, 102, 1838, 48, 500, CR, 1180); x.fillStyle = CR; x.beginPath(); x.roundRect(860, 1622, 440, 130, 9); x.fill(); tx(tr('Book a time'), 896, 1709, 68, 700, K); ln(7, K, 1208, 1687, 1260, 1687); ln(7, K, 1238, 1665, 1260, 1687, 1238, 1709); spots.push({id: 'book', x: 860, y: 1622, w: 440, h: 130}); }
+      else { tx(tr('CHOOSE WHAT YOU NEED'), 102, 1716, 112, 900, Y, 1200, 'left', '"Big Shoulders"'); tx(tr('and see your starting price here'), 102, 1798, 66, 500, CR); }
       // it has been folded once each way
       const fold = (X0, Y0, X1, Y1) => { const l = x.createLinearGradient(X0, Y0, X1, Y1); l.addColorStop(0, '#5a451a00'); l.addColorStop(.48, '#3a2c1040'); l.addColorStop(.5, '#fffdf34a'); l.addColorStop(.54, '#5a451a14'); l.addColorStop(1, '#5a451a00'); x.fillStyle = l; x.fillRect(0, 0, w, h); }; fold(0, 926, 0, 986); fold(790, 0, 850, 0);
     };
@@ -339,27 +342,27 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
     const G = new T.PlaneGeometry(PW, PH, 14, 20), q = G.attributes.position; for (let i = 0; i < q.count; i++) { const u = q.getX(i) / PW, v = .5 - q.getY(i) / PH; q.setZ(i, .008 + v ** 3 * .05 + Math.max(0, u + v - .98) ** 2 * .42 + .012 * Math.exp(-((v - .5) ** 2) * 900)); } G.computeVertexNormals();
     const m = paper(PW, PH, t, .02); m.material.color.setHex(0xe9e2d4); m.geometry = G; posterMesh = m; g.add(m); const tp = std(0xd9c58c, .75, 0, {transparent: true, opacity: .86, side: T.DoubleSide});
     for (const [X, r] of [[-1, .72], [1, -.66]]) { const s = mesh(new T.PlaneGeometry(.42, .13), tp, X * (PW / 2 - .05), PH / 2 - .05, .02, 0, 0, r); g.add(s); }
-    add('poster', g, {label: 'My services: choose, and see the starting price', w: PW, hh: PH, wide: [-3.0, 3.66, -2.56, 0, .03], tall: [-.95, 4.25, -2.56, 0, .03], sTall: .72}); }
+    add('poster', g, {label: tr('My services: choose, and see the starting price'), w: PW, hh: PH, wide: [-3.0, 3.66, -2.56, 0, .03], tall: [-.95, 4.25, -2.56, 0, .03], sTall: .72}); }
   /* sticky notes: how I work, and what I can help with */
   let layNotes; const examples = [];
   { const g = new T.Group(), OK = '#17251f', N = 640, all = [], bend = q => { const G = new T.PlaneGeometry(q, q, 1, 10), p = G.attributes.position; for (let i = 0; i < p.count; i++) { const k = .5 - p.getY(i) / q; p.setZ(i, .012 + k ** 3 * .12 * q); } G.computeVertexNormals(); return G; };
     const note = (q, bg, draw) => { const m = mesh(bend(q), std(0xffffff, .9, 0, {side: T.DoubleSide, emissive: 0xffffff, emissiveIntensity: .02})), t = tex(N, N, x => { const l = x.createLinearGradient(0, 0, 0, N); l.addColorStop(0, '#0000001a'); l.addColorStop(.16, '#00000000'); l.addColorStop(.8, '#00000000'); l.addColorStop(1, '#ffffff40'); x.fillStyle = bg; x.fillRect(0, 0, N, N); x.fillStyle = l; x.fillRect(0, 0, N, N); x.fillStyle = OK; x.strokeStyle = OK; x.lineWidth = 9; x.lineCap = x.lineJoin = 'round'; draw(x); }); m.material.map = m.material.emissiveMap = t; m.userData.q = q; g.add(m); all.push(m); return m; };
-    const step = (n, title, body) => note(.86, '#e0c45c', x => { x.font = '700 104px Caveat,cursive'; x.fillStyle = '#a3200c'; x.fillText(n, 46, 122); x.fillStyle = OK; x.font = '700 88px Caveat,cursive'; x.fillText(title, 46, 212); x.fillRect(48, 234, 130, 7); x.font = `700 47px ${HAND}`; wrap(x, body, 48, 302, 560, 60); });
-    step('01', 'Discovery & Scope', 'Understanding your problem, exploring feasibility, and scoping out the simplest MVP.');
-    step('02', 'Build & Iterate', 'Weekly demos, transparent updates, and continuous integration.');
-    step('03', 'Handover & Docs', 'Clean code, deployment setup, and straightforward documentation.');
-    const help = (id, bg, lines, ic) => note(.645, bg, x => { x.save(); x.translate(120, 118); x.scale(.86, .86); ic(x, (...p) => { x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }); x.restore(); x.font = '700 90px Caveat,cursive'; lines.forEach((l, k) => x.fillText(l, 46, 528 - (lines.length - k) * 88 + 44)); x.font = '700 66px Caveat,cursive'; x.fillText('See an example', 46, 588); x.fillRect(46, 602, 330, 5); x.lineWidth = 6; x.beginPath(); x.moveTo(398, 570); x.lineTo(442, 570); x.moveTo(424, 552); x.lineTo(442, 570); x.lineTo(424, 588); x.stroke(); }).userData.example = id;
-    help('systems', '#e39a63', ['Automating', 'company', 'systems'], (x, l) => { l(-78, 66, -78, -8, -34, 22, -34, -8, 10, 22, 10, -60, 50, -60, 50, 66, -78, 66); l(-46, 44, -22, 44); l(4, 44, 28, 44); });
-    help('websites', '#a5c08a', ['Websites'], (x, l) => { x.strokeRect(-80, -64, 176, 132); l(-80, -26, 96, -26); l(-50, 6, 20, 6); l(-50, 36, -6, 36); });
-    help('apps', '#7fb0c4', ['Full-stack', 'applications'], (x, l) => { l(0, -72, 88, -34, 0, 4, -88, -34, 0, -72); l(-88, 2, 0, 40, 88, 2); l(-88, 38, 0, 76, 88, 38); });
-    help('refactoring', '#b08cc4', ['Integration or', 'refactoring'], (x, l) => { l(-24, -78, -24, -40); l(24, -78, 24, -40); l(-54, -40, 54, -40); l(-42, -40, -42, 4); l(42, -40, 42, 4); x.beginPath(); x.arc(0, 4, 42, 0, Math.PI); x.stroke(); l(0, 46, 0, 80); });
+    const step = (n, title, body) => note(.86, '#e0c45c', x => { x.font = '700 104px Caveat,cursive'; x.fillStyle = '#a3200c'; x.fillText(n, 46, 122); x.fillStyle = OK; let z = 88; do x.font = `700 ${z--}px Caveat,cursive`; while (x.measureText(title).width > 560); x.fillText(title, 46, 212); x.fillRect(48, 234, 130, 7); x.font = `700 47px ${HAND}`; wrap(x, body, 48, 302, 560, 60); });
+    step('01', tr('Discovery & Scope'), tr('Understanding your problem, exploring feasibility, and scoping out the simplest MVP.'));
+    step('02', tr('Build & Iterate'), tr('Weekly demos, transparent updates, and continuous integration.'));
+    step('03', tr('Handover & Docs'), tr('Clean code, deployment setup, and straightforward documentation.'));
+    const help = (id, bg, lines, ic) => note(.645, bg, x => { x.save(); x.translate(120, 118); x.scale(.86, .86); ic(x, (...p) => { x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }); x.restore(); x.font = '700 90px Caveat,cursive'; lines.forEach((l, k) => x.fillText(l, 46, 528 - (lines.length - k) * 88 + 44)); x.font = '700 66px Caveat,cursive'; const see = tr('See an example'), end = 46 + x.measureText(see).width; x.fillText(see, 46, 588); x.fillRect(46, 602, end - 46, 5); x.lineWidth = 6; x.beginPath(); x.moveTo(end + 18, 570); x.lineTo(end + 62, 570); x.moveTo(end + 44, 552); x.lineTo(end + 62, 570); x.lineTo(end + 44, 588); x.stroke(); }).userData.example = id;
+    help('systems', '#e39a63', tr('Automating|company|systems').split('|'), (x, l) => { l(-78, 66, -78, -8, -34, 22, -34, -8, 10, 22, 10, -60, 50, -60, 50, 66, -78, 66); l(-46, 44, -22, 44); l(4, 44, 28, 44); });
+    help('websites', '#a5c08a', [tr('Websites')], (x, l) => { x.strokeRect(-80, -64, 176, 132); l(-80, -26, 96, -26); l(-50, 6, 20, 6); l(-50, 36, -6, 36); });
+    help('apps', '#7fb0c4', tr('Full-stack|applications').split('|'), (x, l) => { l(0, -72, 88, -34, 0, 4, -88, -34, 0, -72); l(-88, 2, 0, 40, 88, 2); l(-88, 38, 0, 76, 88, 38); });
+    help('refactoring', '#b08cc4', tr('Integration or|refactoring').split('|'), (x, l) => { l(-24, -78, -24, -40); l(24, -78, 24, -40); l(-54, -40, 54, -40); l(-42, -40, -42, 4); l(42, -40, 42, 4); x.beginPath(); x.arc(0, 4, 42, 0, Math.PI); x.stroke(); l(0, 46, 0, 80); });
     examples.push(...all.filter(m => m.userData.example));
-    const strip = (s, w) => { const m = mesh(new T.PlaneGeometry(w, .2), std(0xffffff, .9, 0, {map: tex(Math.round(w * 640), 128, (x, W1, H1) => { x.fillStyle = '#efe8d2'; x.fillRect(0, 0, W1, H1); x.fillStyle = '#0c3a2b'; x.textAlign = 'center'; x.font = '700 104px Caveat,cursive'; x.fillText(s, W1 / 2, 92); })})); m.position.z = .02; g.add(m); return m; }, h1 = strip('How I work', .86), h2 = strip('What I can help with', 1.36);
+    const strip = (s, w) => { const m = mesh(new T.PlaneGeometry(w, .2), std(0xffffff, .9, 0, {map: tex(Math.round(w * 640), 128, (x, W1, H1) => { x.fillStyle = '#efe8d2'; x.fillRect(0, 0, W1, H1); x.fillStyle = '#0c3a2b'; x.textAlign = 'center'; let z = 104; do x.font = `700 ${z--}px Caveat,cursive`; while (x.measureText(s).width > W1 - 40); x.fillText(s, W1 / 2, 92); })})); m.position.z = .02; g.add(m); return m; }, h1 = strip(tr('How I work'), .86), h2 = strip(tr('What I can help with'), 1.36);
     layNotes = t => { const o = O.notes, R0 = [.03, -.025, .02, -.03, .025, -.02, .03], X = .45; let w = 2.78, h = 2.12;
       if (t) { w = 1.86; h = 4.36; const r = [1.42, .52]; [[-X, r[0]], [X, r[0]], [-X, r[1]], [-X, -.72], [X, -.72], [-X, -1.62], [X, -1.62]].forEach(([a, b], i) => all[i].position.set(a, b, 0)); h1.position.set(-.45, 2.04, .02); h2.position.set(0, -.1, .02); all[2].position.x = 0; }
       else { [-.92, 0, .92].forEach((a, i) => all[i].position.set(a, .36, 0)); [-1.05, -.35, .35, 1.05].forEach((a, i) => all[i + 3].position.set(a, -.7, 0)); h1.position.set(-.92, .93, .02); h2.position.set(-.69, -.235, .03); }
       all.forEach((m, i) => { m.rotation.z = R0[i]; m.scale.setScalar(t && i > 2 ? .86 / .645 : 1); }); o.w = w; o.hh = h; o.hit.scale.set(w / 2.78, h / 2.12, 1); };
-    add('notes', g, {label: 'How I work and what I can help with', wide: [2.66, 4.08, -2.57, 0, 0], tall: [.98, 4.27, -2.57, 0, 0], sTall: .46}); layNotes(false); O.notes.hit.geometry = new T.BoxGeometry(2.8, 2.16, .2); O.notes.hit.position.set(0, 0, 0); O.notes.top = 1.05; }
+    add('notes', g, {label: tr('How I work and what I can help with'), wide: [2.66, 4.08, -2.57, 0, 0], tall: [.98, 4.27, -2.57, 0, 0], sTall: .46}); layNotes(false); O.notes.hit.geometry = new T.BoxGeometry(2.8, 2.16, .2); O.notes.hit.position.set(0, 0, 0); O.notes.top = 1.05; }
   /* notebook: a hard cover and four leaves that bend while they turn */
   const NW = 1.3, NH = 1.742, NL = 4, bk = {k: 0, to: 0, i: 0, side: 1, sx: 0, leaves: [], front: null}, nb = new T.Group(), nbIn = new T.Group(); nb.add(nbIn);
   { const picture = src => { const i = Object.assign(new Image(), {src}); return i.decode().then(() => i, () => null); }, P = notebookPages(...await Promise.all([picture('/about/luara-framed.webp'), picture(jMap)])), mat = (t, s) => std(0xc9c3b6, .8, 0, {map: t, side: s, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12}), flip = t => { t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; return t; };
@@ -368,7 +371,7 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
     // the front board turns with the first leaf; the spiral holds it all
     const front = new T.Group(), art = mesh(new T.PlaneGeometry(NW + .02, NH + .03), mat(P[0], T.FrontSide), NW / 2 + .02, 0, .066); front.add(mesh(rbox(NW + .05, NH + .06, .022, .01), std(0x1d4b3a, .75), NW / 2 + .02, 0, .049), art); nbIn.add(front); bk.front = front;
     const wire = new T.TorusGeometry(.082, .0085, 8, 30), metal = std(0xc9cfcc, .28, .95); for (let i = 0; i < RINGS; i++) for (const d of [-.014, .014]) nbIn.add(mesh(wire, metal, 0, (.5 - ringAt(i)) * NH + d, .012, Math.PI / 2));
-    nb.rotation.x = -Math.PI / 2; nb.position.y = .07; const hold = new T.Group(); hold.add(nb); add('notebook', hold, {label: 'About me', wide: [3.56, 0, 1.4, 0], tall: [-.42, 0, 5.4, 0], sTall: .7, s: .9, noLift: 1}); }
+    nb.rotation.x = -Math.PI / 2; nb.position.y = .07; const hold = new T.Group(); hold.add(nb); add('notebook', hold, {label: tr('About me'), wide: [3.56, 0, 1.4, 0], tall: [-.42, 0, 5.4, 0], sTall: .7, s: .9, noLift: 1}); }
   function bookFrame(dt) { // the book stays on the table; the camera comes to it
     bk.one = W / H < 1.05; const want = bk.one ? (bk.side ? NW / 2 : -NW / 2) : 0; bk.sx += (want - bk.sx) * (still ? 1 : Math.min(1, dt * 6));
     bk.leaves.forEach((L, i) => { const go = (i || tgt === 'notebook' ? L.to : .045 * O.notebook.h) - L.a, aim = L.a + go; if (Math.abs(go) > .0005 || !L.set) { L.a = still ? aim : clamp(L.a + Math.sign(go) * Math.min(Math.abs(go), dt / .85)); L.set = 1; const e = ss(L.a), th = e * Math.PI, stiff = i ? 1 : .12, cu = -1.25 * Math.sin(th) * stiff, z0 = mix((NL - i) * .0045, (i + 1) * .0045, e), p = L.geo.attributes.position, nn = L.geo.attributes.normal, N = 22; let X = 0, Z = 0; const xs = [0], zs = [0], fs = [th + cu * -.5]; for (let j = 1; j <= N; j++) { const f = th + cu * ((j - .5) / N - .5); X += Math.cos(f) * NW / N; Z += Math.sin(f) * NW / N; xs.push(X); zs.push(Z); fs.push(f); }
@@ -381,8 +384,8 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
   await step();
   /* the hobby shelf */
   { const s = new T.Group(); s.add(mesh(rbox(2.35, .13, .82, .02), M.raw, 0, 0, 0), ...[-.8, .8].flatMap(x => [mesh(rbox(.09, .42, .03, .01), std(0x55585b, .5, .8), x, -.26, -.36), mesh(rbox(.09, .03, .56, .01), std(0x55585b, .5, .8), x, -.065, -.1)])); S.add(s); O.shelf = {rig: s, wide: [5.35, 2.92, -2.2], deco: 1, s: 1}; }
-  const tb = tubes(); tb.position.y = .98; add('tubes', tb, {label: 'Lab work, first career', wide: [5.35, 2.97, -2.15, -.15], s: .8, toy: 1}); tb.userData.fill([.3, .55, .8, .45]);
-  const sw = sewing(); sw.position.y = .99; add('sewing', sw, {label: 'I sew, too', wide: [-4.6, 0, -1.4, .3], s: 1, toy: 1});
+  const tb = tubes(); tb.position.y = .98; add('tubes', tb, {label: tr('Lab work, first career'), wide: [5.35, 2.97, -2.15, -.15], s: .8, toy: 1}); tb.userData.fill([.3, .55, .8, .45]);
+  const sw = sewing(); sw.position.y = .99; add('sewing', sw, {label: tr('I sew, too'), wide: [-4.6, 0, -1.4, .3], s: 1, toy: 1});
   await step();
   { const g = new T.Group(), up = std(0x3a6a9e, .88, 0, {bumpMap: suede, bumpScale: .9}), rub = std(0x15181d, .72, 0, {bumpMap: grit, bumpScale: .8}), str = std(0x0b0c0e, .85, 0, {bumpMap: suede, bumpScale: 1});
     const shoe = () => { const s = new T.Group(), A = new T.Shape(); A.moveTo(-.44, -.13); A.bezierCurveTo(-.54, .02, -.5, .26, -.43, .47); A.quadraticCurveTo(-.3, .5, -.13, .43); A.bezierCurveTo(-.08, .27, .06, .2, .24, .12); A.bezierCurveTo(.45, .04, .6, -.06, .62, -.19); A.quadraticCurveTo(.6, -.27, .48, -.24); A.bezierCurveTo(.24, -.13, .1, -.07, -.04, -.12); A.quadraticCurveTo(-.26, -.22, -.44, -.13);
@@ -392,13 +395,13 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
       for (const [x, y, r] of [[.02, .25, -.62], [-.12, .36, -.5]]) s.add(mesh(rbox(.1, .23, .37, .03), str, x, y, 0, 0, 0, r)); s.add(mesh(cyl(.17, .04, 24), rub, -.29, .47, 0, 0, 0, .1), mesh(new T.TorusGeometry(.075, .018, 8, 20), str, -.5, .42, 0)); return s; };
     const a = shoe(), b = shoe(); a.scale.setScalar(.86); b.scale.setScalar(.86); a.position.set(-.13, -1.02, .1); a.rotation.set(0, .25, -1.02); b.position.set(.2, -1.2, -.08); b.rotation.set(0, -.2, -1.18); g.add(a, b);
     const cord = (x, y, z) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, .02, .06], [x * .5, y * .45, z], [x, y, z]].map(p => new T.Vector3(...p))), 24, .014, 6), str); g.add(cord(-.17, -.62, .1), cord(.2, -.72, -.08), mesh(cyl(.026, .3, 12), M.steel, 0, .02, 0, Math.PI / 2), mesh(cyl(.022, .5, 12), M.steel, 0, .26, .1), mesh(new T.SphereGeometry(.05, 14, 10), M.steel, 0, .02, .16));
-    add('shoes', g, {label: 'I climb', wide: [-5.3, 4.5, -2.36], s: 1.1, toy: 1}); }
+    add('shoes', g, {label: tr('I climb'), wide: [-5.3, 4.5, -2.36], s: 1.1, toy: 1}); }
 
 
   await step();
   /* lamp */
   const inShade = std(0xf3e6c8, .6, 0, {side: T.DoubleSide, emissive: 0xffc070, emissiveIntensity: 1}), lamp = new T.Group(), bulb = mesh(new T.SphereGeometry(.2, 24, 16), new T.MeshBasicMaterial({color: 0xffe9bd, toneMapped: false}), 0, -.14, 0); lamp.add(...[[0, new T.MeshPhysicalMaterial({color: 0x1a5a3f, roughness: .5, clearcoat: .45, clearcoatRoughness: .4, bumpMap: scuff, bumpScale: .3, side: T.DoubleSide})], [.012, inShade]].map(([d, m]) => mesh(new T.LatheGeometry([[.13, .72], [.16, .6], [.18, .5], [.24, .45], [.34, .41], [.66, .2], [.74, .13], [.78, .04], [.8, -.1], [.87, -.17]].map(([a, b]) => new T.Vector2(a - d, b - d)), 64), m)), mesh(cyl(.12, .16, 28, .09), ink, 0, .76, 0), mesh(cyl(.018, 4), ink, 0, 2.4, 0), ...Array.from({length: 16}, (_, i) => mesh(new T.SphereGeometry(i === 15 ? .036 : .013, 10, 8), std(0xa48a56, .4, .9), .42, -.14 - i * .034 - (i === 15 ? .02 : 0), 0)), bulb);
-  add('lamp', lamp, {label: 'Lamp', wide: [0, 4.83, .3], noLift: 1}); const ll = new T.PointLight(0xffb866, 6, 9, 1.8); ll.position.y = -.42; const LG = new T.Group(); S.add(LG); LG.add(ll);
+  add('lamp', lamp, {label: tr('Lamp'), wide: [0, 4.83, .3], noLift: 1}); const ll = new T.PointLight(0xffb866, 6, 9, 1.8); ll.position.y = -.42; const LG = new T.Group(); S.add(LG); LG.add(ll);
   // the lamp is the key light: a wide warm cone with real shadows
   const spot = new T.SpotLight(0xffbd74, 60, 24, 1.22, .85, 1.5); spot.position.set(0, -.12, .1); spot.target.position.set(0, -5, .5); LG.add(spot, spot.target); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.camera.near = .6; spot.shadow.camera.far = 14; spot.shadow.bias = -.0006; spot.shadow.normalBias = .03; spot.shadow.radius = 6; lamp.traverse(o => { if (o.isMesh) o.userData.noShadow = 1; });
   const pool = new T.SpotLight(0xffb866, 60, 14, 1.12, 1, 1.5); pool.position.set(0, .05, -.95); pool.target.position.set(0, -2.6, -2.9); LG.add(pool, pool.target);
@@ -425,8 +428,8 @@ export async function createDesk({canvas, shelves, services, onPick, onHover, st
   let icons = []; const wpI = new Image(); wpI.onload = () => { paint(); draw(0); }; wpI.src = WP;
   function paint() {
     const x = sc.getContext('2d'), w = 1024, h = 648; if (wpI.complete) x.drawImage(wpI, 0, 0, w, h); else { x.fillStyle = '#12263f'; x.fillRect(0, 0, w, h); }
-    x.fillStyle = '#050d18a8'; x.fillRect(0, 0, w, 40); x.fillStyle = '#fff'; x.font = `600 17px ${SANS}`; x.textAlign = 'left'; x.fillText('\u2190 Desk     Luara Silva', 18, 26);
-    if (msg) { x.save(); x.shadowColor = '#000a'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(212, 180, 600, 290, 18); x.fill(); x.restore(); x.fillStyle = '#5a6660'; x.font = `550 26px ${SANS}`; x.fillText('Opening drive', 262, 246); x.fillStyle = '#17201c'; x.font = `700 62px ${SANS}`; x.fillText(msg, 260, 330); x.fillStyle = '#e4eae7'; x.beginPath(); x.roundRect(262, 390, 500, 14, 7); x.fill(); x.fillStyle = '#0f9f70'; x.beginPath(); x.roundRect(262, 390, Math.max(14, 500 * clamp(msgT)), 14, 7); x.fill(); }
+    x.fillStyle = '#050d18a8'; x.fillRect(0, 0, w, 40); x.fillStyle = '#fff'; x.font = `600 17px ${SANS}`; x.textAlign = 'left'; x.fillText('\u2190 ' + tr('Desk') + '     Luara Silva', 18, 26);
+    if (msg) { x.save(); x.shadowColor = '#000a'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(212, 180, 600, 290, 18); x.fill(); x.restore(); x.fillStyle = '#5a6660'; x.font = `550 26px ${SANS}`; x.fillText(tr('Opening drive'), 262, 246); x.fillStyle = '#17201c'; x.font = `700 62px ${SANS}`; x.fillText(msg, 260, 330); x.fillStyle = '#e4eae7'; x.beginPath(); x.roundRect(262, 390, 500, 14, 7); x.fill(); x.fillStyle = '#0f9f70'; x.beginPath(); x.roundRect(262, 390, Math.max(14, 500 * clamp(msgT)), 14, 7); x.fill(); }
     else { x.textAlign = 'center'; x.font = `550 18px ${SANS}`; icons.forEach(({im, n}, i) => { const X = 122 + (i % 6) * 156, Y = 82 + Math.floor(i / 6) * 150; x.drawImage(im, X - 38, Y, 76, 76); x.fillStyle = '#fff'; const q = n.split(' '); if (x.measureText(n).width > 150 && q.length > 1) { x.fillText(q[0], X, Y + 102); x.fillText(q.slice(1).join(' '), X, Y + 124); } else x.fillText(n, X, Y + 102); }); x.textAlign = 'left'; }
     st.needsUpdate = true;
   }
@@ -513,16 +516,16 @@ void main(){float z=Z(u),s=0.,w=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){
     if (!c) { const o = O.notebook, k = o.sc, X = o.rig.position.x, Z = o.rig.position.z, a = P(X - (bk.i ? NW * k : 0), .06, Z - NH * k / 2), b = P(X + NW * k, .06, Z + NH * k / 2), m = P(X, .06, Z); return {x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1], mid: m[0]}; }
     const a = P(c[0] - c[3] / 2, c[1] + c[4] / 2, c[2]), b = P(c[0] + c[3] / 2, c[1] - c[4] / 2, c[2]); return {x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1]}; }
   const flight = k => { setHot(null); canvas.style.cursor = ''; flyTo = k; if (fly === k) return Promise.resolve(); if (still) { fly = k; if (!k) tgt = null; draw(0); return Promise.resolve(); } return new Promise(r => flyRes = r); };
-  O.next.label = 'Next: ' + shelves[1].name;
+  O.next.label = tr('Next: {name}', {name: shelves[1].name});
   const api = {
     insert(id) { const d = disks.find(x => x.id === id); setHot(null); msg = d.short; msgT = 0; const was = inD; inD = id; return new Promise(r => setTimeout(r, still || was === id ? 0 : 1900)); },
     // the next shelf (or shelf k): its drives drop into the box one after the other
-    next(k = (shelf + 1) % shelves.length) { if (k !== shelf) { shelf = k; signs.forEach((m, n) => { m.visible = n === k; }); for (const d of disks) { const o = O['disk:' + d.id]; o.rig.visible = d.n === k; o.in = still ? 1 : -.25 * d.i; } } O.next.label = 'Next: ' + shelves[(k + 1) % shelves.length].name; draw(0); return shelves[k].name; },
+    next(k = (shelf + 1) % shelves.length) { if (k !== shelf) { shelf = k; signs.forEach((m, n) => { m.visible = n === k; }); for (const d of disks) { const o = O['disk:' + d.id]; o.rig.visible = d.n === k; o.in = still ? 1 : -.25 * d.i; } } O.next.label = tr('Next: {name}', {name: shelves[(k + 1) % shelves.length].name}); draw(0); return shelves[k].name; },
     eject() { inD = null; msg = null; }, get disk() { return inD; },
     pan(k) { pan = k; }, focus(id) { tgt = id; pan = panV = -1; return flight(1); }, unfocus() { return flight(0); }, get target() { return tgt; }, full(v) { full = v; draw(0); }, get bar() { return barPx; }, set bar(v) { barPx = v; draw(0); }, rect,
 openBook() { setHot(null); bk.i = 0; bk.side = 1; bk.leaves.forEach(l => l.to = 0); bk.sx = bk.one = W / H < 1.05; bk.sx = bk.one ? NW / 2 : 0; tgt = 'notebook'; return flight(1); }, closeBook() { bk.i = 0; bk.side = 1; bk.leaves.forEach(l => l.to = 0); return flight(0); }, turn, book: bk, get bookOpen() { return tgt === 'notebook' && flyTo === 1; },
     icons(l) { icons = l; paint(); draw(0); }, lift(v) { liftTo = v ? 1 : 0; }, blank(v) { phM.map = v ? PT1 : PT0; draw(0); }, at(id) { O[id].hit.getWorldPosition(va).project(cam); return {x: (va.x + 1) / 2 * W, y: (1 - va.y) / 2 * H, on: O[id].rig.visible}; },
-    run(v) { run = v; if (v) size(); go(v); }, music(on, fn) { playing = on; if (fn) level = fn; O.music.label = on ? 'Stop the music' : 'Play music'; }, light: () => !!lit, poke, hover: setHot, label: id => ({id, label: O[id].label, ...labelPos(id)}),
+    run(v) { run = v; if (v) size(); go(v); }, music(on, fn) { playing = on; if (fn) level = fn; O.music.label = on ? tr('Stop the music') : tr('Play music'); }, light: () => !!lit, poke, hover: setHot, label: id => ({id, label: O[id].label, ...labelPos(id)}),
     // the poster: what is under the pointer, where a tag is, and printing it again with what is chosen
     exampleAt, posterAt, print: o => printPoster(o), tag(id) { const s = spots.find(q => q.id === id), q = rect('poster'); return s && {x: q.x + q.w * (s.x + s.w / 2) / 1400, y: q.y + q.h * (s.y + s.h / 2) / 1912, at: s.y / 1912}; },
     test(s) { go(false); for (let k = 0; k < s * 30; k++) frame(1 / 30); draw(0); }
