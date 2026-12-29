@@ -60,7 +60,27 @@ const projects = defineCollection({
   }),
 });
 
+// The Finnish words of the same articles and projects, in files with the same names. Dates, links and pictures come from the English ones (lib/content.ts).
+const blogFi = defineCollection({
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/fi/blog" }),
+  schema: z.object({ title: z.string(), description: z.string(), subtitle: z.string().optional(), series: z.string().optional() }),
+});
+
+const projectsFi = defineCollection({
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/fi/projects" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    value: z.string(),
+    context: z.string(),
+    result: z.string(),
+    story: z.array(z.object({ title: z.string(), text: z.string() })),
+  }),
+});
+
 export const collections = {
+  blogFi,
+  projectsFi,
   blog,
   projects,
 };
