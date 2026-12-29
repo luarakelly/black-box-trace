@@ -1,7 +1,7 @@
 import { Image, Section, Stack } from "@luarakelly/intrinsic-ui";
 
-import { SITE } from "../../lib/site";
 import { SectionTitle } from "./WorkAndWriting";
+import { link, tr } from "../../lib/i18n";
 
 /**
  * Last section of the portfolio, the first page, in two halves, stacked when they don't fit side by side: "About me",
@@ -13,13 +13,13 @@ export function ConnectSection({ form }: { form?: React.ReactNode }) {
     <div className="connect">
       <Stack direction="row" wrap="wrap" gap="7" align="stretch">
         <Section className="connect-photo" aria-labelledby="about-me">
-          <SectionTitle id="about-me" title="About me" href="/about" label="Know more about me" />
-          <a className="connect-pic" href="/about" tabIndex={-1}>
-            <Image src="/about/luara-wide.webp" alt={`Painted portrait of ${SITE.owner}, smiling`} width={1486} height={948} loading="lazy" className="connect-me framed" />
+          <SectionTitle id="about-me" title={tr("About me")} href={link("/about")} label={tr("Know more about me")} />
+          <a className="connect-pic" href={link("/about")} tabIndex={-1}>
+            <Image src="/about/luara-wide.webp" alt={tr("Painted portrait of Luara Silva, smiling")} width={1486} height={948} loading="lazy" className="connect-me framed" />
           </a>
         </Section>
         <Section id="contact" className="connect-side" aria-labelledby="lets-connect">
-          <SectionTitle id="lets-connect" title="Let's Connect" label="Open to work" />
+          <SectionTitle id="lets-connect" title={tr("Let's Connect")} label={tr("Open to work")} />
           <div className="connect-form">{form}</div>
         </Section>
       </Stack>

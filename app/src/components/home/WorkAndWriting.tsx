@@ -5,6 +5,7 @@ import { Section, Text } from "@luarakelly/intrinsic-ui";
 import type { PostSummary } from "../../lib/content";
 import { ProjectCard, type ProjectCardInfo } from "../shell/project-card/ProjectCard";
 import { Clipping } from "./Clipping";
+import { link, tr } from "../../lib/i18n";
 
 /** a featured project on the home page */
 export type HomeProject = ProjectCardInfo;
@@ -28,13 +29,13 @@ export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; p
   return (
     <>
       <Section className="pf-section" aria-labelledby="featured-projects">
-        <SectionTitle id="featured-projects" title="Featured Projects" href="/projects" label="View all projects" />
+        <SectionTitle id="featured-projects" title={tr("Featured Projects")} href={link("/projects")} label={tr("View all projects")} />
         <div className="cards-2 cards-3">
           {projects.map((p) => <ProjectCard key={p.title} project={p} />)}
         </div>
       </Section>
       <Section className="pf-section" aria-labelledby="latest-articles">
-        <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" label="View all articles" />
+        <SectionTitle id="latest-articles" title={tr("Latest Articles")} href={link("/blog")} label={tr("View all articles")} />
         <ul className="clippings">
           {posts.map((post) => <Clipping key={post.slug} post={post} folded />)}
         </ul>

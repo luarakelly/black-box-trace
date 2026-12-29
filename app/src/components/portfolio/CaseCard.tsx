@@ -1,6 +1,7 @@
 import { Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { Eye } from "lucide-react";
+import { link, tr } from "../../lib/i18n";
 
 /**
  * `helps` says what the work does for the business: more customers, more money or less time spent, at least one of
@@ -53,21 +54,24 @@ export const EXAMPLES = {
 } satisfies Record<string, Example>;
 export type Example = { item: Case; context: string } | { project: string; action: string; pick: string };
 
+/** a project of mine opens in the page's language; a client's site has its own */
+export const own = (href: string) => (href.startsWith("/projects") ? link(href) : href);
+
 /** A client's work as a card on the wall that says how it helps them; the title and text are as on a featured project (ProjectCard). */
 export function CaseCard({ item: { name, helps, href, status, action, pick, image, alt, screen } }: { item: Case }) {
   return (
     <>
       <div className="project-preview" data-screen={screen || undefined}>
-        <span className="card-badge case-badge">{status ?? <><Eye size={14} aria-hidden="true" /> Preview</>}</span>
-        {image && <img src={image} alt={alt} loading="lazy" />}
+        <span className="card-badge case-badge">{status ? tr(status) : <><Eye size={14} aria-hidden="true" /> {tr("Preview")}</>}</span>
+        {image && <img src={image} alt={alt && tr(alt)} loading="lazy" />}
       </div>
       <Stack gap="3" className="px-4 pt-4 grow pf-work-body">
-        <Text as="h3" className="font-mono text-lg font-medium">{href ? <a className="project-open" href={href}>{name}</a> : name}</Text>
-        <Text className="text-body text-sm text-muted leading-relaxed">{helps}</Text>
+        <Text as="h3" className="font-mono text-lg font-medium">{href ? <a className="project-open" href={own(href)}>{name}</a> : name}</Text>
+        <Text className="text-body text-sm text-muted leading-relaxed">{tr(helps)}</Text>
       </Stack>
       {action && pick && (
         <Stack align="flex-start" className="project-foot px-4 pb-4">
-          <a href={`/services?pick=${pick}#book`} data-pick={pick} className="btn-accent pf-book">{action}</a>
+          <a href={link(`/services?pick=${pick}#book`)} data-pick={pick} className="btn-accent pf-book">{tr(action)}</a>
         </Stack>
       )}
     </>

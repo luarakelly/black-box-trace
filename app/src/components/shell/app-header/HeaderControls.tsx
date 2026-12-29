@@ -3,7 +3,8 @@ import { Download, Moon, Sun } from "lucide-react";
 
 import { Button, Stack } from "@luarakelly/intrinsic-ui";
 
-import { SITE } from "../../../lib/site";
+import { lang, link, tr } from "../../../lib/i18n";
+import { cvFile } from "../../../lib/site";
 
 /**
  * "desktop": controls appear from the md/lg breakpoints up (inline header).
@@ -63,7 +64,7 @@ export function ThemeToggle({ variant = "desktop" }: { variant?: Variant }) {
   return (
     <Button
       onClick={flip}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={theme === "dark" ? tr("Switch to light theme") : tr("Switch to dark theme")}
       className={`${visibility(variant, "hide md:show-flex")} rounded-md text-muted`}
     >
       {/* what a press gives: the moon for the dark theme, the sun for the light one */}
@@ -80,48 +81,55 @@ export function ThemeToggle({ variant = "desktop" }: { variant?: Variant }) {
 // LANGUAGE TOGGLE
 //
 
-export function LangToggle({ variant = "desktop" }: { variant?: Variant }) {
-  const [lang, setLang] = useState<"en" | "fi">("en");
+/**
+ * The way to the same page in the other language; it shows what a press gives, like the theme's button. The choice is kept, so the
+ * first page opens in it the next time (BaseLayout), and what is open on the page (?project=, ?pick=) stays open.
+ */
+export function LangToggle({ variant = "desktop", path }: { variant?: Variant; path: string }) {
+  const other = lang() === "en" ? "fi" : "en";
+  const href = link(path, other);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("lang");
-    setLang(stored === "fi" ? "fi" : "en");
-  }, []);
-
-  // Only the preference is stored for now. The page's lang attribute is NOT changed:
-  // the content is English, and lang="fi" would make screen readers read it as Finnish.
-  // Wire this to real translations when they exist.
-  function toggle() {
-    const next = lang === "en" ? "fi" : "en";
-    setLang(next);
-    localStorage.setItem("lang", next);
+  function change(e: MouseEvent<HTMLElement>) {
+    try {
+      localStorage.setItem("lang", other);
+    } catch {
+      /* no storage: the address alone says the language */
+    }
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab
+    e.preventDefault();
+    window.location.href = href + window.location.search + window.location.hash;
   }
 
   return (
     <Button
-      onClick={toggle}
-      aria-label="Toggle language"
+      as="a"
+      href={href}
+      hrefLang={other}
+      lang={other}
+      onClick={change}
+      aria-label={other === "fi" ? "FI: suomeksi" : "EN: in English"}
+      title={other === "fi" ? "Suomeksi" : "In English"}
       className={`${visibility(variant, "hide md:show-flex")} text-xs font-semibold font-mono text-muted`}
     >
-      {lang === "en" ? "🇬🇧 EN" : "🇫🇮 FI"}
+      {other === "fi" ? "🇫🇮 FI" : "🇬🇧 EN"}
     </Button>
   );
 }
 
 export function CvButton({ variant = "desktop" }: { variant?: Variant }) {
   return (
-    <Button as="a" href={SITE.cv} download className={`${visibility(variant, "hide md:show-flex")} btn-outline-accent gap-2 px-4 rounded-md`}>
-      Download CV
+    <Button as="a" href={cvFile()} download className={`${visibility(variant, "hide md:show-flex")} btn-outline-accent gap-2 px-4 rounded-md`}>
+      {tr("Download CV")}
       <Download size={15} strokeWidth={2} aria-hidden="true" />
     </Button>
   );
 }
 
 /** the language, the theme and the CV in a row; on small screens the CV is in the menu, and the other two stand beside the menu's button */
-export function HeaderControls() {
+export function HeaderControls({ path }: { path: string }) {
   return (
     <Stack direction="row" align="center">
-      <LangToggle />
+      <LangToggle path={path} />
       <ThemeToggle />
       <CvButton />
     </Stack>

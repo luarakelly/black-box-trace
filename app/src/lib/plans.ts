@@ -1,3 +1,5 @@
+import { lang, tr } from "./i18n";
+
 /**
  * What I sell and what it costs, in euros: on the services page (the prices, the cart and the booking) and on the
  * desk's poster and computer. Change a price here and it changes everywhere.
@@ -58,7 +60,7 @@ export const inPackage = (c: Choice, id: FeatureId) => id === "screens" && !!pac
 export const APP_PRICE = 1099;
 export const MAX_APPS = 9;
 
-export const eur = (n: number) => "€" + n.toLocaleString("en-US");
+export const eur = (n: number) => (lang() === "fi" ? `${n.toLocaleString("fi-FI")}\u00a0€` : "€" + n.toLocaleString("en-US"));
 
 export type Choice = { start: StartId | null; features: FeatureId[]; custom: boolean; /** an automation made to order */ automation: boolean; apps: number };
 export const NOTHING: Choice = { start: null, features: [], custom: false, automation: false, apps: 0 };
@@ -91,18 +93,18 @@ export function quote(c: Choice) {
   const chosen = FEATURES.filter((f) => c.features.includes(f.id));
   const free = c.start === "fullstack" ? [...chosen].sort((a, b) => b.price - a.price)[0]?.id : undefined;
   const lines: Line[] = [];
-  if (pack) lines.push({ id: pack.id, name: pack.name, price: pack.price });
-  for (const f of chosen) lines.push({ id: f.id, name: f.name, price: f.id === free ? 0 : f.price, free: f.id === free });
-  if (c.apps) lines.push({ id: "apps", name: c.apps === 1 ? "1 additional app" : `${c.apps} additional apps`, price: c.apps * APP_PRICE });
-  if (c.automation) lines.push({ id: "automation", name: "Custom automation", price: null });
-  if (c.custom) lines.push({ id: "custom", name: "Custom feature", price: null });
-  return { lines, total: lines.reduce((sum, l) => sum + (l.price ?? 0), 0), fee: pack?.fee ?? 0, asks: [c.automation && "custom automation", c.custom && "custom feature"].filter(Boolean).join(" + ") };
+  if (pack) lines.push({ id: pack.id, name: tr(pack.name), price: pack.price });
+  for (const f of chosen) lines.push({ id: f.id, name: tr(f.name), price: f.id === free ? 0 : f.price, free: f.id === free });
+  if (c.apps) lines.push({ id: "apps", name: c.apps === 1 ? tr("1 additional app") : tr("{n} additional apps", { n: c.apps }), price: c.apps * APP_PRICE });
+  if (c.automation) lines.push({ id: "automation", name: tr("Custom automation"), price: null });
+  if (c.custom) lines.push({ id: "custom", name: tr("Custom feature"), price: null });
+  return { lines, total: lines.reduce((sum, l) => sum + (l.price ?? 0), 0), fee: pack?.fee ?? 0, asks: [c.automation && tr("custom automation"), c.custom && tr("custom feature")].filter(Boolean).join(" + ") };
 }
 
 /** "€1,499", with what is made to order named beside it, because its price comes later */
 export function priceText({ total, asks }: { total: number; asks: string }) {
   if (!asks) return eur(total);
-  return total ? `${eur(total)} + ${asks}` : "Price on request";
+  return total ? `${eur(total)} + ${asks}` : tr("Price on request");
 }
 
 /** Reads a link's choice, for example "fullstack,booking" (/services?pick=fullstack,booking#book). */
@@ -118,7 +120,7 @@ const lowest = (automation: boolean) => eur(Math.min(...FEATURES.filter((f) => A
 
 /** the desk's poster and computer: two packages, the automations and the other features, in few words. On the poster the last one is small print. */
 export const PLANS = [
-  ...PACKAGES.map((p) => ({ n: p.name.replace("application", "app"), t: `${p.text}.`, price: eur(p.price), from: false, f: p.short, care: `${eur(p.fee)} / month` })),
+  ...PACKAGES.map((p) => ({ n: p.name.replace("application", "app"), t: `${p.text}.`, price: eur(p.price), from: false, f: p.short, care: `${eur(p.fee)} / ${tr("month")}` })),
   { n: "Automations", t: "Work that happens by itself, so nobody has to remember it.", price: lowest(true), from: true, f: ["Email and alerts", "Booking and ordering", "Payments, live tracking", "Chatbot, or your own"], care: "" },
   { n: "Additional services", t: "Add only what you need.", price: lowest(false), from: true, f: ["Shopping cart", "Admin and user pages", "One more language", "3D animation"], care: "" },
 ];

@@ -7,6 +7,7 @@ import { Button, Image, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 import { GithubIcon } from "../shell/icons";
 import type { ProjectCardInfo } from "../shell/project-card/ProjectCard";
 import { youtubeEmbedUrl } from "../../lib/video";
+import { tr } from "../../lib/i18n";
 
 export const PROJECT_DETAILS_TITLE_ID = "project-details-title";
 
@@ -29,7 +30,7 @@ type Props = {
  * demo video in its place once play is pressed (a YouTube player, loaded only then), with the tech and the links under it; at the right what the project gives, my part
  * and its story. On a wide screen the whole story is open, so nobody has to press to see why it is built like this; on a phone it opens part by part.
  */
-export function ProjectDetails({ project, relatedCount, autoPlay = false, onClose, liveLabel = "Live project", action }: Props) {
+export function ProjectDetails({ project, relatedCount, autoPlay = false, onClose, liveLabel = tr("Live project"), action }: Props) {
   const embed = project.video ? youtubeEmbedUrl(project.video) : undefined;
   const [playing, setPlaying] = useState(autoPlay && !!embed);
   // the window opens only after a press, so the browser is always there to ask
@@ -41,7 +42,7 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
         {playing && embed ? (
           <iframe
             src={embed}
-            title={`${project.title} demo video`}
+            title={tr("{name} demo video", { name: project.title })}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
@@ -54,12 +55,12 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
           </span>
         )}
         {embed && !playing && (
-          <button type="button" className="project-play" onClick={() => setPlaying(true)} aria-label={`Play the ${project.title} demo video`}>
+          <button type="button" className="project-play" onClick={() => setPlaying(true)} aria-label={tr("Play the {name} demo video", { name: project.title })}>
             <Play size={30} aria-hidden="true" />
           </button>
         )}
         {!playing && project.badges && project.badges.length > 0 && (
-          <List direction="row" className="card-badges" aria-label="Status">
+          <List direction="row" className="card-badges" aria-label={tr("Status")}>
             {project.badges.map((b) => (
               <li key={b.label} className={`card-badge is-${b.tone}`}>{b.label}</li>
             ))}
@@ -78,8 +79,8 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
             type="button"
             onClick={onClose}
             className="button icon-action"
-            aria-label="Close"
-            title="Close"
+            aria-label={tr("Close")}
+            title={tr("Close")}
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -87,7 +88,7 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
 
         <Text className="project-value">{project.value}</Text>
         <Text className="project-context">{project.context}</Text>
-        {project.result && <Text className="project-result"><Check size={18} strokeWidth={2.5} aria-hidden="true" /><span><span className="sr-only">Result: </span>{project.result}</span></Text>}
+        {project.result && <Text className="project-result"><Check size={18} strokeWidth={2.5} aria-hidden="true" /><span><span className="sr-only">{tr("Result")}: </span>{project.result}</span></Text>}
         {project.story && project.story.length > 0 ? (
           <div className="project-story">
             {project.story.map(({ title, text }, i) => (
@@ -107,13 +108,13 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
         {/* the story stays short: the long process lives in the articles */}
         {project.relatedHref && relatedCount > 0 && (
           <Button as="a" href={project.relatedHref} className="arrow-link project-articles">
-            {relatedCount === 1 ? "The whole process, in the article" : `The whole process, in ${relatedCount} articles`}
+            {relatedCount === 1 ? tr("The whole process, in the article") : tr("The whole process, in {n} articles", { n: relatedCount })}
             <ArrowRight size={16} aria-hidden="true" />
           </Button>
         )}
 
         {project.stack.length > 0 && (
-          <List direction="row" className="tech-chips" aria-label="Technologies">
+          <List direction="row" className="tech-chips" aria-label={tr("Technologies")}>
             {project.stack.map((t) => <li key={t}>{t}</li>)}
           </List>
         )}
@@ -128,7 +129,7 @@ export function ProjectDetails({ project, relatedCount, autoPlay = false, onClos
             {/* a video YouTube can't embed stays a link */}
             {project.video && !embed && (
               <Button as="a" href={project.video} {...external} className="arrow-link text-sm gap-2">
-                <CirclePlay size={16} aria-hidden="true" /> Demo video
+                <CirclePlay size={16} aria-hidden="true" /> {tr("Demo video")}
               </Button>
             )}
             {project.github && (

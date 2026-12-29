@@ -1,0 +1,13 @@
+---
+// The written project pages are gone: a project's details open in a modal on the projects page.
+// Old links (/projects/<slug>) still arrive there, with that project open.
+import { bothLanguages, link } from "../../../lib/i18n";
+import { getProjects } from "../../../lib/content";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.flatMap((project) => bothLanguages().map(({ params }) => ({ params: { ...params, slug: project.id } })));
+}
+
+return Astro.redirect(link(`/projects?project=${Astro.params.slug}`));
+---

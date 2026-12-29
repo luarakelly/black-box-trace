@@ -1,0 +1,295 @@
+---
+title: "Projektikehyksen suunnittelu: CI/CD"
+subtitle: "Samat komennot omalla koneella ja CI:ssä, Docker kaikelle ajettavalle ja palvelinympäristö tarkoituksen mukaan."
+description: "Miten jokainen projekti kulkee koneeltani tuotantoon: yksi justfile ainoana paikkana komennoille, GitHub Actions, joka vain kutsuu sitä, Docker-kuvat, julkaisut tageista, salaisuudet ja milloin käytän Railwayta, Renderiä, Cloudflarea tai GitHub Pagesia."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Perustavaihe käytännössä
+
+[Osa 1](/fi/blog/project-framework) asetti perustavaiheelle yhden säännön: lint, muotoilu, tyyppitarkistus, testit ja build menevät
+kaikki läpi tyhjässä projektissa ennen kuin ominaisuuksien tekeminen alkaa. Tämä osa kertoo, miten sääntö pidetään voimassa projektin
+loppuelämän ajan ja miten koodi kulkee koneeltani julkaistulle sivustolle.
+
+Se lepää kolmen osan varassa, jotka ovat samat jokaisessa projektissa teknologiasta riippumatta:
+
+:::cards
+::card[justfile]{icon="terminal" text="Ainoa paikka, johon komennot kirjoitetaan. just check ajaa täsmälleen sen, mitä CI ajaa."}
+::card[GitHub Actions]{icon="workflow" text="Työnkulut, jotka asentavat työkalut ja kutsuvat just-reseptejä. Mistään komennosta ei ole toista kopiota."}
+::card[Docker]{icon="container" text="Yksi Dockerfile julkaistavaa sovellusta kohti kansiossa infra/docker/. CI ja palvelinympäristö rakentavat saman kuvan."}
+:::
+
+Esimerkit ovat oikeita: Twinora Lab (FastAPI-palvelin ja React-asiakasohjelma Renderissä), tämä päiväkirja (staattinen Astro-sivusto
+Cloudflaressa) ja intrinsic-ui-kirjasto (julkaistaan tageista, dokumentaatio GitHub Pagesissa).
+
+---
+
+## Yksi justfile
+
+[just](https://github.com/casey/just) on komentojen ajaja: repositorion juuressa oleva `justfile` luettelee nimettyjä reseptejä, ja
+`just <recipe>` ajaa yhden. Se korvaa kasan `package.json`-skriptejä, Makefile-tiedostoja ja README-ohjeita siitä, mitä pitää kirjoittaa.
+
+### Reseptien vakionimet
+
+Jokaisessa projektissa on samat reseptien nimet. Teknologia päättää, mitä ne ajavat, mutta ei koskaan nimeä niitä uudelleen:
+
+| Resepti | Ajaa |
+|---|---|
+| `just setup` | asentaa kaiken, mitä uusi klooni tarvitsee |
+| `just dev` | sovellus kehitystilassa |
+| `just lint` / `just typecheck` / `just test` / `just build` | yksi tarkistus kukin |
+| `just check` | **lint, tyyppitarkistus, testit ja build: täsmälleen sama kuin CI:ssä** |
+| `just e2e` | selaintestit oikeaa palvelinta vasten |
+| `just contracts` | luo tyypit uudelleen sopimuksista |
+| `just db-up` / `just db-migrate` | käynnistää paikallisen tietokannan, ajaa migraatiot |
+| `just docker-build` / `just docker-run` | rakentaa ja ajaa kuvan, jota palvelinympäristö ajaa |
+| `just secrets` | vie `.env`-tiedoston GitHubin salaisuuksiin |
+| `just release <version>` | merkitsee julkaisun tagilla |
+
+Tässä on Twinoran `justfile`-tiedoston ydin. `check` on vain lista muista resepteistä:
+
+```just
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+
+check: lint typecheck test build
+
+lint:
+    pnpm lint
+
+typecheck:
+    pnpm typecheck
+
+test:
+    pnpm test
+
+build:
+    pnpm build
+```
+
+Ensimmäinen rivi kannattaa kopioida: sen ansiosta sama `justfile` toimii Windowsissa, jossa kehitän, ja Linux-koneilla, joilla CI
+toimii.
+
+**Sääntö, joka tekee tästä toimivan:** `just check` ajaa täsmälleen sen, mitä CI ajaa, joten *menee läpi omalla koneella* tarkoittaa
+*menee läpi CI:ssä*. Samat komennot, samat lukkotiedostot. Twinoran CI/CD-asiakirja sanoo sen lyhyesti: aja `just check` ennen pushia. Jos se menee läpi omalla koneella, se menee läpi myös CI:ssä.
+
+---
+
+## GitHub Actions, joka vain kutsuu justia
+
+Työnkulun tehtävä on saada puhdas kone siihen pisteeseen, että se voi ajaa komennon `just check`: hakea koodi, asentaa työkalut
+välimuisteineen ja asentaa riippuvuudet lukkotiedosto jäädytettynä. Sitten se kutsuu reseptejä. Siinä ei koskaan ole omaa kopiota
+komennosta, koska kaksi kopiota ajautuu aina erilleen.
+
+### Ensin tarkistukset, sitten julkaisu
+
+Tämän päiväkirjan työnkulku on malli, jota käytän kaikkialla: `check`-työ jokaisessa pushissa ja pull requestissa sekä `deploy`-työ,
+joka ajetaan vain `main`-haarassa ja vain, kun `check` on mennyt läpi:
+
+```yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never cut a deploy off halfway
+```
+
+Suurin osa hyödystä on kolmessa yksityiskohdassa:
+- **Uusi push peruu vanhemman pull request ‑ajon,** mutta ei koskaan julkaisua. Puolivalmis julkaisu on pahempi kuin
+  hidas.
+- **`needs: check`** tarkoittaa, ettei rikkinäinen koodi pääse tuotantoon, päätyipä se `main`-haaraan miten tahansa.
+- **`environment: production`** pitää julkaisun salaisuudet GitHub-ympäristössä, erillään siitä, mitä pull requestit voivat
+  lukea.
+
+Päiväkirjan työnkulku on vanhempi kuin `justfile`-sääntö, joten sen vaiheet kutsuvat suoraan `pnpm`-komentoja. Ne ovat samat neljä
+komentoa, jotka `just check` ajaa. Uudet projektit kutsuvat `just check` -komentoa yhdessä vaiheessa.
+
+### Lisää töitä, sama ajatus
+
+Twinoran CI:ssä on kolme työtä: **check**, **e2e** (Playwright Chromiumissa; HTML-raportti liitetään ajoon, kun se epäonnistuu) ja
+**Docker-kuvan rakennus**, joten rikki mennyt Dockerfile pysäyttää pull requestin eikä julkaisua.
+
+### Lukitse versiot ja tarkista, että ne ovat olemassa
+
+Jokainen action lukitaan tarkkaan versioon, ja jokainen versio tarkistetaan sen julkaisuista
+(`gh api repos/<action>/releases/latest`) ennen kuin se otetaan käyttöön. Muistista kirjoitettu versio joko puuttuu kokonaan tai on
+jo vanha.
+
+### Työnkulkujen ajaminen omalla koneella
+
+`just check` kattaa sen, mitä CI tarkistaa. Kun haluat kokeilla itse työnkulun muutosta ennen pushia,
+[act](https://github.com/nektos/act) ajaa GitHub Actions ‑työnkulut paikallisesti Dockerissa. Näin työnkulun muutoksen voi testata ilman
+jonoa ”fix CI” ‑committeja.
+
+---
+
+## Docker kaikelle ajettavalle
+
+Jokaisella julkaistavalla sovelluksella on yksi Dockerfile, `infra/docker/<app>.Dockerfile`, ja se on ainoa tapa rakentaa sovellus
+palvelimelle:
+
+- **Monivaiheinen:** rakennusvaihe, jossa ovat kääntäjät ja kehitysriippuvuudet, ja sitten pieni ajovaihe, jossa on vain se, mitä
+  sovellus tarvitsee toimiakseen.
+- **Rakennetaan CI:ssä** jokaisessa pull requestissa, joten se ei voi rikkoutua huomaamatta.
+- **Palvelinympäristö rakentaa** samasta tiedostosta, joten tuotannossa toimii se, minkä CI rakensi.
+- **Savutestattu:** `just docker-build` rakentaa sen, ja `just smoke` tarkistaa, että käynnissä oleva kontti vastaa. Twinoran rakennus
+  myös kääntää palvelimen Nuitkalla, ja sen savutesti ajetaan käännettyä kuvaa vasten.
+
+Tietokanta ei ole sovelluksen kuvassa. Omalla koneella se on oma konttinsa tiedostossa `infra/docker/compose.yaml` (osa 4). Tuotannossa
+se on palveluntarjoajan hallinnoima tietokanta.
+
+---
+
+## Palvelinympäristö tarkoituksen mukaan
+
+Se, missä sovellus toimii, riippuu siitä, mikä se on ja mitä varten se on:
+
+| Sovellus | Ympäristö | Käyttötarkoitus |
+|---|---|---|
+| on palvelin | **Railway** | asiakasprojektit ja vakavat projektit |
+| on palvelin | **Render** | kokeilut ja demot |
+| on staattinen | **Cloudflare** | staattiset sivustot, joihin voi myöhemmin lisätä hieman palvelinkoodia reunalle |
+| on staattinen | **GitHub Pages** | yksinkertaisin staattinen ylläpito, esimerkiksi kirjaston dokumentaatio |
+
+Jokainen ympäristö noudattaa samaa sääntöä kuin työnkulut: **julkaistu sovellus päivittyy vasta, kun `main`-haaran tarkistukset ovat menneet
+läpi.**
+
+### Render: kokeilut ja esikatselu jokaiselle pull requestille
+
+Twinora Lab toimii Renderissä Blueprintistä, `render.yaml`-tiedostosta, joka on repositoriossa:
+
+```yaml
+services:
+  - type: web
+    name: twinora-lab
+    runtime: docker
+    dockerfilePath: ./infra/docker/lab.Dockerfile
+    dockerContext: .
+    plan: free
+    region: frankfurt # can't be changed after creation
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass # deploy main only when its GitHub checks (CI) pass
+    previews:
+      generation: automatic # a preview site for every pull request
+```
+
+Kaksi asetusta tekee suurimman työn: `autoDeployTrigger: checksPass` sitoo julkaisut CI:hin, ja `previews` antaa jokaiselle pull requestille
+oman väliaikaisen sivuston, jota voi katselmoida ennen yhdistämistä. Ilmaisen tason rajat kerrotaan avoimesti tiedoston omissa
+kommenteissa: palvelu menee lepotilaan 15 minuutin jälkeen, jos liikennettä ei ole, ja sen levy on väliaikainen. Se sopii kokeiluun. Siksi
+asiakastyöt menevät muualle.
+
+### Railway: asiakas- ja vakavat projektit
+
+Projekteissa, joissa on oikeita käyttäjiä ja oikeaa dataa, vakioin Railwayn: sama Dockerfile, repositoriossa `railway.json`, hallinnoitu
+PostgreSQL sovelluksen vieressä ja julkaisut, jotka odottavat CI:tä. groundwork (alempana) tulee luomaan tämän tiedoston samalla tavalla kuin
+se luo `render.yaml`-tiedoston.
+
+### Cloudflare: tämä päiväkirja
+
+Tämä päiväkirja on staattinen sivusto. Työnkulun `deploy`-työ ajaa komennon `wrangler deploy` valmiiksi rakennetulla sivustolla.
+API-avain ja tilin tunniste ovat salaisuuksina `production`-ympäristössä.
+
+### GitHub Pages: intrinsic-ui:n dokumentaatio
+
+Kirjaston dokumentaatiosivusto rakennetaan jokaisessa pushissa `main`-haaraan, joka koskee kirjastoa tai sivustoa. Sitten rakennettu sivusto
+ladataan `actions/upload-pages-artifact`-actionilla ja julkaistaan. Palvelinympäristöä ei tarvitse määrittää: työnkulku on koko
+julkaisu.
+
+---
+
+## Julkaisut tageista
+
+Osa projekteista julkaisee paketin tai kuvan verkkosivuston sijasta (tai sen lisäksi). Kummassakin tapauksessa julkaisu on **git-tagi**, ja
+työnkulku tekee loput:
+
+| Projekti | Komento | Tagi käynnistää | Tulos |
+|---|---|---|---|
+| **intrinsic-ui** | commit `release: X.Y.Z`, sitten tagi `vX.Y.Z` | `release.yml` | GitHub-julkaisu, jossa paketti (`.tgz`) on liitteenä |
+| **Twinora Lab** | `just release 0.1.0` | `publish-image.yml` | kuva ghcr.io-palvelussa, tageina `0.1.0`, `0.1` ja `latest` |
+
+intrinsic-ui:n julkaisutyönkulku hylkää tagin, joka ei vastaa `package.json`-tiedoston versiota, ja ajaa sitten kaikki tarkistukset ennen
+pakkaamista:
+
+```yaml
+- name: Tag must match package.json version
+  run: |
+    pkg="v$(node -p "require('./package.json').version")"
+    if [ "$pkg" != "$GITHUB_REF_NAME" ]; then
+      echo "Tag $GITHUB_REF_NAME does not match package.json ($pkg)"; exit 1
+    fi
+- run: pnpm check
+- name: Pack
+  run: pnpm pack
+```
+
+Twinoran `just release` tarkistaa, että kaikki on commitoitu, vie `main`-haaran, luo tagin ja vie sen. Julkaisu ei koskaan vaadi
+enempää kuin yhden komennon, joten se ei koskaan tarvitse tarkistuslistaa.
+
+---
+
+## Salaisuudet
+
+Salaisuudet ovat täsmälleen kahdessa paikassa, eikä kumpikaan ole repositorio:
+
+| Missä | Mitä | Miten |
+|---|---|---|
+| `.env` omalla koneellani (git ohittaa) | oma kopioni, jonka säilytän ja voin viedä uudelleen | kopioi `.env.example` ja täytä se |
+| GitHub → Settings → Secrets and variables → Actions | mitä työnkulut lukevat | `just secrets`, joka ajaa komennon `gh secret set --env-file .env` |
+
+`.env.example` on versionhallinnassa: jokainen muuttuja ilman arvoja, joten uusi klooni tietää, mitä tarvitaan. Palvelinympäristön omat
+salaisuudet (tietokantojen osoitteet, API-avaimet) asetetaan sen hallintapaneelissa. Salaisuutta ei koskaan tulosteta: jos skriptin pitää
+näyttää, että se on olemassa, se näyttää sen pituuden.
+
+---
+
+## Gitin puoli
+
+Putki suojaa vain sen, mikä kulkee sen läpi, joten:
+
+- **Mitään ei viedä suoraan `main`-haaraan.** Jokainen muutos on haara ja pull request, ja tarkistusten on mentävä läpi ennen
+  yhdistämistä.
+- **Commitit on ryhmitelty ja nimetty sovitulla tavalla:** `feat(areas): …`, `docs(app-shell): …`, `ci: …`, joten historiaa voi lukea
+  muutosluettelona.
+- **Yksi asia committia kohti,** ja tiedostot lisätään polku kerrallaan, joten jokaisen commitin voi katselmoida ja perua
+  erikseen.
+
+:::takeaways
+1. **Kirjoita jokainen komento kerran, justfileen.** Työnkulut kutsuvat reseptejä, joten oma kone ja CI eivät voi ajautua erilleen, ja ”menee läpi omalla koneella” tarkoittaa ”menee läpi CI:ssä”.
+2. **Julkaise vasta, kun tarkistukset ovat menneet läpi main-haarassa.** Työnkulussa `needs: check`, Renderissä `checksPass`: rikkinäinen koodi ei pääse tuotantoon.
+3. **Rakenna yksi kuva kaikkialle.** CI:n rakentama Dockerfile on se, jota palvelinympäristö ajaa, ja CI rakentaa sen jokaisessa pull requestissa.
+4. **Valitse palvelinympäristö tarkoituksen mukaan.** Render kokeiluihin (esikatselut, ilmainen taso, joka menee lepotilaan), Railway asiakkaille, Cloudflare tai GitHub Pages staattisille sivustoille.
+5. **Julkaisu on tagi.** Yksi komento luo sen; työnkulku tarkistaa, rakentaa ja julkaisee.
+6. **Salaisuudet eivät koskaan päädy repositorioon.** Omalla koneella `.env`, muualla GitHub ja palvelinympäristö, ja `.env.example` dokumentoi ne.
+:::
+
+Seuraavaksi [osa 6](/fi/blog/feature-loop-framework) kokoaa kaikki kerrokset yhteen: silmukka, joka vie yhden käyttäjätarinan valmiiksi ja
+julkaistuksi pystysiivuksi.

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import { TableOfContents, type TocItem } from "@luarakelly/intrinsic-ui";
+import { tr } from "../../lib/i18n";
 
 /**
  * The article's sections. Sticky beside the article on wide screens, a collapsible list above it on
@@ -16,8 +17,8 @@ export function ArticleToc({ items }: { items: TocItem[] }) {
   return (
     <div className="article-toc">
       <details open ref={box} className="article-toc-box">
-        <summary className="article-toc-title">Table of Contents</summary>
-        <TableOfContents items={items} label="Table of contents" />
+        <summary className="article-toc-title">{tr("Table of contents")}</summary>
+        <TableOfContents items={items} label={tr("Table of contents")} />
       </details>
     </div>
   );

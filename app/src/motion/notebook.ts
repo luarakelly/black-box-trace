@@ -1,3 +1,5 @@
+import { tr } from "../lib/i18n";
+
 /**
  * My path is an open notebook (MyPath in components/portfolio/About.tsx, styles/notebook.css). It is scrolled sideways, by touch, by a trackpad, with the arrow keys or with
  * a press on its left or right side, and the scroll turns the page: --p goes from one page to the next, and the CSS turns the paper by it. On a wide screen two pages lie side by side and
@@ -31,7 +33,7 @@ export function openNotebook() {
       const open = wide.matches ? Math.floor(n / 2) === at : n === at;
       page.querySelectorAll("a").forEach((a) => { a.tabIndex = open ? 0 : -1; });
     });
-    const text = `Page ${at + 1} of ${last() + 1}`;
+    const text = tr("Page {n} of {all}", { n: at + 1, all: last() + 1 });
     if (count.textContent !== text) count.textContent = text;
   }
 

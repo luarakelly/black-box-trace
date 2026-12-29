@@ -35,6 +35,18 @@ Run from `app/`:
   `project: <project file name>` and `stepId: <step id>`.
 - Use `##` for section headings inside a post; the page already has the post title as its `<h1>`.
 
+## Two languages
+
+English is at `/about`, Finnish at `/fi/about` (`src/lib/i18n/index.ts`). The pages are in `src/pages/[...lang]/`, and
+each is built once per language.
+
+- A text in the code: write it as `tr("My text")` and add its Finnish to `src/lib/i18n/fi.ts`.
+- A post or project: its Finnish words are in the file with the same name in `src/content/fi/`.
+- A link to a page of the site: `link("/services")` keeps the visitor's language.
+- `pnpm test` and `pnpm build` stop when a text, a post or a project has no Finnish.
+- The CV has two files, `public/cv/Luara_Silva_CV.pdf` and `Luara_Silva_CV_suomi.pdf`, and the same words are in the
+  desk's `cv.js`: change them together.
+
 ## Automation (GitHub Actions)
 
 `.github/workflows/ci.yml` (at the repository root):
@@ -51,7 +63,7 @@ updates; CI checks each one before you merge it.
 
 ## The 3D desk (home page hero)
 
-The home page opens on my desk in 3D: a page of its own, `src/pages/desk.astro` (at `/desk`), shown in a
+The home page opens on my desk in 3D: a page of its own, `src/pages/[...lang]/desk.astro` (at `/desk`), shown in a
 frame. Its code is in `src/components/desk/`, built with the rest of the site (three.js is loaded only there,
 after its loading screen is up):
 

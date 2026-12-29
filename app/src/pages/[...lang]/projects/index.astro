@@ -1,0 +1,20 @@
+---
+import { bothLanguages, tr } from "../../../lib/i18n";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ProjectsSection } from "../../../components/projects/ProjectsSection";
+import { getProjectCards } from "../../../lib/content";
+
+export function getStaticPaths() {
+  return bothLanguages();
+}
+
+const projects = await getProjectCards();
+---
+
+<BaseLayout
+  wide
+  title={tr("Projects")}
+  description={tr("Projects I'm working on, have shipped, or am experimenting with.")}
+>
+  <ProjectsSection client:load projects={projects} />
+</BaseLayout>

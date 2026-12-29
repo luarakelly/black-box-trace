@@ -3,6 +3,7 @@ import { ArrowRight, Check, Code2, Play, SquareArrowOutUpRight } from "lucide-re
 import { Button, Card, Image, List, Stack, Text } from "@luarakelly/intrinsic-ui";
 
 import { GithubIcon } from "../icons";
+import { tr } from "../../../lib/i18n";
 
 export type ProjectCardInfo = {
   title: string;
@@ -67,13 +68,13 @@ export function ProjectCard({ project, openLabel }: { project: ProjectCardInfo; 
         )}
         {/* a demo video: a play button in the middle of the image opens the details and plays it */}
         {project.video && project.openHref && (
-          <a className="project-play" href={`${project.openHref}&play=1`} aria-label={`Play the ${project.title} demo video`}>
+          <a className="project-play" href={`${project.openHref}&play=1`} aria-label={tr("Play the {name} demo video", { name: project.title })}>
             <Play size={26} aria-hidden="true" />
           </a>
         )}
         {/* status badges sit on the corner of the image */}
         {project.badges && project.badges.length > 0 && (
-          <List direction="row" className="card-badges" aria-label="Status">
+          <List direction="row" className="card-badges" aria-label={tr("Status")}>
             {project.badges.map((b) => (
               <li key={b.label} className={`card-badge is-${b.tone}`}>{b.label}</li>
             ))}
@@ -84,9 +85,9 @@ export function ProjectCard({ project, openLabel }: { project: ProjectCardInfo; 
         <Text as="h3" className="project-name clamp-1" title={project.title}>{title}</Text>
         <Text className="project-value">{project.value}</Text>
         <Text className="project-context">{project.context}</Text>
-        {project.result && <Text className="project-result"><Check size={18} strokeWidth={2.5} aria-hidden="true" /><span><span className="sr-only">Result: </span>{project.result}</span></Text>}
+        {project.result && <Text className="project-result"><Check size={18} strokeWidth={2.5} aria-hidden="true" /><span><span className="sr-only">{tr("Result")}: </span>{project.result}</span></Text>}
         {project.stack.length > 0 && (
-          <List direction="row" className="tech-chips" aria-label="Technologies">
+          <List direction="row" className="tech-chips" aria-label={tr("Technologies")}>
             {project.stack.slice(0, 3).map((t) => (
               <li key={t}>{t}</li>
             ))}
@@ -101,18 +102,18 @@ export function ProjectCard({ project, openLabel }: { project: ProjectCardInfo; 
           </button>
         ) : project.relatedHref && (
           <Button as="a" href={project.relatedHref} className="arrow-link text-sm">
-            Related articles <ArrowRight size={14} aria-hidden="true" />
+            {tr("Related articles")} <ArrowRight size={14} aria-hidden="true" />
             <span className="sr-only">: {project.title}</span>
           </Button>
         )}
         <Stack direction="row" align="center" gap="1" className="project-links">
           {project.live && (
-            <Button as="a" href={project.live} {...external} className="icon-action" aria-label={`${project.title}: live project`} title="Live project">
+            <Button as="a" href={project.live} {...external} className="icon-action" aria-label={`${project.title}: ${tr("Live project")}`} title={tr("Live project")}>
               <SquareArrowOutUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
             </Button>
           )}
           {project.github && (
-            <Button as="a" href={project.github} {...external} className="icon-action" aria-label={`${project.title}: GitHub repository`} title="GitHub repository">
+            <Button as="a" href={project.github} {...external} className="icon-action" aria-label={`${project.title}: ${tr("GitHub repository")}`} title={tr("GitHub repository")}>
               <GithubIcon size={20} />
             </Button>
           )}

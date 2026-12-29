@@ -1,28 +1,32 @@
 ---
-import { getEntry, render } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import "../../styles/article.css";
+import { lang, LANGS, link as to } from "../../../lib/i18n";
+import { render } from "astro:content";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/article.css";
 
-import { ArticleAside } from "../../components/article/ArticleAside";
-import ArticleHeader from "../../components/article/ArticleHeader.astro";
-import TableOfContents from "../../components/article/TableOfContents.astro";
-import { articleBlocks } from "../../components/article/blocks";
-import { getPublishedPosts } from "../../lib/content";
-import { readingNext, readingTime } from "../../lib/content-utils";
+import { ArticleAside } from "../../../components/article/ArticleAside";
+import ArticleHeader from "../../../components/article/ArticleHeader.astro";
+import TableOfContents from "../../../components/article/TableOfContents.astro";
+import { articleBlocks } from "../../../components/article/blocks";
+import { getProjects, getPublishedPosts, inFinnish } from "../../../lib/content";
+import { readingNext, readingTime } from "../../../lib/content-utils";
 
 // drafts get no page: getPublishedPosts() leaves them out
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts(); // newest first
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+  const all = await Promise.all(LANGS.map(async (l) => {
+    const posts = await getPublishedPosts(l); // newest first
+    return posts.map((post) => ({ params: { lang: l === "en" ? undefined : l, slug: post.id }, props: { post, posts } }));
+  }));
+  return all.flat();
 }
 
 const { post, posts } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings } = await render(lang() === "fi" ? await inFinnish(post) : post);
 const { title, subtitle, description, date, project } = post.data;
 
-const link = (p: (typeof posts)[number]) => ({ href: `/blog/${p.id}`, title: p.data.title });
-const projectEntry = project ? await getEntry("projects", project) : undefined;
-const projectLink = projectEntry && { href: `/projects?project=${projectEntry.id}`, title: projectEntry.data.title };
+const link = (p: (typeof posts)[number]) => ({ href: to(`/blog/${p.id}`), title: p.data.title });
+const projectEntry = (await getProjects()).find((p) => p.id === project);
+const projectLink = projectEntry && { href: to(`/projects?project=${projectEntry.id}`), title: projectEntry.data.title };
 
 const reading = readingNext(posts, post);
 const next =

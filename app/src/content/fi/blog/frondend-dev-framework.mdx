@@ -1,0 +1,406 @@
+---
+title: "Projektikehyksen suunnittelu: käyttöliittymä vaihe vaiheelta"
+subtitle: "Rakenne ensin, brändi viimeisenä: yksi käyttöliittymäkirjasto jokaiseen projektiin, millä tahansa näytöllä."
+description: "Miten rakennan nyt jokaisen käyttöliittymän: suunnittelen sivut, teen asettelun intrinsic-ui:lla niin, että se sopii kaikenkokoisille näytöille, ja lisään brändin sen päälle. Asiakasohjelman kerrokset, kaksi kierrosta ja sama ajatus työpöydällä ja mobiilissa."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Ennen kuin avaat editorin
+
+[Osa 1](/fi/blog/project-framework) esitteli kehyksen: vaiheet, asiakirjat ja yhden rakenteen jokaiseen
+projektiin. Tämä artikkeli soveltaa sitä käyttöliittymään.
+
+Vaiheet ovat samat. Erona on, että käyttöliittymässä on kaksi hyvin erilaista ongelmaa sekaisin, ja
+suurin osa frontendin sotkusta syntyy siitä, että ne ratkaistaan yhtä aikaa:
+
+::::compare
+:::side[Rakenne]{tone="approach" subtitle="Missä asiat ovat ja miten ne liikkuvat"}
+- Mitä sivuja on ja mitä kullakin on
+- Miten asettelu mukautuu käytettävissä olevaan tilaan
+- Mitä tapahtuu, kun data latautuu, puuttuu tai on rikki
+- Näppäimistökäyttö, nimilaput, kohdistus
+:::
+:::side[Brändi]{tone="approach" subtitle="Miltä se näyttää"}
+- Värit, vaalea ja tumma teema
+- Fontit ja tekstikokojen asteikko
+- Reunaviivat, varjot, hover-tehosteet
+- Animaatiot
+:::
+::::
+
+Siksi frontend rakennetaan **kahdessa kierroksessa**: ensin rakenne asettelukirjastolla, joka ei tuo
+mukanaan ulkoasua, ja sitten brändi sen päälle sovelluksen omassa CSS:ssä. Kirjasto on
+[intrinsic-ui](/fi/blog/personal-ui-sdk), jonka rakensin juuri tätä jakoa varten ja jota käytän nyt
+jokaisessa käyttöliittymässä: tässä päiväkirjassa, kirjaston dokumentaatiosivustossa ja niiden jälkeen
+tulevissa projekteissa.
+
+Itse lähestymistapa ei riipu kielestä: millä tahansa käyttöliittymäteknologialla voi erottaa rakenteen
+brändistä. Esimerkeissä käytetään Reactia, TypeScriptiä ja Viteä (tai Astroa), koska kirjasto on tehty
+niille. Kun jokin koskee vain Reactia, sanon sen.
+
+---
+
+## Vaihe 1 · Idea: toiminnoista sivuiksi
+
+Ideavaihe antaa keskeiset toiminnot verbeinä (osa 1). Käyttöliittymässä muuta ne heti **sivuiksi ja
+modaaleiksi**, koska jokainen myöhempi päätös riippuu siitä listasta.
+
+Tässä päiväkirjassa *lue artikkeli* on artikkelisivu, *selaa ja suodata artikkeleita* on blogisivu, *katso,
+mitä on rakenteilla* on projektisivu ja *ota yhteyttä* on yhteydenottolomake Minusta-sivulla. Rajoitteet: ei
+kirjautumista, ei julkaisujärjestelmää, ei omaa taustajärjestelmää. Koko: keskikokoinen, riittävä
+perusteeksi yhteiselle asettelukerrokselle.
+
+Kirjoita sitten **yksi lyhyt asiakirja sivua tai modaalia kohti** (`docs/pages/<page>.md`):
+
+- **Asettelu:** mitä sivulla on, missä järjestyksessä ja mikä on tärkeintä
+- **Tilat:** lataus, tyhjä, virhe ja tavallinen tilanne
+- **Vuorovaikutus:** mitä kukin ohjain tekee ja mikä osoitteessa muuttuu
+
+Kun tyhjän tilan kirjoittaa muistiin nyt, säästyy myöhemmin uudelta suunnittelulta. Twinoran Areas-sivulla
+”kun laitoksessa ei ole alueita, näen tekstin *No areas yet* ja painikkeen *Add area*” on hyväksymiskriteeri
+ja siis testi jo ennen kuin yhtään komponenttia on olemassa.
+
+---
+
+## Vaihe 3 · Arkkitehtuuri
+
+### Mallikuvat ovat vain asettelua varten
+
+Aloita kuvasta. [Stitch](https://stitch.withgoogle.com) ja [Figma](https://figma.com) käyvät molemmat.
+Tavoite ei ole pikselintarkka suunnitelma, vaan vertailukuva, joka vastaa asettelun kysymyksiin ennen kuin
+ne hautautuvat koodiin.
+
+Yksi Twinoran säännöistä: **mallikuvaa käytetään vain asetteluun.** Sovellus pitää omat värinsä ja tyylinsä,
+jotka on määritelty yhdessä paikassa. Mallikuvat elävät, niitä piirretään uudelleen eri työkaluilla, ja
+niissä on se paletti, jonka työkalu sattui valitsemaan. Jos kopioit niiden värit, jokaisesta näkymästä tulee
+hieman erilainen.
+
+Kaksi muuta sääntöä, jotka syntyivät mallikuvien mukaan rakentamisesta:
+- **Ei teeskenneltyjä ominaisuuksia.** Mallikuvan toiminto, jonka ominaisuutta ei ole vielä rakennettu,
+  näytetään **pois käytöstä, ja sen vihjeteksti on ”Coming soon”**. Siihen voi silti siirtyä näppäimistöllä,
+  ja ruudunlukija kertoo sen olevan pois käytöstä.
+- **Ei painikkeita asioille, joita sovellus ei koskaan tee.** Mallikuva on toivelista. Osan 1 rajaussääntö
+  päättää.
+
+### Asiakasohjelman kerrokset
+
+Asiakasohjelmalla on omat kerroksensa ja sama sääntö kuin palvelimella: **tuonnit kulkevat yhteen suuntaan.**
+
+:::layers{note="Sivut kokoavat ominaisuudet; ominaisuudet käyttävät yhteisiä osia; mikään ei kurota takaisin ylös."}
+::layer[Sivut]{icon="file" items="yksi kansio reittiä kohti · kokoaa ominaisuudet · ei liiketoimintalogiikkaa"}
+::layer[Ominaisuudet]{icon="puzzle" items="yksi kansio ominaisuutta kohti · komponentit, hookit · julkinen index"}
+::layer[Yhteiset]{icon="share-2" items="api/ (ainoa fetch) · koko sovelluksen komponentit · yleiset hookit"}
+::layer[Tyylit]{icon="palette" items="tokens.css (ainoat värit) · global.css"}
+:::
+
+Tämä on Twinoran rakenteen asiakasohjelman puoli ja vakio jokaisessa projektissa:
+
+```txt
+src/client/app/
+  main.tsx                  entry: creates the API client and the router
+  navigation/               routes.tsx (routes, data loaders, breadcrumbs), paths.ts (URL builders)
+  styles/                   tokens.css (the ONLY place colours are defined), global.css
+  shared/
+    api/                    client.ts: the one place that calls fetch, typed from the contracts
+    components/<group>/     app-wide: layout/ (AppShell, Breadcrumbs), sidebar/, dialogs/ …
+    hooks/                  generic: use-media-query, use-debounced-value …
+  features/<feature>/       same name as docs/features/<feature>
+    components/<component>/ one folder per component: header/, area-card/, area-form/ …
+    hooks/                  use-areas, use-create-area … (data through the API interface)
+    index.ts                the feature's public exports: pages import only from here
+  pages/<page>/index.tsx    one folder per route; composes features
+```
+
+Siihen kuuluvat säännöt:
+
+- **Ominaisuus ei koskaan tuo toista ominaisuutta.** Ne kohtaavat sivulla tai reitin kautta.
+- **Vain `shared/api` puhuu verkolle.** Kaikki muu käyttää `<App>Api`-rajapintaa, joten testi voi vaihtaa
+  tilalle jäljitelmän, kun oikeaa palvelinta ei voi vielä käyttää.
+- **Ei käsin kirjoitettuja API-tyyppejä.** Ne luodaan sopimuksista (osa 3), joten asiakasohjelma ja palvelin
+  eivät voi ajautua erilleen.
+- **Data ladataan reittien lataajissa,** ja osoitteet tulevat tiedostosta `navigation/paths.ts`, niitä ei
+  koskaan kirjoiteta käsin.
+- **Tila, joka kuuluu osoitteeseen, on osoitteessa:** valittu kohde, haku, suodattimet. Twinoran
+  Areas-sivulla haku, näkymä ja tilasuodatin ovat `?q=`, `?view=list` ja `?status=ready`. Päivitetty sivu tai
+  jaettu linkki näyttää täsmälleen saman näkymän.
+
+Pieni staattinen sivusto tarvitsee vähemmän: tällä päiväkirjalla ei ole palvelinta, joten sillä ei ole
+`shared/api`-kansiota eikä sopimuksia. Kerrosten nimet pysyvät silti samoina. Minkä pieni projekti jättää
+pois, sen se jättää pois nimeltä mainiten.
+
+---
+
+## Kierros 1 · Rakenne intrinsic-ui:lla
+
+### Komponentin ei pidä tietää näytön kokoa
+
+Tavallisesti asettelusta tehdään responsiivinen kysymällä *”kuinka leveä näyttö on?”*: murtumapisteproppeja,
+`useMediaQuery`, `isMobile`-lippu, joka piirtää toisen puun. Se hajoaa heti, kun komponentti on jossain muualla
+kuin täydessä leveydessä. Leveän näytön sivupalkissa oleva korttiruudukko on näkymän mukaan ”työpöytä”, mutta
+tilaa sillä on vain 300 pikseliä.
+
+intrinsic-ui kysyy toisen kysymyksen: **kuinka paljon tilaa minulla oikeasti on?** Selain vastaa siihen jo, ja
+murtumapisteet korvataan kolmella työkalulla:
+
+:::cards
+::card[Rivitys]{icon="text-wrap" text="Vaakasuuntainen Stack rivittyy oletuksena. Anna osille lähtöleveys ja lupa kasvaa: ne jakavat rivin niin kauan kuin mahtuvat ja asettuvat muuten päällekkäin."}
+::card[Täyttyvät ruudukot]{icon="layout-grid" text="Grid ja minColumnWidth: niin monta saraketta kuin mahtuu, jokainen vähintään sen levyinen."}
+::card[Vähimmäisleveys ja kasvu]{icon="move-horizontal" text="Sivupalkilla on toivottu leveys, ja sen viereinen sisältö kasvaa 999 kertaa nopeammin ja sillä on vähimmäisleveys. Kun sisältö kapenisi liikaa, rivi rivittyy."}
+:::
+
+Näin rakennetut komponentit toimivat muuttumattomina sivulla, sivupalkissa, modaalissa ja koontinäytön
+ruudussa. Puhelimella, tabletilla, 4K-näytöllä ja kokoa muuttavassa työpöytäikkunassa asettelu seuraa
+saamaansa tilaa. **Myös välit ja tekstikoot joustavat:** `gap="4"` on `clamp()`, joka on puhelimella 1rem ja
+kasvaa tasaisesti suuren näytön 1.5remiin.
+
+Kirjaston kultaiset säännöt:
+
+1. Oletuksena `Stack`, kokoelmille `Grid`. Useimmat asettelut ovat yksiulotteisia.
+2. Ei `isMobile`-lippua, ei murtumapisteproppeja, ei asettelun vaihtamista. Jos luulet tarvitsevasi
+   sellaista, asettelusta luultavasti puuttuu `basis`, `minWidth` tai `wrap`.
+3. Jokainen kerros tuo vain alemmasta kerroksesta.
+4. Responsiivisuus tulee asettelusta, ei koskaan ehdollisesta piirtämisestä.
+
+### Mitä käyttää mihinkin
+
+Kirjastolla on omat kerroksensa: tokenit, sitten perusosat, semanttiset kääreet ja toimintamallit. Ensimmäinen
+kierros rakentaa jokaisen sivun näistä eikä mistään muusta:
+
+| Tarvitset | Käytä |
+|---|---|
+| Rivi tai sarake | `Stack` (ja sen `direction`, `gap`, `align`, `wrap`), `Flex` harvinaisiin matalan tason tapauksiin |
+| Kortit, galleriat, ruudut | `Grid` ja `minColumnWidth` tai `Collection` (sama ruudukko aitona `<ul>`-listana) |
+| Leveyden raja | `Container` |
+| Sivun alueet | `Header` (kiinnittyvä, voi piiloutua vierittäessä), `Footer`, `Section`, `Article`, `Aside`, `Hero` |
+| Sisältö | `Card`, `List`, `Navigation`, `Steps`, `Text`, `Tag`, `Image` |
+| Lomakkeet | `FormField` (nimilappu, vihje ja virhe yhdistettynä ruudunlukijoille), `Input`, `Select`, `Textarea`, `Button` |
+| Peittävät osat ja data | `Modal`, `Dropdown`, `Table` (lajiteltava, vierii kapeana sivusuunnassa), `Pagination`, `TableOfContents` |
+| Palaute | `Empty`, `ErrorState`, `Loader`, `ProgressBar`, `Success`, `Toast` |
+| Toiminta | `useHookCollection` (haku, suodatus, sivutus), `useHideOnScroll`, `useElementSize`, `useReturn`, `useScrollSpy`, `useInstallPWA` |
+
+Tässä on oikea komponentti tästä päiväkirjasta, Minusta-sivun Tech & Tools ‑osio. Jokainen asettelupäätös on
+proppi. Media queryjä ei ole missään, ja osio asettuu puhelimella yhteen sarakkeeseen ja leveällä näytöllä
+useampaan:
+
+```tsx
+export function TechAndTools() {
+  return (
+    <Section className="about-section about-tech" aria-labelledby="tech-tools">
+      <Text as="h2" id="tech-tools" className="home-h2 section-heading">Tech &amp; Tools</Text>
+      <Collection minColumnWidth="min(100%, 26rem)" gap="5" className="about-steps">
+        {TECH.map(({ group, items }) => (
+          <Stack key={group} gap="2">
+            <Text as="h3" className="tech-group">{group}</Text>
+            <List direction="row" className="tag-list">
+              {items.map((item) => <li key={item} className="tech-tag">{item}</li>)}
+            </List>
+          </Stack>
+        ))}
+      </Collection>
+    </Section>
+  );
+}
+```
+
+Ja blogisivun haku, aihesuodatin ja sivutus ovat yksi hook. Mikä tahansa muutos palauttaa ensimmäiselle
+sivulle, ja lukumäärät päivittyvät yhdessä:
+
+```tsx
+const list = useHookCollection(posts, {
+  search: step.search({ keys: ["title", "description", "tags"] }),
+  tags: step.filter({ key: "tags", mode: "and" }),
+  page: step.paginate({ perPage: POSTS_PER_PAGE }),
+});
+```
+
+### Rakenna jokainen tila ilman tyylejä
+
+Kierros 1 on valmis, kun jokainen sivu toimii selaimen oletusulkoasulla: tavallinen tilanne, tyhjä tila,
+virhetila ja lataustila, ja näppäimistökäyttö, nimilaput ja kohdistus ovat kaikki kunnossa. Muuta ikkunan
+leveyttä 320 pikselistä täyteen leveyteen, eikä mikään vuoda yli. Jos sivu toimii nyt, brändi ei voi rikkoa
+sitä.
+
+---
+
+## Kierros 2 · Brändi päälle
+
+### Miksi kierrokset eivät riitele
+
+Toinen kierros toimii vain, jos kirjasto ei koskaan taistele sitä vastaan. Tämän säännön varaan intrinsic-ui
+on rakennettu: **komponentin oletukset eivät koskaan ohita luokkiasi.** Jokainen kirjaston oletus (`Stack`in
+väli, `Button`in ulkoasu, `Modal`in tausta) on CSS:ssä, jonka spesifisyys on nolla, `:where(.stack)`,
+`:where(.button)`, joten mikä tahansa oma luokkasi voittaa. Vain antamistasi propeista tulee inline-tyylejä.
+
+Kierros 2 ei siis koskaan tarvitse `!important`-sääntöä, ei koskaan joudu käärimään komponenttia muuttaakseen
+sen ulkoasua eikä koskaan muuta rakennetta.
+
+### Yksi paikka väreille
+
+Kaikki värit ovat yhdessä tiedostossa, `styles/tokens.css`, CSS-muuttujina. Kirjasto ei tuo mukanaan omia
+värejä. Muutama komponentti lukee pienen joukon muuttujia, joten sovellus määrittelee ne kerran:
+
+```css
+:root {
+  --foreground: #fafafa;
+  --foreground-muted: #a1a1aa;
+  --surface-solid: #111113;
+  --border: #27272a;
+  --border-color: var(--border);
+  --accent: #10b981;
+  --danger: #ef4444;
+}
+
+/* Light theme: set by the theme toggle (data-theme on <html>) */
+:root[data-theme="light"] {
+  --surface-solid: #faf8f3;
+  --foreground: #1f1c17;
+  --accent: #2f5d4c;
+}
+```
+
+Nämä ovat tämän päiväkirjan arvoja lyhennettyinä. Vaalea ja tumma teema ovat yksi lohko korvaavia arvoja, eikä
+yksikään komponentti muutu.
+
+### Mitä sovelluksen CSS:lle jää
+
+Kierroksen 1 jälkeen sovelluksen CSS:ssä on brändi eikä mitään muuta. Kun laskin tämän päiväkirjan tyylitiedoston
+ominaisuudet, yleisimmät olivat `background`, `color`, `border`, `transition` ja `font-family` eli värit,
+viivat, liike ja kirjaimet. Asettelu pysyi propeissa.
+
+Rajakin on, ja se on hyvä tietää: inline-tyyleillä ei voi ilmaista `:hover`-, `:focus-visible`- tai
+`::before`-sääntöjä, media queryjä, `@keyframes`-animaatioita eikä `prefers-reduced-motion`-asetusta. Ne kuuluvat
+aina CSS:ään, ja se on hyvä niin. Ne ovat osa brändiä.
+
+---
+
+## Verkko, työpöytä ja mobiili
+
+Rakenne ensin ‑tapa toimii missä tahansa käyttöliittymässä. Se, kuinka paljon intrinsic-ui:sta tulee mukaan,
+riippuu siitä, mikä käyttöliittymän piirtää:
+
+| Kohde | Miten | intrinsic-ui |
+|---|---|---|
+| **Verkko** | React ja Vite, tai Astro (vuorovaikutteiset osat React-saarekkeina) | kaikki |
+| **Asennettava verkkosovellus** | sama sivusto, jolla on verkkosovelluksen manifesti; `useInstallPWA` hoitaa asennuskehotteen jokaisessa selaimessa | kaikki |
+| **Työpöytä** | web view ‑kuori, kuten Tauri tai Electron, saman asiakasohjelman ympärillä | kaikki. Kokoa muuttava ikkuna on juuri se tilanne, jota varten sisältölähtöinen asettelu on. |
+| **Mobiili** | sama asiakasohjelma natiivikuoren, kuten Capacitorin, sisällä tai asennettavana verkkosovelluksena | kaikki |
+| **Natiivi mobiilikäyttöliittymä** (React Native) | natiivinäkymät, ei DOMia eikä CSS:ää | komponentit eivät sovi. Kerrokset, kaksi kierrosta ja ”ei murtumapisteitä” ‑ajattelu sopivat yhä. |
+
+Myös kirjasto on jaosta avoin. Sen CSS (tokenit, apuluokat, oletukset) toimii ilman Reactia. Sen `/dom`-osassa on
+kehyksestä riippumattomia apureita (vieritys, elementin koko, asennuskehote, vierityksen seuranta), ja vain
+komponentit tarvitsevat Reactin.
+
+---
+
+## Vaihe 4 · Perusta
+
+Frontendin perusta pystytetään ennen yhtäkään ominaisuutta ja ajetaan `justfile`-tiedoston kautta, joten komento
+on sama omalla koneella ja CI:ssä (osa 5):
+
+| Työkalu | Tehtävä | Komento |
+|---|---|---|
+| **TypeScript** (strict) | tyypit | `just typecheck` |
+| **ESLint** (flat config) ja rajasääntö | koodisäännöt ja kerrossääntö: sivut → ominaisuudet → yhteiset | `just lint` |
+| **Prettier** | muotoilu | `just format` |
+| **Vitest + Testing Library** | yksikkö- ja komponenttitestit | `just test` |
+| **Playwright** | yksi selaintesti siivua kohti | `just e2e` |
+| **Vite** tai **Astro** | kehityspalvelin ja build | `just dev`, `just build` |
+
+TypeScriptin pohja, strict-tila ja kerrosten käyttämä `@/`-alias:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "paths": { "@/*": ["./src/client/app/*"] }
+  }
+}
+```
+
+Paketin skriptit pitävät vakionimet riippumatta siitä, mitä alla ajetaan, ja `justfile` kutsuu niitä:
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "format": "prettier --write ."
+  }
+}
+```
+
+Ennen kuin jatkat, kaikkien on mentävä läpi tyhjässä projektissa. Jos jokin epäonnistuu, korjaa se nyt.
+
+---
+
+## Vaihe 5 · Toteutus
+
+Jokainen ominaisuus rakennetaan pystysiivuina (osa 6). Asiakasohjelmassa siivu kulkee kahden kierroksen läpi
+tässä järjestyksessä: **hook, komponentit, sivu ja reitti, testit.**
+
+### Ensin mallidatalla
+
+Rakenna siivun käyttöliittymä mallidatalla, joka on täsmälleen oikean datan muotoista. Kun palvelin on olemassa,
+muoto tulee sopimuksista luoduista tyypeistä, joten mallidata ei voi olla väärin. Ennen sitä kirjoita mallidata
+niillä kentillä, jotka sivun asiakirja sanoo sivun näyttävän.
+
+```ts
+// tests/client/fixtures/posts.ts
+export const posts: PostSummary[] = [
+  {
+    slug: "project-framework",
+    title: "Designing a Project Framework: The Foundation",
+    description: "One process, one set of documents and one structure.",
+    date: "2026-02-16",
+    tags: ["process", "dev-tools"],
+    readTime: 9,
+  },
+];
+```
+
+Tarkista asettelu, tilat ja navigointi sitä vasten. Kirjoita jokaisen apufunktion testi silloin, kun kirjoitat
+funktion, kun asia on vielä tuoreessa muistissa. Jälkikäteen tehdyt testit eivät juuri koskaan kata niitä
+tapauksia, joilla on väliä.
+
+### Sitten oikealla datalla
+
+Korvaa mallidata oikealla lähteellä: reitin lataaja kutsuu `<App>Api`-rajapintaa, ja vain `shared/api` tietää, että
+taustalla on `fetch`. Käyttöliittymä on jo olemassa ja toimii jo. Vaihdat datan lähteen, et suunnittele näkymää
+uudelleen.
+
+### Valmis tarkoittaa
+
+- Vitest kattaa siivun komponentit ja hookit. API-jäljitelmää käytetään vain siellä, missä oikeaa palvelinta ei voi
+  vielä käyttää; Playwright-testi ajetaan aina oikeaa vasten.
+- Yksi Playwright-testi kulkee siivun pääpolun oikeassa selaimessa.
+- Lataus-, tyhjä- ja virhetilat ovat olemassa ja niillä on testit.
+- Kaikkeen pääsee näppäimistöllä, ja kaikella on nimilappu.
+- Yhtään väriä ei määritellä tiedoston `tokens.css` ulkopuolella.
+
+---
+
+## Vaiheet 6 ja 7 · Dokumentointi ja reflektointi
+
+Molemmat on käsitelty osassa 1, ja ne pätevät tässä sellaisinaan. Kaksi frontendin omaa tapaa: pidä sivujen
+asiakirjat totta, kun näkymä muuttuu, ja kun asettelu vaati kiertotien, kysy, puuttuuko kirjastosta jotain. Niin
+intrinsic-ui on kasvanut. `Modal`, `Tag` ja `Table` ovat olemassa, koska jokin projekti tarvitsi niitä kahdesti.
+
+:::takeaways
+1. **Erota rakenne brändistä.** Rakenna jokainen sivu ensin oletusulkoasulla. Jos se toimii ilman tyylejä, brändi ei voi rikkoa sitä.
+2. **Kysy, kuinka paljon tilaa komponentilla on, älä kuinka leveä näyttö on.** Rivitys, täyttyvät ruudukot ja vähimmäisleveydet hoitavat jokaisen näyttökoon ilman yhtäkään murtumapistettä.
+3. **Oletukset eivät saa koskaan ohittaa luokkiasi.** Juuri tämän säännön ansiosta brändin voi lisätä päälle taistelematta asettelukirjastoa vastaan.
+4. **Yksi tiedosto väreille.** Teemoista tulee lohko korvaavia muuttujia, eivätkä mallikuvat pääse vuotamaan palettiaan mukaan.
+5. **Sivut kokoavat, ominaisuudet eivät tunne toisiaan, vain yksi paikka kutsuu fetchiä.** Asiakasohjelman kerrokset pitävät kasvavan käyttöliittymän helposti muutettavana.
+:::
+
+Seuraavaksi [osa 3](/fi/blog/backend-server-framework) siirtyy sopimusten toiselle puolelle: palvelimeen.

@@ -4,14 +4,15 @@ import { ArrowRight } from "lucide-react";
 
 import type { PostSummary } from "../../lib/content";
 import { formatDate } from "../../lib/content-utils";
+import { link, tr } from "../../lib/i18n";
 
 /** the part of its series, or its first topic: "ui-sdk" is "UI SDK" */
-const subject = (post: PostSummary) => (post.part ? `Part ${post.part}` : post.tags[0]?.replaceAll("-", " ").replace(/\b(ai|ui|sdk|api|ci|cd)\b/g, (w) => w.toUpperCase()));
+const subject = (post: PostSummary) => (post.part ? tr("Part {n}", { n: post.part }) : post.tags[0] && tr(post.tags[0].replaceAll("-", " ")).replace(/\b(ai|ui|sdk|api|ci|cd)\b/g, (w) => w.toUpperCase()));
 
 /** "The series: the article" is a small line over the headline, and the headline */
 function headline(title: string) {
   const at = title.indexOf(": ");
-  return at < 0 ? { over: "", main: title } : { over: title.slice(0, at), main: title.slice(at + 2) };
+  return at < 0 ? { over: "", main: title } : { over: title.slice(0, at), main: title[at + 2].toUpperCase() + title.slice(at + 3) };
 }
 
 /** The front page: the paper's name, a line with the subject, the day and the length, the headline, and the first words in two columns. `Title` is its tag. */
@@ -19,11 +20,11 @@ function FrontPage({ post, Title, folded, children }: { post: PostSummary; Title
   const { over, main } = headline(post.title);
   return (
     <>
-      <span className="news-name" aria-hidden="true">The Journal</span>
+      <span className="news-name" aria-hidden="true">{tr("The Journal")}</span>
       <span className="news-line">
         <span>{subject(post)}</span>
         <time dateTime={post.date}>{formatDate(post.date)}</time>
-        <span>{post.readTime} min read</span>
+        <span>{tr("{n} min read", { n: post.readTime })}</span>
       </span>
       <Title className="news-title">{over && <small>{over}<span className="sr-only">:</span> </small>}{main}</Title>
       {!folded && <span className="news-text" data-short={post.description.length < 90 || undefined}>{post.description}</span>}
@@ -48,9 +49,9 @@ const PaperClip = () => (
 export function Clipping({ post, folded }: { post: PostSummary; folded?: boolean }) {
   return (
     <li className={folded ? "clipping folded" : "clipping"}>
-      <a href={`/blog/${post.slug}`}>
+      <a href={link(`/blog/${post.slug}`)}>
         <FrontPage post={post} Title="span" folded={folded}>
-          <span className="news-more">Read the article <ArrowRight size={16} aria-hidden="true" /></span>
+          <span className="news-more">{tr("Read the article")} <ArrowRight size={16} aria-hidden="true" /></span>
         </FrontPage>
       </a>
       {!folded && <Shade />}
@@ -65,7 +66,7 @@ export function ClippingOnPile({ post }: { post: PostSummary }) {
     <>
       <div>
         <FrontPage post={post} Title="h3">
-          <a className="pile-link" href={`/blog/${post.slug}`} aria-label={`Read the article: ${post.title}`}>Read the article <ArrowRight size={16} aria-hidden="true" /></a>
+          <a className="pile-link" href={link(`/blog/${post.slug}`)} aria-label={`${tr("Read the article")}: ${post.title}`}>{tr("Read the article")} <ArrowRight size={16} aria-hidden="true" /></a>
         </FrontPage>
       </div>
       <Shade />

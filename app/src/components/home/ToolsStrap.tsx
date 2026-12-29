@@ -1,4 +1,5 @@
 import { Section, Text } from "@luarakelly/intrinsic-ui";
+import { tr } from "../../lib/i18n";
 
 /** only the core, six of them; the whole list is on the About me page (About.tsx, TOOLS) */
 const FAVORITES = ["React", "Node.js", "Python", "PostgreSQL", "Docker", "Git"];
@@ -14,7 +15,7 @@ export function ToolsStrap() {
   return (
     <Section className="tech" aria-labelledby="tools">
       <div className="page-shell tech-title">
-        <Text as="h2" id="tools" className="section-heading">Favorite tools</Text>
+        <Text as="h2" id="tools" className="section-heading">{tr("Favorite tools")}</Text>
       </div>
       <div className="strap">
         <div className="strap-roll" data-strap>

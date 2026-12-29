@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { ChevronDown, Search } from "lucide-react";
+import { tr } from "../../../lib/i18n";
 
 /** with fewer things than this, all of them are in sight and there is nothing to search */
 export const SEARCH_FROM = 7;
 
 type Props = {
-  /** what is searched, e.g. "projects" */
-  what: string;
+  /** what is searched */
+  what: "projects" | "articles";
   query: string;
   onQuery: (query: string) => void;
   /** everything asked for, as one text: when it changes, the page goes to the bar and the first result */
@@ -29,11 +30,11 @@ export function FilterBar({ what, query, onQuery, asked, children }: Props) {
   return (
     <>
       <div ref={top} className="filter-top" />
-      <div className="filter-bar" role="search" aria-label={`Search the ${what}`}>
+      <div className="filter-bar" role="search" aria-label={tr(`Search the ${what}`)}>
         <label className="filter-search">
           <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Search {what}</span>
-          <input type="search" placeholder="Search" value={query} onChange={(e) => onQuery(e.target.value)} />
+          <span className="sr-only">{tr(`Search ${what}`)}</span>
+          <input type="search" placeholder={tr("Search")} value={query} onChange={(e) => onQuery(e.target.value)} />
         </label>
         {children}
       </div>

@@ -4,6 +4,7 @@ import { Button, MenuSheet } from "@luarakelly/intrinsic-ui";
 
 import { ArrowRight, Menu, X } from "lucide-react";
 
+import { tr } from "../../../lib/i18n";
 import { CvButton } from "./HeaderControls";
 
 type Props = {
@@ -23,11 +24,13 @@ export function MobileMenu({ navLinks, isActive, header }: Props) {
     <MenuSheet
       within={header}
       id="menu"
+      openLabel={tr("Open menu")}
+      closeLabel={tr("Close menu")}
       buttonClassName="md:hide"
       icon={<Menu size={26} aria-hidden="true" />}
       closeIcon={<X size={26} aria-hidden="true" />}
     >
-      <nav aria-label="Menu">
+      <nav aria-label={tr("Menu")}>
         {navLinks.map(({ href, label }) => (
           <Button key={href} as="a" href={href} aria-current={isActive(href) ? "page" : undefined} className="menu-link">
             {label} <ArrowRight size={20} aria-hidden="true" />

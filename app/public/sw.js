@@ -2,10 +2,10 @@
 // stay on the device, so they open fast and still work offline. Only this site's own files are kept.
 // Bump VERSION when this file's caching rules change; content updates need no bump (pages are fetched
 // fresh whenever there is a connection).
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `lab-${VERSION}`;
-const OFFLINE = "/offline/";
-const PRECACHE = ["/", OFFLINE, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const OFFLINE = { en: "/offline/", fi: "/fi/offline/" };
+const PRECACHE = ["/", "/fi/", OFFLINE.en, OFFLINE.fi, "/fi/words.js", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -37,7 +37,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => put(request, res))
-        .catch(async () => (await caches.match(request)) || (await caches.match(OFFLINE))),
+        .catch(async () => (await caches.match(request)) || (await caches.match(/^\/fi(\/|$)/.test(url.pathname) ? OFFLINE.fi : OFFLINE.en))),
     );
     return;
   }

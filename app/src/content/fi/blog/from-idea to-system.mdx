@@ -1,0 +1,47 @@
+---
+title: "Ideasta järjestelmäksi: kehityspäiväkirjani rakentaminen"
+description: "Miten aloin rakentaa kehityspäiväkirjaani, päädyin suunnittelemaan projektikehyksen ja opin tasapainottamaan suunnittelun ja tekemisen."
+---
+
+Kun aloitin tämän päiväkirjan, minulla oli selvä tekninen tavoite: rakentaa portfolio, jossa voisin jakaa projektejani. Halusin paikan, jossa voisin näyttää osaamistani tuleville työnantajille. Jossain matkan varrella projektissa ei kuitenkaan ollut enää kyse vain portfoliosta.
+Siitä tuli jotain aivan muuta.
+
+## Käänne: miksi rakensin tämän
+
+Kun aloin suunnitella portfoliota, huomasin, ettei minulla oikeastaan ollut luotettavaa tapaa jäsentää omia projektejani. Jokainen ideani törmäsi lopulta samaan ongelmaan: vaiheet olivat epäselviä, toteutus epätasaista, ja liian paljon aikaa kului sen päättämiseen, _mikä on seuraava askel_, eikä itse rakentamiseen.
+Otin siis askeleen taaksepäin ja aloin suunnitella kehystä. En itse portfoliolle, vaan sille, _miten rakennan mitä tahansa_.
+Siitä syntyi yksinkertainen mutta jäsennelty työnkulku, jota noudatan nyt tässä päiväkirja- ja portfolioprojektissa. Se määrittää, miten ideat etenevät: konsepti → suunnittelu → toteutus → reflektointi.
+Se kuulostaa yksinkertaiselta, mutta se muutti tapani lähestyä rakentamista.
+
+## Odottamaton tulos: oma käyttöliittymäjärjestelmä
+
+Päiväkirjan ja kehyksen ohella aloin rakentaa myös omaa käyttöliittymäkirjastoa.
+Aluksi se oli vain tapa välttää samojen käyttöliittymän osien toistamista. Siitä tuli kuitenkin nopeasti enemmän: pieni design-järjestelmä, joka keskittyy **koostamiseen, perusosiin ja semanttiseen rakenteeseen** raskaiden komponenttiabstraktioiden sijaan.
+Sen kautta aloin ymmärtää syvemmin **headless-käyttöliittymien suunnittelua** ja sitä, miten järjestelmiä voi rakentaa kerroksista yksittäisten jättikomponenttien sijaan.
+Tavoite ei ole pelkkä uudelleenkäyttö. Haluan perustan, jonka voin ottaa mukaan tuleviin projekteihin, jotta etenen nopeammin enkä rakenna samaa käyttöliittymälogiikkaa joka kerta uudelleen.
+
+## Ylisuunnittelun ongelma
+
+Yksi suuri teema koko prosessissa on ollut löytää tasapaino rakenteen ja ylisuunnittelun välillä.
+Alussa nojasin vahvasti siihen, että kaikki suunnitellaan etukäteen. Jokaisen komponentin, kerroksen ja abstraktion piti ”käydä järkeen” osana järjestelmää.
+Jossain vaiheessa sellainen rakenteen määrä alkaa kuitenkin hidastaa eikä auttaa.
+
+Minun piti tietoisesti muuttaa lähestymistapaani:
+
+-- Pidä järjestelmä joustavana
+-- Vältä tarpeetonta abstraktiota
+-- Rakenna vain se, mikä ratkaisee todellisen ongelman _juuri nyt_
+
+Hion tätä suunnittelun ja tekemisen välistä jännitettä edelleen matkan varrella.
+
+## Mitä seuraavaksi
+
+Tästä kokemuksesta on kasvanut luontevasti useita teemoja, joita haluan tutkia päiväkirjassani lisää:
+
+1. Laajennan päiväkirjaprojektin käyttöliittymäkirjastoa ja teen siitä uudelleenkäytettävän kirjaston
+2. Hion projektikehystä käyttämällä sitä oikeasti
+3. Tutkin ylisuunnittelua ja selkeyttä järjestelmien suunnittelussa
+
+Tämä ensimmäinen kirjoitus tuntuu vähemmän projektin tilannekatsaukselta ja enemmän prosessin alulta.
+
+Ja juuri sitä se luultavasti onkin.

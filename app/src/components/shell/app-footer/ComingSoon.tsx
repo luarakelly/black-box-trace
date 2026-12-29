@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { tr } from "../../../lib/i18n";
 
 /** how long the words stay, in ms */
 const SHOWN_FOR = 2500;
@@ -14,7 +15,7 @@ export default function ComingSoon() {
       const button = (e.target as Element).closest<HTMLElement>("[data-soon]");
       const words = button?.querySelector("[role=status]");
       if (!button || !words) return;
-      words.textContent = "Coming soon";
+      words.textContent = tr("Coming soon");
       button.classList.add("is-soon");
       clearTimeout(timers.get(button));
       timers.set(button, window.setTimeout(() => {

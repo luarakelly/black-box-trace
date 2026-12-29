@@ -1,0 +1,344 @@
+---
+title: "Projektikehyksen suunnittelu: perusta"
+subtitle: "Yksi prosessi, yhdet asiakirjat ja yksi rakenne, jotta yksikään projekti ei ala enää nollasta."
+description: "Miten lakkasin aloittamasta projekteja joka kerta eri tavalla: vaiheet ja niiden portit, kunkin vaiheen tuottamat asiakirjat ja monorepo-rakenne heksagonaalisine kerroksineen, jota käytän nyt jokaisessa projektissa kielestä riippumatta."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Miksi tarvitsin kehyksen
+
+Jokainen projektini alkoi eri tavalla.
+
+Osa oli ylisuunniteltuja. Käytin viikkoja arkkitehtuurin suunnitteluun ennen kuin kirjoitin riviäkään
+koodia, ja huomasin kesken toteutuksen, ettei suunnitelma sopinut varsinaiseen ongelmaan. Osa oli
+alisuunniteltuja. Hyppäsin suoraan rakentamaan, etenin alussa nopeasti ja törmäsin sitten seinään, kun
+rakenne ei kestänyt sitä, mitä yritin lisätä.
+
+Useimmat pysähtyivät samasta syystä: seuraava askel ei ollut selvä.
+
+Ei siksi, etten olisi osannut rakentaa. Vaan siksi, etten ollut ennen aloittamista päättänyt, miltä
+”valmis” näyttää, mitkä projektin rajoitteet ovat tai missä järjestyksessä asiat tehdään.
+Jokainen projekti keksi oman prosessinsa uudelleen, ja sillä keksimisellä oli hintansa.
+
+Rakensin siis kehyksen. Se ei ole tehty yhdelle projektille, vaan sille, _miten rakennan mitä tahansa_.
+Siinä on kolme osaa, ja tämä sarja käsittelee ne kaikki perusteellisesti:
+
+:::cards
+::card[Prosessi]{icon="route" text="Vaiheet, joilla on selkeä päättymisehto. Etenet, kun vaihe on ratkaistu, et silloin kun siltä tuntuu."}
+::card[Asiakirjat]{icon="file-text" text="Samat asiakirjat jokaisessa projektissa: rajaus, käyttötapaukset, käyttäjätarinat, pystysiivut, tietomalli, arkkitehtuuri, päätökset."}
+::card[Yksi rakenne]{icon="layers" text="Monorepo heksagonaalisilla kerroksilla. Jokaisella kerroksella on yksi tehtävä ja sama nimi jokaisessa projektissa kielestä riippumatta."}
+:::
+
+Kehys kasvoi oikeista projekteista. **Twinora Labissa** (teollisuuslaitosten 3D-digitaalinen
+kaksonen: React-asiakasohjelma, FastAPI-palvelin ja taustalla toimivia käsittelyketjuja) asiakirjat ja
+rakenne kypsyivät. **PantryLedgerissä** (Rustilla ja PostgreSQL:llä tehty ruokavaraston seuranta)
+arkkitehtuurin pelikirja ja testausstrategia saivat muotonsa. **aegentissa** (paikallinen
+kehitysavustaja) prosessista tuli koneluettava tiedosto, jossa on vaiheet ja hyväksyntäportit. Tässä
+päiväkirjassa ja **intrinsic-ui**-kirjastossa testattiin käyttöliittymäpuoli.
+
+---
+
+## Vaiheet
+
+Kehys vie projektin kahdeksan vaiheen läpi nollasta alkaen. Jokaisella on selkeä alku, selkeä tulos ja
+**portti**: kysymys, johon on osattava vastata ennen kuin etenee.
+
+:::pipeline[Ideasta valmiiksi projektiksi]
+::step[0 · Rajaus]{icon="target" items="Millainen projekti, kuinka suuri, kuinka tarkka"}
+::step[1 · Idea]{icon="lightbulb" items="Toiminnot, rajoitteet, käyttäjät"}
+::step[2 · Selvitys]{icon="search" items="Rajattu: riittävästi päätöksiin"}
+::step[3 · Arkkitehtuuri]{icon="drafting-compass" items="Asiakirjat, rakenne, sopimukset"}
+::step[4 · Perusta]{icon="hammer" items="Työkalut ja CI menevät läpi tyhjässä projektissa"}
+::step[5 · Toteutus]{icon="code" items="Yksi pystysiivu kerrallaan"}
+::step[6 · Dokumentointi]{icon="book-open" items="Jatkuvaa, lopuksi koottu"}
+::step[7 · Reflektointi]{icon="refresh-cw" items="Kehyksen parantaminen"}
+:::
+
+### Vaihe 0 · Rajaus
+
+Ennen idean määrittelyä päätä, millaisesta projektista on kyse ja kuinka paljon prosessia se ansaitsee.
+Tämä vaihe tuli PantryLedgerin arkkitehtuurin pelikirjasta. Ennen jätin sen väliin, ja siksi pienet
+työkalut saivat suuryrityksen dokumentaation ja vakavat projektit eivät mitään.
+
+Vastaa näihin:
+
+- **Millainen projekti se on?** Uusi tuote, prototyyppi, sisäinen työkalu, korvaaja vai laajennus
+  johonkin olemassa olevaan.
+- **Kenelle se on?** Kuka sitä käyttää, kuka sen omistaa, missä se toimii ja onko sillä määräaika?
+- **Mikä on riskialtista?** Arkaluonteiset tiedot, ulkopuoliset palvelut ja päätökset, joita ei voi
+  myöhemmin perua.
+- **Kuinka tarkkaa työn pitää olla?** Lyhyet muistiinpanot vähäriskiselle työkalulle. Kaaviot,
+  päätöskirjaukset ja uhka-analyysi sellaiselle, jolla on oikeita käyttäjiä tai oikeaa dataa.
+- **Minkä kokoinen se on?** Tämä ratkaisee, kuinka paljon arkkitehtuuria kannattaa tehdä etukäteen:
+
+| Koko | Odotettu koodimäärä | Muoto |
+|---|---|---|
+| **Pieni** | 5 000–9 000 riviä | yksi sovellus. Ytimen kerrokset voivat olla samassa paketissa. |
+| **Keskikokoinen** | 10 000–50 000 riviä | modulaarinen monoliitti: yksi paketti kerrosta kohti, ominaisuudet moduuleina |
+| **Suuri** | yli 50 000 riviä | useita sovelluksia ja käsittelyketjuja, yhteinen koodi omissa paketeissaan |
+
+Pienen projektin ylisuunnittelu on yhtä kallista kuin suuren alisuunnittelu.
+
+**Tuottaa:** lyhyen rajausmuistion. **Portti:** osaatko sanoa, millainen sovellus tämä on, kuinka suuri
+se on ja kuka hyväksyy kompromissit?
+
+### Vaihe 1 · Idea
+
+Useimmat ideat ovat liian epämääräisiä, jotta niiden pohjalta voisi toimia suoraan. Tämän vaiheen tavoite
+ei ole todistaa ideaa hyväksi, vaan määritellä se niin tarkasti, että seuraava vaihe voi alkaa. Kolme
+kysymystä:
+
+**Mitkä ovat käyttäjän keskeiset toiminnot?** Kirjoita ne verbeinä. Ei ”käyttäjä voi nähdä profiilinsa”
+vaan ”käyttäjä katsoo, muokkaa ja poistaa profiilinsa”. Verbit pakottavat täsmällisyyteen. Substantiivien
+kanssa sitä voi lykätä.
+
+**Mitkä ovat rajoitteet?** Mitä tämä projekti nimenomaan ei tee? Rajoitteet ovat yhtä tärkeitä kuin
+ominaisuudet. Projekti, jolla ei ole määriteltyjä rajoja, laajenee, kunnes se romahtaa oman laajuutensa
+alle. Twinorassa tämä on kirjattu **rajaussäännöksi**: Lab vain *katselee* laitoksia, ja alueet ovat ainoa
+asia, jonka se luo. Jokaista ominaisuuspyyntöä verrataan tähän yhteen lauseeseen.
+
+**Keitä käyttäjät ovat ja mitkä ovat heidän roolinsa?** Yksi käyttäjä vai useita? Näkevätkö he samat asiat?
+
+**Tuottaa:** README-tiedoston ensimmäisen kappaleen sekä listan toiminnoista ja rajoitteista. **Portti:**
+osaisiko ideaa tuntematon kertoa, kuka siitä hyötyy ja mikä hänen kannaltaan muuttuu?
+
+### Vaihe 2 · Selvitys
+
+Kun idea on määritelty, tässä vaiheessa tunnistetaan, mitä et tiedä. Mitkä mallit sopivat? Mitä
+kompromisseja harkitsemassasi teknologiapinossa on? Mitä muut ovat kokeilleet, ja mihin he ovat jääneet
+jumiin?
+
+Selvitys on rajattu. Se päättyy, kun tietoa on tarpeeksi arkkitehtuuripäätöksiin, ei silloin, kun olet
+lukenut kaiken saatavilla olevan. Yksi Twinoran säännöistä: **tarkista jokaisen mainitsemasi työkalun
+nykyinen versio** pakettirekisteristä. Muistista kirjoitetut versiot ovat yleensä vanhentuneita siihen
+mennessä, kun projekti alkaa.
+
+**Portti:** osaatko hahmotella kansiorakenteen? Jos et, et ole vastannut oikeisiin kysymyksiin.
+
+### Vaihe 3 · Arkkitehtuuri
+
+Tässä päätät, miten projekti rakentuu, ennen kuin kirjoitat tuotantokoodia. Tulos ei ole koodia vaan
+suunnitelma, joka on niin täsmällinen, ettei toteutuksen aikana tarvitse koskaan tehdä rakenteellista
+päätöstä lennosta. Käytännössä suunnitelma on joukko asiakirjoja, jotka kirjoitetaan tässä järjestyksessä:
+
+1. **Projektin asiakirjat:** `README.md`, `docs/architecture.md`, `docs/tech-stack.md` (tarkistetut
+   versiot ja kunkin valinnan syy) sekä yksi päätöskirjaus jokaisesta todellisesta päätöksestä
+   (`docs/adr/0001-….md`).
+2. **Sovelluksen rajaus:** `apps/<app>/docs/README.md`, jossa ovat rajaussääntö, ”ei kuulu tähän”
+   -lista, ominaisuuksien hakemisto, rakennusjärjestys ja valmiin määritelmä.
+3. **Viisi asiakirjaa ominaisuutta kohti** kansiossa `docs/features/<feature>/` (niistä lisää alempana).
+4. **Tiedostojärjestelmä:** `docs/filesystem.md`, koko puu, jossa on yksi kommentti kansiota kohti ja
+   selite: ✅ olemassa · 🎯 MVP · ○ myöhemmin.
+5. **Sopimukset:** asiakasohjelman ja palvelimen välillä kulkevat muodot, jotka kirjoitetaan ennen
+   kumpaakaan puolta.
+
+**Portti:** voisiko joku toteuttaa ensimmäisen siivun kysymättä sinulta yhtään rakenteellista kysymystä?
+
+### Vaihe 4 · Perusta
+
+Perusta on vaihe, jonka useimmat kehittäjät ohittavat tai kiirehtivät läpi, ja juuri siellä suurin osa
+teknisestä velasta syntyy.
+
+Tässä pystytät kaiken, mistä jokainen tuleva koodirivi riippuu: repositorion, muotoilijan, lintterin,
+tyyppitarkistimen, testiajurin, tehtäväajurin, CI-putken, Docker-kuvan ja ensimmäiset kansiot.
+
+Sääntö on, että **perusta on valmis ennen kuin ominaisuuksien tekeminen alkaa**: lint, muotoilu,
+tyyppitarkistus, testit ja build menevät kaikki läpi muuten tyhjässä projektissa, sekä omalla koneella että
+CI:ssä. Jos ne eivät mene, rakennat ominaisuuksia epävakaalle pohjalle. Tämän sarjan osa 5 käsittelee tätä
+vaihetta.
+
+**Portti:** meneekö `just check` läpi, ja onko ensimmäisen pushin putki vihreä?
+
+### Vaihe 5 · Toteutus
+
+Varsinainen työ tapahtuu tässä, mutta tietyssä järjestyksessä: **yksi pystysiivu kerrallaan**. Siivu on
+ominaisuuden ohuin osa, joka toimii päästä päähän jokaisen kerroksen läpi, tietokannasta näytölle.
+
+Ensimmäinen siivu on aina **S0, kävelevä luuranko** (walking skeleton): pienin polku jokaisen kerroksen
+läpi, joka todistaa, että ne yhdistyvät. Sitten **SH, sovelluksen kuori**: asettelu, navigointi ja
+virheenkäsittely, jotka ovat kaikille sivuille yhteisiä. Sen jälkeen yksi ominaisuus kerrallaan.
+
+Käyttöliittymässä rakenna ensin staattinen rakenne mallidatalla, joka on täsmälleen oikean datan
+muotoista. Korvaa mallidata sitten oikeilla kutsuilla. Näin rakenteen oikeellisuus ja datan oikeellisuus
+pysyvät erillään. Osa 6 käsittelee silmukkaa tarkemmin.
+
+**Portti:** jokaisella siivun tarinoiden hyväksymiskriteerillä on läpi menevä testi.
+
+### Vaihe 6 · Dokumentointi
+
+Toteutuksen jälkeen kirjoitettu dokumentaatio kuvaa, mitä koodista lopulta tuli, ei sitä, mitä siitä piti
+tulla. Erolla on merkitystä.
+
+Hyödyllisin dokumentaatio syntyy jatkuvasti: lause commit-viestissä, kommentti yllättävästä päätöksestä,
+README-osio, joka päivitetään heti, kun käyttöönoton vaihe muuttuu. Twinorassa mennään askel pidemmälle.
+Jokainen valmis siivu saa siivuasiakirjaansa lyhyen **”Rakentamisen aikana tehdyt päätökset”** ‑listan,
+johon kirjataan, missä todellisuus poikkesi suunnitelmasta. Kun toteutus on valmis, dokumentaation pitäisi
+vaatia enää kokoamista, ei kirjoittamista.
+
+### Vaihe 7 · Reflektointi
+
+Viimeinen vaihe jää helpoimmin väliin, koska projekti tuntuu valmiilta. Se ei ole.
+
+Reflektoinnissa kysyt: missä suunnitelma oli oikeassa? Missä arvio petti? Mitä tekisit toisin? Mitä opit,
+minkä pitäisi muuttaa seuraavan projektin alkua?
+
+Ilman tätä vaihetta jokainen projekti on suljettu silmukka. Sen avulla kehys itse paranee ajan myötä.
+Vaihe 0, testausstrategia ja ”Rakentamisen aikana tehdyt päätökset” ‑listat syntyivät kaikki aiempien
+projektien reflektoinnista.
+
+---
+
+## Asiakirjat
+
+Samat asiakirjat toistuvat jokaisessa projektissa. Se on tarkoitus: sinun ei tarvitse koskaan miettiä, mitä
+kirjoittaa tai mihin päätös on kirjattu.
+
+### Viisi asiakirjaa ominaisuutta kohti
+
+| Asiakirja | Mitä siinä on |
+|---|---|
+| `use-cases.md` | kaavio ja sitten taulukko: tunnus, käyttötapaus, toimija, esiehto, pääkulku, vaihtoehdot |
+| `user-stories.md` | ”Käyttäjänä haluan… jotta…”, Given/When/Then-hyväksymiskriteerit ja prioriteetti |
+| `vertical-slices.md` | yksi taulukko siivua kohti, rivi jokaiselle kerrokselle: sopimus, migraatio, domain, palvelu, adapterit, asiakasohjelma, testit |
+| `data-model.md` | ER-kaavio, taulut, tilakoneet ja mikä sopimus vastaa mitäkin taulua |
+| `architecture.md` | komponentit, sekvenssikaaviot ja päätöstaulukko, jossa on kunkin päätöksen syy |
+
+**Nimet sitovat ne yhteen.** Jokainen ominaisuus saa etuliitteen: Twinorassa Areas (alueet) on **A**.
+Käyttötapaus UC-A3, käyttäjätarina US-A3 ja siivu A3 ovat sama työ kolmesta suunnasta nähtynä. Prioriteetit
+ovat **M** (must, MVP), **S** (should) ja **C** (could).
+
+**Hyväksymiskriteerit ovat testit.** Tämä sääntö tekee asiakirjoista kirjoittamisen arvoisia. Tässä on oikea
+tarina Twinoran Areas-ominaisuudesta:
+
+```md
+## US-A2 Find an area by name (M) · UC-A2
+
+- When I type "pump", then only areas whose name contains "pump" (any case) are shown,
+  and the URL has `?q=pump`.
+- Typing doesn't lose characters and doesn't reload data from the server.
+- Given nothing matches, then I see "No areas match 'pump'".
+```
+
+Jokaisesta rivistä tulee yksi automaattinen testi. PantryLedger vie ajatuksen pidemmälle: jokaisella
+kriteerillä on tunnus (**1.1**, **1.2**…), testi nimetään sen mukaan, ja kirjain kertoo, millainen testi sen
+kattaa (**U** yksikkötesti, **C** sopimustesti, **A** API, **D** tietokannan rajoite, **M** käsin tehtävä
+tarkistus).
+
+### Päätöskirjaukset
+
+ADR (architecture decision record, arkkitehtuurin päätöskirjaus) on lyhyt tiedosto: tausta, päätös ja sen
+seuraukset. Twinorassa niitä on kaksitoista, aiheina muun muassa ”kieliriippumattomat sopimukset” ja ”missä
+käsittelyketjun palvelin toimii”. Arvo ei ole muodossa. Se on siinä, että puolen vuoden päästä kysymykseen
+”miksi tämä on näin?” löytyy vastaus, joka ei ole kenenkään muistin varassa.
+
+---
+
+## Yksi rakenne jokaiseen projektiin
+
+Kallein päätös, jonka ennen toistin, oli rakenne. Nyt niitä on yksi, ja jokainen projekti käyttää sitä:
+**monorepo, jossa on heksagonaaliset kerrokset (portit ja adapterit)**. Se on määritelty vastuiden eikä
+kielten kautta, joten sama rakenne toimii Python-, Rust- ja Java-palvelimessa.
+
+### Monorepo
+
+Yksi repositorio, yksi ylimmän tason kansio jokaiselle koodin lajille. Kansio luodaan vasta, kun sen
+ensimmäinen oikea tiedosto on olemassa.
+
+| Kansio | Vastuu |
+|---|---|
+| `apps/<app>/` | yksi sovellus: sen asiakasohjelma ja/tai palvelin |
+| `packages/<name>/` | koodi, jonka jakaa vähintään kaksi sovellusta. Erotetaan vasta, kun toinen käyttäjä on olemassa. |
+| `pipelines/<stage>/` | taustakäsittely, yksi aloituspiste vaihetta kohti |
+| `infra/docker/` | Dockerfile-tiedostot ja paikalliset palvelut. Ei koskaan sovelluskoodia. |
+| `data/` (git ohittaa) | ajonaikaiset tiedostot: lataukset, välimuisti |
+| `tests/fixtures/` | pieni, toistettava testidata |
+| `docs/` | arkkitehtuuri, tiedostojärjestelmä, teknologiapino, CI/CD, päätöskirjaukset |
+
+### Kerrokset sovelluksen sisällä
+
+:::layers{note="Riippuvuudet osoittavat alas, kohti domainia. Mikään ytimessä ei tiedä verkosta, tietokannasta tai mistään kehyksestä."}
+::layer[Ohjaavat adapterit]{icon="plug" items="api/ reitit ja kontrollerit · CLI-komennot · viestien vastaanottajat"}
+::layer[Kokoamispiste]{icon="workflow" items="dependencies/ sitoo jokaisen portin adapteriinsa"}
+::layer[Palvelut]{icon="cog" items="services/<feature>/ toteuttavat sisääntulevat portit"}
+::layer[Portit]{icon="cable" items="sisään: käyttötapaukset · ulos: mitä ydin tarvitsee"}
+::layer[Ohjatut adapterit]{icon="database" items="adapters/outbound/ tietokanta, tallennus, ulkoiset rajapinnat"}
+::layer[Domain]{icon="box" items="domain/ entiteetit, arvo-oliot, säännöt"}
+::layer[Sopimukset]{icon="file-braces" items="<app>_contracts/ skeemat ja API-määrittely, ei logiikkaa"}
+:::
+
+| Kerros | Vastuu | Saa riippua |
+|---|---|---|
+| **Sopimukset** | rajan ylittävät muodot: pyyntö- ja vastaustyypit, API-määrittely, tapahtumat, virhekoodit | ei mistään |
+| **Domain** | entiteetit, arvo-oliot, liiketoimintasäännöt. Puhdasta koodia. | ei mistään |
+| **Portit** | rajapinnat. *Sisään:* käyttötapaukset, jotka ydin tarjoaa. *Ulos:* mitä ydin tarvitsee ulkopuolelta. | domainista |
+| **Palvelut** | suorittavat käyttötapaukset: soveltavat domainin sääntöjä, kutsuvat ulosmeneviä portteja | domainista, porteista |
+| **Ohjaavat adapterit** | muuttavat HTTP-pyynnöt, CLI-komennot tai viestit sisääntulevien porttien kutsuiksi | sisääntulevista porteista, sopimuksista |
+| **Ohjatut adapterit** | toteuttavat ulosmenevät portit oikealla teknologialla | porteista, domainista |
+| **Kokoamispiste** | ainoa paikka, joka tuntee kaiken: se kytkee portit adaptereihin | kaikesta |
+
+Asiakasohjelmalla on omat kolme kerrostaan: **sivut → ominaisuudet → yhteiset**, ei koskaan toisin päin.
+Osa 2 käsittelee niitä.
+
+### Samat kerrokset millä tahansa kielellä
+
+Kerros on vastuu. Se, miltä se näyttää, riippuu kielestä, ja samoin se, miten riippuvuussääntöä valvotaan:
+
+| Pino | Kerroksesta tulee | Sääntöä valvoo |
+|---|---|---|
+| **Rust** (PantryLedger) | yksi crate kerrosta kohti Cargo-työtilassa | Cargo itse: kielletty tuonti ei käänny |
+| **Python + FastAPI** (Twinora) | paketteja, portit `Protocol`-luokkina | `mypy --strict` ja import-linter CI:ssä |
+| **TypeScript + Express** | työtilan paketteja tai kansioita, portit rajapintoina | rajasääntö lintterissä (eslint-plugin-boundaries) |
+| **Java** | Maven- tai Gradle-moduuleja | moduulien riippuvuudet tai ArchUnit-testit |
+
+PantryLedger näyttää vahvimman version. Sen `pantry-business`-crate (entiteetit, säännöt, portit, palvelut) ei
+riipu mistään projektin sisällä, ja sen `Cargo.toml` todistaa sen: koska jokainen sääntö on
+`Cargo.toml`-riippuvuus, rikkomus ei käänny.
+
+---
+
+## Työskentely porttien kautta
+
+Vaiheet kuljetaan **portteina**, ja jokainen portti on haara ja pull request:
+
+1. **Haastattelu.** Vaiheen kysymykset muutama kerrallaan, kussakin konkreettiset vaihtoehdot ja yksi
+   suositus. Jatka, kunnes luonnoksen voi kirjoittaa arvaamatta.
+2. **Luonnos.** Kirjoita vaiheen asiakirjat.
+3. **Katselmointi.** Lue ne pull requestina ja pyydä muutoksia tai hyväksy.
+4. **Hyväksyntä.** Yhdistä, ja aloita vasta sitten seuraava portti.
+
+Twinorassa portit olivat asiakirjat (`docs/foundation`), sitten tiedostojärjestelmä (`docs/filesystem`) ja
+sitten sovelluksen kuoren sopimukset (`feat/contracts-app-shell`). Jokainen oli pull request, jonka katselmoin
+ennen kuin sen päälle rakennettiin mitään.
+
+---
+
+## Mitä opin
+
+:::takeaways
+1. **Kaikki projektit eivät tarvitse samaa syvyyttä joka vaiheessa.** Pieni työkalu menee selvityksen ja arkkitehtuurin läpi yhdessä iltapäivässä; keskikokoinen projekti voi viettää viikon pelkässä arkkitehtuurissa. Vaiheet ovat kiinteät. Niihin käytetty aika skaalautuu projektin mukaan, ja vaihe 0 päättää, kuinka paljon.
+2. **Rakenne pitää päättää kerran, ei projekti kerrallaan.** Samojen rakenteellisten päätösten toistaminen oli suurinta tuhlausta. Yksi rakenne ja kiinteät kerrosten nimet poistivat sen.
+3. **Hyväksymiskriteerit ovat testit.** Näin kirjoitettuna käyttäjätarinat lakkaavat olemasta paperityötä ja niistä tulee testaussuunnitelma.
+4. **Dokumentointi on helpointa, kun se on jatkuvaa.** Nyt kirjoitettu lause on ensi viikolla kirjoitetun kappaleen arvoinen.
+5. **Kehyksen pitää poistaa päätöksiä, ei luoda niitä.** Jos kehyksen noudattaminen vaatii enemmän vaivaa kuin noudattamatta jättäminen, siinä on liikaa kitkaa ja sitä pitää yksinkertaistaa.
+6. **Perustavaiheesta ei tingitä.** Jokaisesta siellä otetusta oikotiestä tulee vero, joka maksetaan myöhemmin, yleensä kesken toteutuksen, kun vauhti on tärkeintä.
+:::
+
+---
+
+## Mitä tämä mahdollistaa
+
+Kehyksen arvo ei ole siinä, että se tekisi projekteista helpompia. Se tekee niistä ennakoitavampia. Teet yhä
+saman työn, mutta et enää menetä aikaa prosessipäätöksiin, jotka olisi pitänyt tehdä kerran ja käyttää aina
+uudelleen.
+
+Sarjan loput osat soveltavat kehystä kerros kerrokselta:
+
+- **Osa 2 · Käyttöliittymä:** asettelu ensin intrinsic-ui:lla, brändi viimeisenä, mikä tahansa näytön koko.
+- **Osa 3 · Palvelin:** heksagonaaliset kerrokset, sopimukset ensin ja testit oikeaa asiaa vasten.
+- **Osa 4 · Tietokanta:** PostgreSQL vai SQLite, tietomalli, migraatiot ja repositoriot.
+- **Osa 5 · CI/CD:** yksi `justfile`, GitHub Actions, Docker ja se, missä kutakin sovellusta ajetaan.
+- **Osa 6 · Ominaisuussilmukka:** käyttäjätarinasta valmiiseen pystysiivuun ja siitä seuraavaan.
+
+Teen prosessista myös työkalua: [groundwork](https://github.com/luarakelly/groundwork) on
+komentoriviohjelma, joka kysyy kunkin vaiheen kysymykset ja kirjoittaa asiakirjat, rakenteen ja putken
+mallipohjista.

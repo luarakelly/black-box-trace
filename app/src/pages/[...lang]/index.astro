@@ -1,0 +1,61 @@
+---
+import { bothLanguages, link, tr } from "../../lib/i18n";
+import { Store } from "lucide-react";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { DeskHero } from "../../components/home/DeskHero";
+import { InstallBanner } from "../../components/home/InstallBanner";
+import { ToolsStrap } from "../../components/home/ToolsStrap";
+import { ShowCases } from "../../components/portfolio/ShowCases";
+import { ActionBanner } from "../../components/shell/ActionBanner";
+import { WorkAndWriting, type HomeProject } from "../../components/home/WorkAndWriting";
+import { ConnectSection } from "../../components/home/ConnectSection";
+import ContactForm from "../../components/home/ContactForm";
+import StrapSpeed from "../../components/home/StrapSpeed";
+import { getProjects, getPublishedPosts, toPostSummary } from "../../lib/content";
+
+export function getStaticPaths() {
+  return bothLanguages();
+}
+
+const posts = await getPublishedPosts();
+
+// `featured: true` in the project's file puts it here and on top of the projects page: at most three
+const featured: HomeProject[] = (await getProjects())
+  .filter((p) => p.data.featured)
+  .slice(0, 3)
+  .map(({ id, data }) => ({
+    title: data.title,
+    value: data.value,
+    context: data.context,
+    result: data.result,
+    relatedHref: posts.some((post) => post.data.project === id) ? link(`/blog?project=${id}`) : undefined,
+    openHref: link(`/projects?project=${id}`),
+    image: data.cover,
+    imageAlt: tr("{name} preview", { name: data.title }),
+    stack: data.stack,
+    live: data.demo,
+    github: data.github,
+  }));
+
+const latestPosts = posts.slice(0, 3).map(toPostSummary);
+---
+
+<!-- The desk fills the first screen; under it the page is paper: the strap of tools runs across the whole page; the rest sits in the
+     page's column. Things come in as they are scrolled to (motion/scenes.ts). -->
+<BaseLayout
+  wide
+  description={tr("My Workstation, by Luara Silva: freelance work, projects, articles and background of a full-stack developer in Helsinki. Explore my desk in 3D.")}
+>
+  <DeskHero client:load />
+  <ToolsStrap />
+  <div class="page-shell home-sections pf">
+    <ShowCases />
+    <ActionBanner icon={Store} title={tr("Want something else?")} text={tr("Select the ideal service for you")} href={link("/services#prices")} action={tr("Book a service")} />
+    <WorkAndWriting projects={featured} posts={latestPosts} />
+    <InstallBanner client:visible />
+    <ConnectSection>
+      <ContactForm slot="form" client:visible />
+    </ConnectSection>
+  </div>
+  <StrapSpeed client:idle />
+</BaseLayout>

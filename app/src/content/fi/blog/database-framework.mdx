@@ -1,0 +1,339 @@
+---
+title: "Projektikehyksen suunnittelu: tietokanta"
+subtitle: "PostgreSQL vai SQLite, tietomalli ennen tauluja ja migraatiot, joihin voi luottaa."
+description: "Miten kytken tietokannan heksagonaaliseen palvelimeen: valinta PostgreSQL:n ja SQLiten välillä, tietomalli ja ER-kaavio ensin, niistä tavallisia SQL-migraatioita, ja kaikki piiloon repositorioporttien taakse."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Ulosmenevien porttien takana
+
+[Osa 3](/fi/blog/backend-server-framework) päättyi siihen, että palvelu pyytää `AreaRepository`-portilta alueita
+tietämättä, mistä ne tulevat. Tämä osa kertoo, mistä ne tulevat.
+
+Tietokanta on kuusikulmion ohjatulla puolella: se on adapteri portin takana. Sen paikan ansiosta tärkein
+tietokantapäätös on halvempi kuin miltä se näyttää. PostgreSQL:n tai SQLiten valinta, tai mielen muuttaminen myöhemmin,
+tarkoittaa yhden adapterin ja sen migraatioiden vaihtamista. Domain, palvelut ja rajapinta eivät muutu.
+
+Järjestys on aina sama:
+
+:::pipeline
+::step[Valitse]{icon="scale" items="PostgreSQL vai SQLite"}
+::step[Mallinna]{icon="file-text" items="ER-kaavio, taulut, tilat"}
+::step[Migroi]{icon="database" items="numeroidut SQL-tiedostot"}
+::step[Sovita]{icon="plug" items="repositoriot toteuttavat portit"}
+::step[Testaa]{icon="test-tube" items="oikeaa tietokantaa vasten"}
+:::
+
+---
+
+## PostgreSQL vai SQLite
+
+Nämä ovat ne kaksi tietokantaa, joita käytän, ja valinta tulee vaiheen 0 rajauksesta (osa 1), ei mieltymyksestä:
+
+| | **SQLite** | **PostgreSQL** |
+|---|---|---|
+| **Toimii** | tiedostona sovelluksen prosessissa | palvelimena, johon otetaan yhteys |
+| **Valitse, kun** | sovellus toimii yhdellä koneella yhdelle tai muutamalle käyttäjälle, eikä käyttöönottoa saa olla lainkaan | sovellus on palvelimella, useat käyttäjät kirjoittavat yhtä aikaa tai tarvitaan hallinnoituja varmuuskopioita |
+| **Samanaikaisuus** | monta lukijaa, yksi kirjoittaja kerrallaan (WAL-tila auttaa paljon) | monta lukijaa ja kirjoittajaa |
+| **Ylläpito** | tarvitsee pysyvän levyn siellä, missä sovellus toimii | palveluntarjoajan hallinnoima tietokanta (Railway, Render) |
+| **Oma esimerkkini** | Twinora Labin MVP: yhden insinöörin kone, tiedosto `data/db/twinora.db` | PantryLedger ja jokainen projekti, jolla on oikeita käyttäjiä |
+
+Twinoran ADR 0002 kirjaa SQLite-päätöksen, ja se on hyvä malli siitä, miten päätös tehdään. Jokaisesta valinnasta,
+joka voi myöhemmin muuttua, kerrotaan **portti, joka piilottaa sen, ja vaihto, jonka se mahdollistaa**:
+
+| Asia | MVP:n valinta | Portti, joka piilottaa sen | Myöhempi vaihto |
+|---|---|---|---|
+| Data | SQLite-tiedosto `data/db/twinora.db` | `AreaRepository`, `FacilityRepository`, … | Postgres |
+| Tiedostot | Paikallinen kansio `data/` | `FileStorage` | S3 / MinIO |
+| Työt | `processing_job`-taulu + yksi työsäie | `JobQueue` | erillinen työprosessi, myöhemmin viestinvälittäjä |
+
+Sen viimeinen rivi on syy koko rakenteen olemassaoloon: jokainen viimeisen sarakkeen vaihto muuttaa yhtä adapteria ja
+yhtä sidontaa tiedostossa `dependencies/container.py`.
+
+:::warning[Mitä opin SQLiten ylläpidosta]
+Twinoran demo toimii Renderin ilmaisella tasolla, jossa levy on väliaikainen: tietokanta alkaa alusta (Valmetin laitos
+valmiina) jokaisen julkaisun tai lepotilan jälkeen. Se sopii demoon, jossa on esimerkkidata. Jos datan pitää säilyä,
+palvelimella oleva sovellus tarvitsee pysyvän levyn tai PostgreSQL:n.
+:::
+
+---
+
+## Vaihe 3 · Tietomalli ennen tauluja
+
+Jokaisen ominaisuuden `data-model.md` (yksi osan 1 viidestä asiakirjasta) kirjoitetaan ennen yhtäkään SQL-riviä. Siinä on
+neljä osaa.
+
+### 1. ER-kaavio
+
+Entiteetit, suhteet ja sarakkeet Mermaidin `erDiagram`-muodossa, joten kaavio näkyy GitHubissa ja editorissa. Tässä on
+osa Twinoran Areas-mallista:
+
+```txt
+erDiagram
+  FACILITY ||--o{ AREA : contains
+  AREA ||--o{ CAPTURE : "has uploads"
+  AREA ||--o{ PROCESSING_JOB : "has runs"
+  CAPTURE ||--o{ PROCESSING_JOB : "is processed by"
+  PROCESSING_JOB ||--o| SCENE : produces
+  AREA |o--o| SCENE : "current scene"
+  AREA ||--o{ ASSET : "contains"
+
+  AREA {
+    TEXT id PK "e.g. area_01JD…"
+    TEXT facility_id FK
+    TEXT name "1..80, unique per facility (case-insensitive)"
+    TEXT description "nullable, ≤ 500"
+    TEXT status "draft | processing | ready | failed"
+    TEXT current_scene_id FK "nullable"
+  }
+```
+
+Sarakkeiden huomautukset eivät ole koristeita: ”1..80, unique per facility (case-insensitive)” muuttuu
+`CHECK`-rajoitteeksi, uniikiksi indeksiksi, domainin säännöksi ja testiksi.
+
+### 2. Taulut
+
+Jokaisesta taulusta kirjataan kaikki sarakkeet: tyyppi, voiko arvo olla null, ja säännöt. Tässä päätetään asiat, joita on
+tuskallista muuttaa myöhemmin: miltä tunnisteet näyttävät (Twinora käyttää etuliitteellisiä tekstitunnisteita, kuten
+`area_01JD…`), miten aika tallennetaan ja mitä poistettaessa tapahtuu.
+
+### 3. Tilakoneet
+
+Jokaisesta sarakkeesta, joka kulkee tilasta toiseen, kirjataan siirtymät. Käsittelytyö on
+`queued → running → succeeded` tai `failed` tai `cancelled`, ja yrityksiä on enintään kolme. Sääntö ”käynnistyksessä kaatumisen
+vuoksi tilaan `running` jääneet työt palautetaan tilaan `queued` (tai `failed` kolmen yrityksen jälkeen)” on ADR:ssä ennen
+kuin se on koodissa.
+
+### 4. Sopimuksen ja taulun vastaavuus
+
+Mikä DTO:n kenttä tulee mistäkin sarakkeesta, ja mitkä kentät lasketaan. Twinoran aluekortti näyttää laitemääriä, jotka
+eivät ole lainkaan sarakkeita: ne ovat `GROUP BY` laitteiden yli. Kun sen kirjoittaa muistiin, selviää, miksi repositoriossa
+on `list_views`-metodi, joka palauttaa enemmän kuin `area`-taulun.
+
+---
+
+## Mallista migraatioihin
+
+### Tavallisia, numeroituja SQL-tiedostoja
+
+Skeema luodaan **migraatioilla**: tavallisilla SQL-tiedostoilla, jotka on numeroitu ja ajetaan kukin kerran, järjestyksessä.
+Mikään ORM ei luo niitä. Luet ja katselmoit täsmälleen sen SQL:n, joka tuotannossa ajetaan. Twinorassa niitä on tähän
+mennessä kymmenen, `0001_init.sql`-tiedostosta `0010_object_review.sql`-tiedostoon, yksi tai useampi siivua kohti.
+
+Tässä on `0002_areas.sql`-tiedoston alku, kirjoitettuna yllä olevasta tietomallista:
+
+```sql
+-- 0002_areas: the area table, and the asset table that Areas only counts for the card stats
+-- (docs: apps/lab/docs/features/areas/data-model.md).
+
+CREATE TABLE area (
+  id               TEXT PRIMARY KEY,
+  facility_id      TEXT NOT NULL REFERENCES facility(id) ON DELETE CASCADE,
+  name             TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 80),
+  description      TEXT CHECK (description IS NULL OR length(description) <= 500),
+  floor            TEXT CHECK (floor IS NULL OR length(floor) <= 20),
+  room_type        TEXT CHECK (room_type IS NULL OR room_type IN
+                     ('mechanical','electrical','process','utility','control','storage','office','other')),
+  status           TEXT NOT NULL DEFAULT 'draft'
+                   CHECK (status IN ('draft','processing','ready','failed')),
+  current_scene_id TEXT,      -- scene(id): the scene table comes in 0003, checked by the services
+  created_at       TEXT NOT NULL,
+  updated_at       TEXT NOT NULL
+);
+CREATE UNIQUE INDEX area_name_per_facility_uq ON area (facility_id, lower(name));
+```
+
+Myös tietokanta valvoo jokaista mallin sääntöä: pituuksia, sallittuja arvoja ja nimen ainutkertaisuutta kirjainkoosta
+riippumatta. Palvelut tarkistavat samat säännöt ensin, joten käyttäjä saa selkeän viestin. Tietokanta on viimeinen
+puolustuslinja virheitä ja kahden yhtaikaisen pyynnön kilpajuoksua vastaan.
+
+### Migraatioiden ajaja
+
+Ajaja on niin pieni, että sen lukee minuutissa. Twinoran ajaja (lyhennetty):
+
+```python
+def apply_migrations(conn: sqlite3.Connection, directory: Path = MIGRATIONS_DIR) -> list[str]:
+    """Apply every pending migration. Returns the versions applied now (empty when up to date)."""
+    applied_now: list[str] = []
+    for path in pending(conn, directory):
+        version = _version(path)
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.executescript(path.read_text(encoding="utf-8"))
+            conn.execute("INSERT INTO schema_migrations (version, name) VALUES (?, ?)", (version, path.name))
+            conn.execute("COMMIT")
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
+        applied_now.append(version)
+    return applied_now
+```
+
+Säännöt, joita se valvoo:
+- **Jokainen tiedosto ajetaan kerran.** Ajetut versiot kirjataan `schema_migrations`-tauluun, joten uusi ajo ei tee
+  mitään.
+- **Jokainen tiedosto ajetaan omassa transaktiossaan.** Se tulee voimaan kokonaan tai ei lainkaan.
+- **Migraatiota ei koskaan muokata yhdistämisen jälkeen.** Muutos on uusi tiedosto. Tuotanto on jo ajanut
+  vanhan.
+- **Sama komento kaikkialla:** `just db-migrate` omalla koneella, CI:ssä ja julkaistaessa.
+
+---
+
+## Repositoriot: tietokanta adapterina
+
+### Tietueet, entiteetit ja DTO:t
+
+Kolme muotoa, kolme tehtävää:
+
+| Muoto | Sijainti | Tehtävä |
+|---|---|---|
+| **Tietue** | ulosmenevät portit (`ports/outbound/records.py`) | mitä repositorio palauttaa: rivejä, tyypitettyinä |
+| **Entiteetti** | `domain/` | säännöt: rakennetaan tietueesta ja hylkää dataa, joka rikkoo niitä |
+| **DTO** | luotu sopimuksista | mitä verkon yli kulkee |
+
+Kulku on aina tietue → entiteetti → DTO. Repositorio ei koskaan näe entiteettiä eikä DTO:ta, eikä rajapinta koskaan näe
+tietuetta.
+
+### Repositorio toteuttaa portin
+
+Osan 3 portti kertoi, mitä tarvitaan. Adapteri kertoo SQL:llä, miten:
+
+```python
+def list_views(self, facility_id: str) -> Sequence[AreaView]:
+    with closing(self._open_db()) as conn:
+        rows = conn.execute(
+            f"{_SELECT_VIEW} WHERE a.facility_id = ? GROUP BY a.id ORDER BY lower(a.name), a.id",
+            (facility_id,),
+        ).fetchall()
+        latest = _latest_jobs(conn, [row["id"] for row in rows])
+    return [_view(row, latest.get(row["id"])) for row in rows]
+```
+
+### Tietokannan virheistä domainin virheiksi
+
+Rajoitteen rikkomus ei saa koskaan päätyä asiakasohjelmalle tietokantavirheenä. Adapteri kääntää sen virheeksi, jonka sopimus
+lupaa. Kun kaksi pyyntöä kilpailee ”Boiler room” ‑alueen luomisesta, uniikki indeksi pysäyttää jälkimmäisen, ja adapteri
+muuttaa sen samaksi `area_name_taken`-koodiksi, jonka palvelu olisi antanut:
+
+```python
+def _name_conflict() -> Iterator[None]:
+    """The unique index `area_name_per_facility_uq` → Conflict(area_name_taken)."""
+    try:
+        yield
+    except sqlite3.IntegrityError as error:
+        if "area_name_per_facility_uq" in str(error) or "area.facility_id, " in str(error):
+            raise Conflict("An area with this name already exists", code="area_name_taken") from error
+        raise
+```
+
+### Yksi adapteri tietokantaa kohti
+
+Jokainen tietokanta saa oman adapterikansionsa, ja muoto on sama:
+
+```txt
+adapters/outbound/db/
+  sqlite/                    or  postgres/
+    connection.py                connection.py     (pool, settings)
+    migrator.py                  migrator.py
+    migrations/0001_init.sql     migrations/0001_init.sql
+    daos/area_dao.py             daos/area_dao.py  (implements AreaRepository)
+```
+
+---
+
+## Kirjoittaminen kummallekin tietokannalle
+
+Rakenne on sama. SQL eroaa muutamassa kohdassa, jotka on hyvä tietää ennen valintaa:
+
+| Asia | SQLite | PostgreSQL |
+|---|---|---|
+| **Yhteyden asetukset** | `PRAGMA journal_mode = WAL`, `foreign_keys = ON` (oletuksena pois päältä!), `busy_timeout` | yhteysallas; osoite muuttujasta `DATABASE_URL` |
+| **Aika** | ISO-8601 `TEXT` | `timestamptz` |
+| **Totuusarvot** | `INTEGER` ja `CHECK (x IN (0,1))` | `boolean` |
+| **JSON** | `TEXT`, jossa on JSONia | `jsonb`, jonka voi indeksoida |
+| **Paikkamerkit** | `?` | `$1, $2…` |
+| **Ainutkertaisuus kirjainkoosta riippumatta** | uniikki indeksi arvolle `lower(name)` | sama tai `citext`-tyyppi |
+| **Sallitut arvot** | `CHECK (status IN (…))` | `CHECK` tai `enum`-tyyppi |
+
+Ensimmäinen rivi on tärkein: SQLite ei valvo viiteavaimia, ellei jokainen yhteys kytke niitä päälle. Twinoran `connection.py`
+tekee sen joka yhteydessä yhdessä WAL-tilan ja odotusajan kanssa.
+
+---
+
+## Paikallinen kehitys ja testit
+
+### Ajaminen omalla koneella
+
+**SQLite** ei tarvitse mitään: tiedosto on kansiossa `data/db/`, jonka git ohittaa, ja sen sijainti tulee
+ympäristömuuttujasta, kuten `<APP>_DATA_DIR`.
+
+**PostgreSQL** toimii Dockerissa tiedostosta `infra/docker/compose.yaml`. Tämä on PantryLedgerin asetus:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pantry-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+```
+
+Kolme tärkeää yksityiskohtaa:
+- **Portti on avoinna vain osoitteessa `127.0.0.1`,** joten tietokantaan ei pääse verkosta.
+- **Data on nimetyssä levyssä (volume),** joten se säilyy, kun kontti käynnistetään uudelleen.
+- **Terveystarkistuksen** ansiosta skripti voi odottaa, kunnes tietokanta oikeasti ottaa vastaan yhteyksiä.
+
+Tunnukset tulevat `.env`-tiedostosta, jonka git ohittaa. `just db-up` käynnistää sen, ja `just db-migrate` ajaa migraatiot.
+
+### Testit oikeaa tietokantaa vasten
+
+Repositoriot testataan oikeaa tietokantaa vasten, ei koskaan sen jäljitelmää. Jäljitelty tietokanta testaa oletuksiasi SQL:stä,
+ei itse SQL:ää:
+
+| Tietokanta | Omalla koneella | CI:ssä |
+|---|---|---|
+| SQLite | väliaikainen tiedosto testiä kohti | sama |
+| PostgreSQL | Dockerin tietokanta, uusi skeema jokaista testiajoa varten | PostgreSQL-palvelukontti työnkulussa |
+
+Palvelut testataan samoin: oikeiden adapterien läpi, oikealla testitietokannalla. Sijaista käytetään vain riippuvuudelle, jota ei
+voi vielä käyttää testissä (osa 3).
+
+### Esimerkkidata
+
+Skripti täyttää tietokannan kehityksessä käytettävällä datalla, ja testit käyttävät samaa dataa. Twinoran skripti (`just seed`,
+joka ajaa komennon `pnpm db:seed`) on kirjoitettu kattamaan kiinnostavat tapaukset, ei näyttämään täydeltä:
+
+| Laitos | Alueet | Miksi |
+|---|---|---|
+| Facility 01 | Boiler Room, Electrical Room, Pump Station, water treatment | oikeita lukuja ja kuntopalkkeja; Pump Stationissa ei ole laitteita, joten sen kortti näyttää nollia |
+| Facility 02 | Compressor Hall | lista, jossa on yksi kohde |
+| north plant | ei yhtään | tyhjä tila |
+
+Laitteet on nimetty kuin oikeat laitteet (”Feed pump P-101”, ”Heat exchanger HX-1”), ja niiden kunto vaihtelee: kunnossa, vaatii
+huomiota ja tuntematon. Kaksi nimeä on tarkoituksella pienillä kirjaimilla (”water treatment”, ”north plant”), jotta nähdään, ettei
+lajittelu välitä kirjainkoosta. Skriptin voi ajaa turvallisesti uudelleen: olemassa olevat rivit säilyvät. Esimerkkidata kasvaa siivu
+siivulta, ja jokainen siivu lisää sen, mitä sen näkymät tarvitsevat.
+
+:::takeaways
+1. **Tietokanta on adapteri.** Repositorioporttien takana PostgreSQL:n ja SQLiten välinen valinta on peruttavissa oleva päätös, ei peruskivi.
+2. **Valitse rajauksen, ei mieltymyksen mukaan.** Yksi kone eikä mitään käyttöönottoa: SQLite. Palvelimella, useita kirjoittajia, oikeita käyttäjiä: PostgreSQL.
+3. **Malli ensin.** ER-kaavio, taulut, tilakoneet ja DTO-vastaavuudet kirjoitetaan ennen SQL:ää, ja mallin huomautuksista tulee rajoitteita, sääntöjä ja testejä.
+4. **Tavallisia, numeroituja SQL-migraatioita, joita ei koskaan muokata yhdistämisen jälkeen.** Katselmoit täsmälleen sen SQL:n, jonka tuotanto ajaa.
+5. **Valvo sääntöjä kahdesti.** Palvelut tarkistavat ne selkeää viestiä varten; tietokanta valvoo niitä virheiden ja kilpajuoksujen varalta. Adapterit muuttavat rikkomukset sopimuksen virhekoodeiksi.
+6. **Testaa repositoriot oikeaa tietokantaa vasten.** Omalla koneella Dockerissa, CI:ssä palvelukonttina.
+:::
+
+Seuraavaksi [osa 5](/fi/blog/ci-cd-framework) vie kaiken tämän omalta koneeltasi tuotantoon: yksi `justfile`, GitHub Actions,
+Docker ja palveluntarjoajat.

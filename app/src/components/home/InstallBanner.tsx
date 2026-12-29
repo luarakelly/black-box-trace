@@ -3,6 +3,7 @@ import { Check, MonitorSmartphone } from "lucide-react";
 import { Button, Card, Stack, Text, useInstallPWA, useToggle } from "@luarakelly/intrinsic-ui";
 
 import { Rising } from "../shell/Rising";
+import { tr } from "../../lib/i18n";
 
 const HELP: Record<"ios" | "manual", string> = {
   ios: "In Safari, tap the Share button, then “Add to Home Screen”.",
@@ -32,16 +33,16 @@ export function InstallBanner() {
       </span>
       <Stack gap="1" className="install-copy">
         <Text as="h2" id="install-title" className="install-title">
-          <Rising>Take my workstation with you.</Rising>
+          <Rising>{tr("Take my workstation with you.")}</Rising>
         </Text>
         <Text className="text-body text-sm text-muted leading-relaxed">
-          Follow my projects and articles from your home screen, also offline. Free, no account.
+          {tr("Follow my projects and articles from your home screen, also offline. Free, no account.")}
         </Text>
       </Stack>
       <Stack gap="2" className="install-action">
         {status === "installed" ? (
           <Text as="p" className="install-done" role="status">
-            <Check size={16} aria-hidden="true" /> Installed: find Workstation with your apps.
+            <Check size={16} aria-hidden="true" /> {tr("Installed: find Workstation with your apps.")}
           </Text>
         ) : (
           <Button
@@ -50,12 +51,12 @@ export function InstallBanner() {
             aria-controls={status === "prompt" ? undefined : "install-help"}
             className="btn-accent btn-clay"
           >
-            Install the app
+            {tr("Install the app")}
           </Button>
         )}
         {help && status !== "prompt" && status !== "installed" && (
           <Text as="p" id="install-help" className="install-help text-xs" role="status">
-            {HELP[status]}
+            {tr(HELP[status])}
           </Text>
         )}
       </Stack>

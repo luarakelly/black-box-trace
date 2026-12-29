@@ -1,0 +1,98 @@
+---
+title: "Mursu Sushi: tilauksen seuranta reaaliajassa"
+subtitle: "Osuuteni neljän hengen tiimiprojektissa: tilauksen seuranta, reaaliaikaiset päivitykset ja hallintanäkymä."
+description: "Miten rakensin tilausten käsittelyn ravintolan full-stack-järjestelmään: asiakkaan tilausseurannan, reaaliaikaiset päivitykset Server-Sent Events ‑tekniikalla ja hallintanäkymän, jossa henkilökunta käsittelee tilaukset."
+---
+
+- Katso demo: [Mursu Sushi Restaurant YouTubessa](https://www.youtube.com/watch?v=jREubOZPitI)
+- Lue koodi: [Mursu Sushi Restaurant GitHubissa](https://github.com/x-bananer/mursu-sushi-restaurant)
+- Kokeile itse: [Mursu Sushi Restaurantin verkkosivusto](https://mursu-sushi-restaurant.vercel.app/)
+
+## Osuuteni
+
+Mursu Sushi Restaurant oli neljän kehittäjän tiimiprojekti.
+
+Osallistuin sovelluksen moneen osa-alueeseen, mutta päävastuuni oli tilausten käsittely: asiakkaan
+näkemä tilausseuranta, reaaliaikaisten päivitysten järjestelmä ja ravintolan henkilökunnan
+hallintanäkymä.
+
+Vastasin siitä alusta loppuun: taustajärjestelmän toteutuksesta ja tietokantakäsittelystä
+käyttöliittymän tilanhallintaan ja käyttökokemukseen.
+
+## Tilauksen seuranta
+
+Tilausseurannan tavoite oli yksinkertainen: kun asiakas on tehnyt tilauksen, hänen pitää voida
+seurata sen etenemistä päivittämättä sivua.
+
+Tilaus kulkee valmistuksen aikana usean vaiheen läpi:
+
+```txt
+Vastaanotettu
+    ↓
+Valmistuksessa
+    ↓
+Valmis
+    ↓
+Toimitettu
+```
+
+Haasteena oli pitää asiakkaan näkymä ajan tasalla siitä, mitä ravintolan henkilökunta tekee
+hallintanäkymässä.
+
+## Reaaliaikaiset päivitykset SSE:llä
+
+Toteutin reaaliaikaiset päivitykset Server-Sent Events ‑tekniikalla (SSE).
+
+Aina kun ylläpitäjä päivittää tilauksen tilan, taustajärjestelmä lähettää tapahtuman yhteydessä
+oleville asiakasohjelmille. Tilausseurantaa katsova asiakas saa päivityksen automaattisesti, ja
+käyttöliittymä näyttää uuden tilan heti.
+
+```txt
+Hallintanäkymä
+        ↓
+Tilauksen tila päivitetään
+        ↓
+Taustajärjestelmä lähettää SSE-tapahtuman
+        ↓
+Yhteydessä oleva asiakasohjelma saa tapahtuman
+        ↓
+Tilausseuranta päivittyy
+```
+
+Tässä projektissa SSE oli kevyt vaihtoehto WebSocketille, ja käyttökokemus oli silti
+reaaliaikainen.
+
+## Hallintanäkymä
+
+Kehitin myös hallintanäkymän, jossa asiakkaiden tilaukset käsitellään.
+
+Hallintanäkymässä ravintolan henkilökunta voi:
+
+- Katsoa saapuvia tilauksia
+- Käsitellä avoimia tilauksia
+- Päivittää tilausten tiloja
+- Lähettää reaaliaikaisia päivityksiä yhteydessä oleville asiakkaille
+
+Koska hallintanäkymä ja tilausseuranta ovat eri näkymiä samaan työnkulkuun, tärkeä osa toteutusta
+oli pitää ne yhtenäisinä.
+
+En käsitellyt niitä erillisinä ominaisuuksina vaan yhtenä järjestelmänä, jota kaksi käyttäjää
+käyttää eri näkökulmista.
+
+## Mitä opin
+
+Tämän työn arvokkain oppi oli ymmärtää, miten ominaisuus toimii sovelluksen usean kerroksen läpi.
+
+Tilan päivitys ei ole pelkkä painikkeen napsautus. Siihen kuuluu:
+
+- Pysyvän datan päivittäminen
+- Liiketoimintasääntöjen soveltaminen
+- Tapahtumien lähettäminen
+- Asiakasohjelman tilan pitäminen ajan tasalla
+- Käyttöliittymän päivittäminen
+
+Koko työnkulun toteuttaminen auttoi minua ymmärtämään paremmin, miten käyttöliittymä ja
+taustajärjestelmä tekevät yhteistyötä saumattoman käyttökokemuksen eteen.
+
+Se herätti myös syvemmän kiinnostuksen sovellusarkkitehtuuriin, reaaliaikaisiin järjestelmiin ja
+koko pinon läpi ulottuvien ominaisuuksien suunnitteluun.
