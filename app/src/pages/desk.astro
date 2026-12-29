@@ -2,7 +2,7 @@
 import "../styles/desk.css";
 import { SITE } from "../lib/site";
 
-// The 3D desk: a page of its own, which the home page's "Explore 3D Workstation" opens (components/home/DeskHero.tsx).
+// The 3D desk: a page of its own, which the home page's "Try my 3D desk" opens (components/home/DeskHero.tsx).
 // It fills the window and has its own keyboard and Esc handling; Home, in its corner, goes back to the site.
 // The markup is the overlay; components/desk/desk-hud.js drives it and loads the scene (desk-scene.js).
 ---
@@ -32,19 +32,24 @@ import { SITE } from "../lib/site";
       <h1 class="sr">My desk</h1>
       <div class="tl"><a class="chip" href="/">← Home</a></div>
       <div class="tr">
-        <button class="chip" id="m1" aria-pressed="false" aria-label="Music">♫ <span>Play music</span></button>
+        <button class="chip" id="m1" aria-pressed="false"><span aria-hidden="true">♫</span> <span class="mt">Play music</span></button>
         <button class="chip" id="m2" hidden>Next song</button>
       </div>
       <!-- for the keyboard: the same things as clicking on the desk; shown only while one has focus -->
       <nav class="nav" aria-label="Things on the desk">
-        <button class="chip" data-do="poster">Freelancing and prices</button>
+        <button class="chip" data-do="poster">Services and starting price</button>
         <button class="chip" data-do="notes">How I work</button>
         <button class="chip" data-do="cv">CV</button>
         <button class="chip" data-do="notebook">About me</button>
         <button class="chip" data-do="computer">Computer</button>
+        <button class="chip" data-do="next">Next: Hackathon builds</button>
         <button class="chip" data-do="contact">Voice message</button>
       </nav>
     </div>
+    <!-- the services poster's tags again, for the keyboard and screen readers (filled in by the script) -->
+    <div class="nav tags" id="tags" role="region" aria-label="Services: choose what you need" hidden></div>
+    <!-- and the examples of the notes "What I can help with" -->
+    <div class="nav tags" id="helps" role="region" aria-label="What I can help with: examples" hidden></div>
     <div id="tip"></div>
 
     <div class="mode" role="group" aria-label="How to look around">
