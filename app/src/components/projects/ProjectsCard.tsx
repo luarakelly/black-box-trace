@@ -1,9 +1,13 @@
-import { ProjectCard as Card, type ProjectCardInfo } from "../shell/project-card/ProjectCard";
+import type { ProjectCardInfo } from "../shell/project-card/ProjectCard";
 
 export type ProjectCardData = {
   slug: string;
   title: string;
   description: string;
+  value: string;
+  context: string;
+  result?: string;
+  story: { title: string; text: string }[];
   status: string;
   stack: string[];
   featured?: boolean;
@@ -13,38 +17,33 @@ export type ProjectCardData = {
   video?: string;
   /** how many published articles belong to the project */
   relatedCount: number;
+  relatedHref?: string;
 };
 
 /** only these states get a badge; planning and paused projects show none */
-const STATUS_BADGE: Record<string, ProjectCardInfo["badges"]> = {
+const STATUS_BADGE: Record<string, NonNullable<ProjectCardInfo["badges"]>> = {
   active: [{ label: "In progress", tone: "progress" }],
   "in-progress": [{ label: "In progress", tone: "progress" }],
   completed: [{ label: "Shipped", tone: "shipped" }],
 };
 
 /** The card's and the modal's information for a project. */
-export function toCardInfo(project: ProjectCardData, onOpen?: () => void, onPlay?: () => void): ProjectCardInfo {
-  const badges = [
-    ...(STATUS_BADGE[project.status] ?? []),
-    ...(project.featured ? [{ label: "Featured", tone: "featured" as const }] : []),
-  ];
+export function toCardInfo(project: ProjectCardData, onOpen?: () => void): ProjectCardInfo {
   return {
     title: project.title,
     description: project.description,
-    relatedHref: project.relatedCount > 0 ? `/blog?project=${project.slug}` : undefined,
+    value: project.value,
+    context: project.context,
+    result: project.result,
+    story: project.story,
+    relatedHref: project.relatedHref,
     onOpen,
-    onPlay,
     image: project.cover,
     imageAlt: `${project.title} preview`,
     stack: project.stack,
     live: project.demo,
     video: project.video,
     github: project.github,
-    badges,
+    badges: STATUS_BADGE[project.status],
   };
-}
-
-/** A project on the projects page, as the same card as the featured projects on the home page. */
-export function ProjectCard({ project, onOpen, onPlay }: { project: ProjectCardData; onOpen: () => void; onPlay: () => void }) {
-  return <Card project={toCardInfo(project, onOpen, onPlay)} />;
 }

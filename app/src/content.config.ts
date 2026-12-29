@@ -31,6 +31,12 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    value: z.string(),            // what it gives the person who uses it: the line under the name
+    context: z.string(),          // where it was made, how many we were, and what my part was
+    result: z.string().optional(), // what came of it, in one line: only what is true today
+    story: z.array(               // why, what I decided and what came of it: opens part by part in the details
+      z.object({ title: z.string(), text: z.string() })
+    ).default([]),
     status: z.enum([
       "active",      // ← added, used in landing + about filtering
       "planning",
@@ -51,7 +57,6 @@ const projects = defineCollection({
     video: z.url().optional(),   // a demo video: a link on the card, and later embedded in the details
     featured: z.boolean().default(false),
     cover: z.string().optional(),
-    event: z.string().optional(), // where it was made, such as a hackathon: a label on its picture
   }),
 });
 

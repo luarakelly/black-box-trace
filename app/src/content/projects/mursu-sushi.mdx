@@ -47,4 +47,14 @@ steps:
 
   - id: "reflection"
     label: "Lessons Learned"
+value: "Guests see where their order is, without refreshing the page"
+context: "Team of 4. I built the live order tracking and the staff's dashboard."
+result: "Online now: the guest and the staff see the same order live"
+story:
+  - title: "The hardest part"
+    text: "The staff change an order on one page, and the guest has to see it on another page at the same moment."
+  - title: "What I decided"
+    text: "I built the two pages as one system, from the database to the screen, with Server-Sent Events for the live updates. They are lighter than WebSockets."
+  - title: "What I learned"
+    text: "A status change is not only a click on a button. It goes through the data, the rules, the events and both screens."
 ---
