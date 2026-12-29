@@ -1,4 +1,5 @@
 ---
+import { lang, LANGS, link, readPath, tr, type Lang } from "../lib/i18n";
 import "@luarakelly/intrinsic-ui/styles.css";
 import { installPromptScript } from "@luarakelly/intrinsic-ui/dom";
 import "../styles/global.css";
@@ -24,17 +25,19 @@ type Props = {
 
 const {
   title,
-  description = `${SITE.name}, by ${SITE.owner}: building systems and sharing the process.`,
+  description = tr("My Workstation, by Luara Silva: building systems and sharing the process."),
   wide = false,
 } = Astro.props;
 
-const currentPath = Astro.url.pathname;
+// the same page in the other language has the same address, with or without /fi
+const { path: currentPath } = readPath(Astro.url.pathname);
+const address = (l: Lang) => new URL(link(currentPath, l), Astro.site).href;
 // the service worker only runs on the built site: in dev it would serve stale files
 const registerServiceWorker = import.meta.env.PROD;
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.owner}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : tr("My Workstation: by Luara Silva");
 ---
 
-<html lang="en">
+<html lang={lang()}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,7 +48,11 @@ const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.o
     <meta name="apple-mobile-web-app-title" content="Workstation" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: by ${SITE.owner}`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: by ${SITE.owner}`} href={link("/rss.xml")} />
+    <link rel="canonical" href={address(lang())} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={address(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={address("en")} />
+    {lang() === "fi" && <script is:inline src="/fi/words.js" />}
 
     <title>{fullTitle}</title>
 
@@ -62,6 +69,12 @@ const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.o
 
     <!-- Light or dark before the first paint, so nobody sees a flash of the other one (lib/theme.ts). -->
     <script is:inline set:html={themeScript} />
+    <script is:inline>
+      // who chose Finnish gets it on the first page too (LangToggle keeps the choice)
+      try {
+        if (location.pathname === "/" && localStorage.getItem("lang") === "fi") location.replace("/fi/" + location.search + location.hash);
+      } catch { /* no storage: English */ }
+    </script>
     <script is:inline>
       // things may start hidden and move in when they are scrolled to, only when motion is welcome and this ran
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");

@@ -1,0 +1,24 @@
+---
+import { bothLanguages, tr } from "../../../lib/i18n";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+import { BlogSection } from "../../../components/blog/BlogSection";
+import { InstallBanner } from "../../../components/home/InstallBanner";
+import { getProjectsWithPosts, getPublishedPosts, toPostSummary } from "../../../lib/content";
+
+export function getStaticPaths() {
+  return bothLanguages();
+}
+
+const posts = (await getPublishedPosts()).map(toPostSummary);
+const projects = await getProjectsWithPosts();
+---
+
+<BaseLayout
+  wide
+  title={tr("Journal")}
+  description={tr("Engineering notes from my workstation: building systems, full-stack architecture and tools.")}
+>
+  <BlogSection client:load posts={posts} projects={projects} />
+  <div class="page-shell"><InstallBanner client:visible /></div>
+</BaseLayout>

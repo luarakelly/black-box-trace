@@ -7,12 +7,14 @@ import { Monitor } from "lucide-react";
 import { SITE } from "../../../lib/site";
 import { HeaderControls, LangToggle, ThemeToggle } from "./HeaderControls";
 import { MobileMenu } from "./MobileMenu";
+import { link, tr } from "../../../lib/i18n";
 
 type Props = {
+  /** the page's address without its language */
   currentPath: string;
 };
 
-const navLinks = [
+const PAGES = [
   { href: "/services", label: "Services" },
   { href: "/blog", label: "Journal" },
   { href: "/projects", label: "Projects" },
@@ -20,9 +22,11 @@ const navLinks = [
 ];
 
 export function AppHeader({ currentPath }: Props) {
+  const navLinks = PAGES.map(({ href, label }) => ({ href: link(href), label: tr(label) }));
+  const here = link(currentPath);
+
   function isActive(href: string) {
-    if (href === "/") return currentPath === "/";
-    return currentPath.startsWith(href);
+    return here.startsWith(href);
   }
 
   // Header publishes --sticky-top (its height, 0px while it is away) for things that stick under it.
@@ -43,11 +47,11 @@ export function AppHeader({ currentPath }: Props) {
       wrap="wrap"
     >
       {/* LEFT / BRAND */}
-      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, home`}>
+      <Button as="a" href={link("/")} className="brand gap-3" aria-label={tr("My Workstation by Luara Silva, home")}>
         <Monitor className="text-accent" size={28} strokeWidth={1.6} aria-hidden="true" />
         {/* not an h1: each page has its own h1, a page should have exactly one */}
         <Text className="brand-name">
-          {SITE.name} <span className="brand-by">by {SITE.owner}</span>
+          {SITE.name} <span className="brand-by">{tr("by Luara Silva")}</span>
         </Text>
       </Button>
 
@@ -70,12 +74,12 @@ export function AppHeader({ currentPath }: Props) {
       {/* RIGHT / ACTIONS */}
       <Stack direction="row" align="center" className="gap-2 shrink-0">
         <div className="hide md:show-flex">
-          <HeaderControls />
+          <HeaderControls path={currentPath} />
         </div>
 
         {/* on small screens these two are always there, at the left of the menu's button */}
         <div className="bar-controls">
-          <LangToggle variant="mobile" />
+          <LangToggle variant="mobile" path={currentPath} />
           <ThemeToggle variant="mobile" />
         </div>
 

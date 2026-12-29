@@ -1,0 +1,58 @@
+---
+import { bothLanguages, link, tr } from "../../lib/i18n";
+import { Mail } from "lucide-react";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AboutTop, Built, MyPath, Skills } from "../../components/portfolio/About";
+import { ActionBanner } from "../../components/shell/ActionBanner";
+import type { ProjectCardInfo } from "../../components/shell/project-card/ProjectCard";
+import { getProjects } from "../../lib/content";
+
+export function getStaticPaths() {
+  return bothLanguages();
+}
+
+// from hackathons, and the tool that came after them: the texts are in the projects' own files
+const BUILT = [
+  { id: "s-money-coach", badge: { label: "Junction 2026", tone: "shipped" } },
+  { id: "twinora-lab", badge: { label: "Since AI 2026", tone: "shipped" } },
+  { id: "groundwork", badge: { label: tr("In progress"), tone: "progress" } },
+] as const;
+const all = await getProjects();
+const projects: ProjectCardInfo[] = BUILT.map(({ id, badge }) => {
+  const { data } = all.find((p) => p.id === id)!;
+  return {
+    title: data.title,
+    value: data.value,
+    context: data.context,
+    result: data.result,
+    openHref: link(`/projects?project=${id}`),
+    image: data.cover,
+    imageAlt: tr("{name} preview", { name: data.title }),
+    stack: data.stack,
+    live: data.demo,
+    github: data.github,
+    badges: [badge],
+  };
+});
+---
+
+<!-- For recruiters and anyone curious: who I am, my path, what I work with, and the CV. -->
+<BaseLayout
+  title={tr("About me")}
+  wide
+  description={tr("Luara Silva, software developer in Helsinki: what I have built, work history, studies, tools, languages and CV.")}
+>
+  <AboutTop client:load />
+  <div class="page-shell home-sections pf">
+    <Built projects={projects} />
+    <MyPath />
+    <Skills />
+    <ActionBanner icon={Mail} title={tr("Want to work together?")} text={tr("Tell me about the job or the project. I answer by email.")} href={link("/#contact")} action={tr("Let's connect")} />
+  </div>
+</BaseLayout>
+
+<script>
+  import { openNotebook } from "../../motion/notebook";
+
+  openNotebook();
+</script>

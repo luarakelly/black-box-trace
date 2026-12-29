@@ -13,7 +13,7 @@ export default defineConfig({
   site: 'https://engineering-journal.lua-kellly.workers.dev',
 
   // the portfolio is the first page now; old links still arrive
-  redirects: { '/portfolio': '/' },
+  redirects: { '/portfolio': '/', '/fi/portfolio': '/fi/' },
 
   // articles: :::blocks in Markdown become article components (src/components/article/blocks)
   integrations: [react(), mdx({ remarkPlugins: [remarkDirective, remarkArticleBlocks] })],

@@ -1,3 +1,5 @@
+import { lang } from "./i18n";
+
 // Contact links and files shared by the header, footer and home page.
 export const SITE = {
   name: "My Workstation",
@@ -9,5 +11,7 @@ export const SITE = {
   linkedin: "https://www.linkedin.com/in/luara-kelly-silva/",
   youtube: "" as string, // the channel's address: until it is here, the strap on the first page says "Coming soon"
   email: "lua.kellly@gmail.com",
-  cv: "/cv/Luara_Silva_CV.pdf",
 } as const;
+
+/** my CV in the page's language */
+export const cvFile = () => (lang() === "fi" ? "/cv/Luara_Silva_CV_suomi.pdf" : "/cv/Luara_Silva_CV.pdf");

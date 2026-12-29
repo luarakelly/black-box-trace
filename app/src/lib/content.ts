@@ -1,9 +1,10 @@
 // Shared content queries for the pages, so every page applies the same rules
 // (drafts hidden, newest first, same slug and reading-time logic).
 import type { ProjectCardData } from "../components/projects/ProjectsCard";
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 import { isInProgress, readingTime } from "./content-utils";
+import { lang, link } from "./i18n";
 
 export type PostSummary = {
   slug: string;
@@ -18,9 +19,21 @@ export type PostSummary = {
   part?: number;
 };
 
+/** An article's Finnish text: the file with the same name in src/content/fi/blog. */
+export async function inFinnish(post: { id: string }) {
+  const found = await getEntry("blogFi", post.id);
+  if (!found) throw new Error(`No Finnish for the article "${post.id}" (src/content/fi/blog)`);
+  return found;
+}
+
 /** Published (non-draft) posts, newest first. */
-export async function getPublishedPosts(): Promise<CollectionEntry<"blog">[]> {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+export async function getPublishedPosts(to = lang()): Promise<CollectionEntry<"blog">[]> {
+  const english = await getCollection("blog", ({ data }) => !data.draft);
+  // the same articles in Finnish: their own words, the English one's date, topics and project
+  const posts = to === "en" ? english : await Promise.all(english.map(async (post) => {
+    const { data, body } = await inFinnish(post);
+    return { ...post, body, data: { ...post.data, ...data } };
+  }));
   // same date: the later part of a series first, so the order never depends on the file system
   return posts.sort(
     (a, b) =>
@@ -49,7 +62,12 @@ export async function getProjectsWithPosts(): Promise<{ value: string; label: st
 }
 
 export async function getProjects(): Promise<CollectionEntry<"projects">[]> {
-  const projects = await getCollection("projects");
+  const english = await getCollection("projects");
+  const projects = lang() === "en" ? english : await Promise.all(english.map(async (p) => {
+    const words = await getEntry("projectsFi", p.id);
+    if (!words) throw new Error(`No Finnish for the project "${p.id}" (src/content/fi/projects)`);
+    return { ...p, data: { ...p.data, ...words.data } };
+  }));
   return projects.sort((a, b) => b.data.startedAt.getTime() - a.data.startedAt.getTime());
 }
 
@@ -83,7 +101,7 @@ export async function getProjectCards(): Promise<ProjectCardData[]> {
       video: data.video,
       relatedCount: related.length,
       // one article opens at once; several open as a list
-      relatedHref: related.length === 1 ? `/blog/${related[0].id}` : related.length ? `/blog?project=${id}` : undefined,
+      relatedHref: related.length === 1 ? link(`/blog/${related[0].id}`) : related.length ? link(`/blog?project=${id}`) : undefined,
       featured: data.featured,
       cover: data.cover,
     };
