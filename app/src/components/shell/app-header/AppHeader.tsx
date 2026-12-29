@@ -79,7 +79,7 @@ export function AppHeader({ currentPath }: Props) {
           <ThemeToggle variant="mobile" />
         </div>
 
-        <MobileMenu navLinks={navLinks} isActive={isActive} />
+        <MobileMenu navLinks={navLinks} isActive={isActive} header={ref} />
       </Stack>
     </Header>
   );
