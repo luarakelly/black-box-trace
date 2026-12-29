@@ -113,8 +113,49 @@ export function readPick(pick: string | null | undefined): Choice {
   return c;
 }
 
-/** the desk's poster and computer: two packages and the features, in few words */
+/** the lowest price of the automations, or of all the other features */
+const lowest = (automation: boolean) => eur(Math.min(...FEATURES.filter((f) => AUTOMATIONS.includes(f.id) === automation).map((f) => f.price)));
+
+/** the desk's poster and computer: two packages, the automations and the other features, in few words. On the poster the last one is small print. */
 export const PLANS = [
   ...PACKAGES.map((p) => ({ n: p.name.replace("application", "app"), t: `${p.text}.`, price: eur(p.price), from: false, f: p.short, care: `${eur(p.fee)} / month` })),
-  { n: "Additional services", t: "Add only what you need.", price: eur(Math.min(...FEATURES.map((f) => f.price))), from: true, f: ["Booking and ordering", "Cart and payments", "Chatbot, 3D animation", "Internal apps"], care: "" },
+  { n: "Automations", t: "Work that happens by itself, so nobody has to remember it.", price: lowest(true), from: true, f: ["Email and alerts", "Booking and ordering", "Payments, live tracking", "Chatbot, or your own"], care: "" },
+  { n: "Additional services", t: "Add only what you need.", price: lowest(false), from: true, f: ["Shopping cart", "Admin and user pages", "One more language", "3D animation"], care: "" },
 ];
+
+/** the services as tags on the desk's poster: no prices, the poster adds them up. A tag stands for a package, or for one or more features. */
+export type Tag = { id: string; name: string; start?: PackageId; features?: readonly FeatureId[] };
+export const TAGS: { title: string; tags: Tag[] }[] = [
+  { title: "Start with", tags: PACKAGES.map((p) => ({ id: p.id, name: p.name.replace("application", "app"), start: p.id })) },
+  {
+    title: "Automations",
+    tags: [
+      { id: "email", name: "Email confirmation", features: ["email"] },
+      { id: "alerts", name: "Alerts", features: ["alerts"] },
+      { id: "booking", name: "Booking", features: ["booking"] },
+      { id: "ordering", name: "Ordering", features: ["ordering"] },
+      { id: "payments", name: "Payments", features: ["payments"] },
+      { id: "tracking", name: "Live tracking", features: ["tracking"] },
+      { id: "chatbot", name: "Chatbot", features: ["chatbot"] },
+    ],
+  },
+  {
+    title: "Add what you need",
+    tags: [
+      { id: "cart", name: "Shopping cart", features: ["cart"] },
+      { id: "admin", name: "Admin pages", features: ["admin-front", "admin-back"] },
+      { id: "users", name: "User accounts", features: ["users-front", "users-back"] },
+      { id: "language", name: "One more language", features: ["language"] },
+      { id: "pwa", name: "App on the phone", features: ["pwa"] },
+      { id: "3d", name: "3D animation", features: ["3d"] },
+    ],
+  },
+];
+export const isOn = (c: Choice, t: Tag) => (t.start ? c.start === t.start : !!t.features?.every((f) => c.features.includes(f)));
+export function toggleTag(c: Choice, t: Tag): Choice {
+  if (t.start) return chooseStart(c, t.start);
+  const on = isOn(c, t);
+  return (t.features ?? []).filter((f) => c.features.includes(f) === on).reduce(toggleFeature, c);
+}
+/** the services page's address with this choice already made */
+export const pickLink = (c: Choice) => `services?pick=${[c.start, ...c.features].filter(Boolean).join(",")}#book`;
