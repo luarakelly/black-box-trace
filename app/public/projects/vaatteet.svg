@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" fill="none" stroke="#a98f68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- the rail -->
+  <path d="M112 236V56h256v180" stroke-width="4"/><path d="M96 236h32M352 236h32" stroke-width="4"/>
+  <circle cx="112" cy="54" r="5" fill="#d9c39c"/><circle cx="368" cy="54" r="5" fill="#d9c39c"/>
+  <!-- the hangers -->
+  <g id="h"><path d="M168 56c0-7 9-7 9 0 0 5-5 5-5 11"/></g><use href="#h" x="68"/><use href="#h" x="134"/>
+  <!-- a shirt -->
+  <path d="M172 67l-28 17-14 34 15 7 7-13v62h40v-62l7 13 15-7-14-34z" fill="#fffdf7"/><path d="M160 74l12 16 12-16M172 90v84"/><path d="M172 104h.1M172 122h.1M172 140h.1M172 158h.1" stroke-width="4"/>
+  <!-- a dress -->
+  <path d="M240 67l-17 8 3 24c1 10 0 17-3 26-8 26-14 48-17 74 22 7 46 7 68 0-3-26-9-48-17-74-3-9-4-16-3-26l3-24z" fill="#d9c39c"/><path d="M227 74c4 11 22 11 26 0M223 125c11 4 23 4 34 0"/><path d="M229 130c-3 24-6 46-8 71M240 130v74M251 130c3 24 6 46 8 71" opacity=".55"/>
+  <!-- a coat -->
+  <path d="M306 67l-26 14-9 62 13 4 5-28v78h34v-78l5 28 13-4-9-62z" fill="#b39970"/><path d="M294 74l12 36 12-36" fill="#fffdf7"/><path d="M306 110v87M294 74l-3 20 15 16 15-16-3-20"/><path d="M293 150h8M311 150h8M312 128h.1M312 172h.1" stroke-width="3"/>
+  <!-- the price tag -->
+  <path d="M208 108l9 11" /><path d="M192 122l14-6 7 17-14 6z" fill="#fffdf7" transform="translate(-2 -6)"/>
+  <!-- shoes under it -->
+  <path d="M146 236v-13c8 5 14 7 24 8 4 1 5 3 5 5zM182 236v-13c8 5 14 7 24 8 4 1 5 3 5 5z" fill="#e6dcc4"/>
+  <path d="M84 236h312" opacity=".4"/>
+</svg>

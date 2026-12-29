@@ -1,0 +1,23 @@
+/* =========================================================
+   THE LIGHT FOLLOWS THE MOUSE A LITTLE (motion/light.ts sets --light-x and --light-y, -1 to 1). Everything here only moves layers, so nothing is laid out again.
+   In the home page's hero the canvas of motion/stage.ts takes over the shadows: .crafted is there only while it really draws.
+========================================================= */
+.light-pool { display: none; position: absolute; z-index: 1; mix-blend-mode: color-dodge; top: -34rem; left: 50%; width: 84rem; height: 84rem; margin-left: -34rem; border-radius: 50%; pointer-events: none; will-change: transform;
+  background: radial-gradient(closest-side, rgb(34 32 22), rgb(18 17 11) 42%, rgb(0 0 0 / 0)); transform: translate3d(calc(var(--light-x, 0) * 22rem), calc(var(--light-y, 0) * 11rem), 0); transition: opacity 700ms ease; animation: anchor 1200ms ease backwards; }
+[data-theme="dark"] .light-pool { background: radial-gradient(closest-side, rgb(26 28 18), rgb(13 14 9) 42%, rgb(0 0 0 / 0)); }
+
+@media (hover: hover) and (pointer: fine) { .motion .light-pool { display: block; } }
+
+/* (dodge multiplies what is there, as light does: dark words stay dark) */
+/* the shadows go away from the light */
+:is(.project-card, .pf-plan, .pf-facts):has(> :is(.pin, .tapes))::after, .sticker.sticker::before { transform: translate(calc(var(--light-x, 0) * -9px), calc(var(--light-y, 0) * -4px)); }
+.desk-hero .hero-door:not(:hover, :focus-visible) { box-shadow: calc(var(--light-x, 0) * -5px) calc(5px - var(--light-y, 0) * 3px) 10px -2px rgb(20 37 28 / 0.4), 0 1px 2px rgb(20 37 28 / 0.35); }
+
+/* the shadows of the table and of the laptop on the wall: the same places, sizes and darkness as in motion/stage.ts */
+.desk-hero .pf-laptop::before { inset: 82% -60vw calc(-3.5% - 31px) 8%; height: auto; background: rgb(6 16 11 / 0.36); filter: blur(7px); transform: translate(calc(var(--light-x, 0) * -37px), calc(var(--light-y, 0) * -9px)); }
+.pf-laptop::after { content: ""; position: absolute; z-index: -2; inset: calc(3.63% + 15px) 24.4% 30% 20.8%; background: rgb(6 16 11 / 0.36); filter: blur(7px); transform: translate(calc(var(--light-x, 0) * -27px), calc(var(--light-y, 0) * -7px)); }
+
+/* --- Three.js draws these two shadows for real, on a canvas that is see-through everywhere else, so the wall's colours never change --- */
+.craft { display: none; position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1600ms ease-in-out; pointer-events: none; }
+.motion .craft { display: block; } .crafted > .craft { opacity: 1; }
+.pf-laptop::before, .pf-laptop::after { transition: opacity 1600ms ease-in-out; } .crafted .pf-laptop::before, .crafted .pf-laptop::after { opacity: 0; }

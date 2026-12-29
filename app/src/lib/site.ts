@@ -7,8 +7,7 @@ export const SITE = {
   github: "https://github.com/luarakelly",
   githubUser: "luarakelly",
   linkedin: "https://www.linkedin.com/in/luara-kelly-silva/",
+  youtube: "" as string, // the channel's address: until it is here, the strap on the first page says "Coming soon"
   email: "lua.kellly@gmail.com",
-  /** your YouTube channel: the footer shows a link to it once this is filled in */
-  youtube: "",
   cv: "/cv/Luara_Silva_CV.pdf",
 } as const;

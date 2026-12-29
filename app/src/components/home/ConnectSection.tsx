@@ -1,35 +1,28 @@
-import { ArrowRight } from "lucide-react";
-
-import { Section, Text } from "@luarakelly/intrinsic-ui";
+import { Image, Section, Stack } from "@luarakelly/intrinsic-ui";
 
 import { SITE } from "../../lib/site";
+import { SectionTitle } from "./WorkAndWriting";
 
 /**
- * Last section of the home page: About me (my portrait in its frame, and a way to the about page) on one half,
- * Let's Connect with the contact form on the other, stacked when they don't fit side by side. `form` is an
- * interactive island, passed from the .astro page as a named slot.
+ * Last section of the portfolio, the first page, in two halves, stacked when they don't fit side by side: "About me",
+ * my painted portrait in its frame and the way to the About page; and "Let's Connect", the contact form.  Links to #contact arrive at the form. `form` is an interactive island, passed from the .astro page as a
+ * named slot.
  */
 export function ConnectSection({ form }: { form?: React.ReactNode }) {
   return (
-    <Section id="contact" className="connect" aria-labelledby="lets-connect">
-      <div className="connect-photo">
-        <div className="section-head">
-          <Text as="h2" id="about-me" className="section-heading">About me</Text>
-          <a className="section-btn" href="/about">
-            Know more about me <ArrowRight size={16} aria-hidden="true" />
+    <div className="connect">
+      <Stack direction="row" wrap="wrap" gap="7" align="stretch">
+        <Section className="connect-photo" aria-labelledby="about-me">
+          <SectionTitle id="about-me" title="About me" href="/about" label="Know more about me" />
+          <a className="connect-pic" href="/about" tabIndex={-1}>
+            <Image src="/about/luara-wide.webp" alt={`Painted portrait of ${SITE.owner}, smiling`} width={1486} height={948} loading="lazy" className="connect-me framed" />
           </a>
-        </div>
-        <figure className="portrait-frame connect-frame">
-          <img src="/about/portrait-wide.webp" alt={`A painted portrait of ${SITE.owner}, smiling`} width={1100} height={698} loading="lazy" />
-        </figure>
-      </div>
-      <div className="connect-form">
-        <div className="section-head">
-          <Text as="h2" id="lets-connect" className="section-heading">Let's Connect</Text>
-          <Text as="p" className="section-pill">Open to work</Text>
-        </div>
-        {form}
-      </div>
-    </Section>
+        </Section>
+        <Section id="contact" className="connect-side" aria-labelledby="lets-connect">
+          <SectionTitle id="lets-connect" title="Let's Connect" label="Open to work" />
+          <div className="connect-form">{form}</div>
+        </Section>
+      </Stack>
+    </div>
   );
 }

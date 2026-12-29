@@ -1,46 +1,26 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import RevealOnScroll from "../components/home/RevealOnScroll";
-import { ServicesTop } from "../components/services/ServicesTop";
-import { ServiceBuilder } from "../components/services/ServiceBuilder";
-import { FAQ, STEPS } from "../lib/services";
-import { Plus } from "lucide-react";
-import "../styles/services.css";
+import Booking from "../components/services/Booking";
+import Help from "../components/services/Help";
+import { HowIWork, Questions } from "../components/services/Services";
+import { getProjectCards } from "../lib/content";
+import { ListHero } from "../components/shell/ListHero";
+
+const examples = (await getProjectCards()).filter((p) => ["mursu-sushi", "twinora-lab"].includes(p.slug));
 ---
 
-<!-- For clients: what I can help with (each with an example), how it goes, the prices to put together in a cart,
-     booking a time to talk about it, and the frequent questions. -->
+<!-- For clients: what I can help with, how it goes, what it costs, and a way to book it. -->
 <BaseLayout
   title="Services"
   wide
-  description="Websites, full-stack applications, automation and integrations by Luara Silva in Helsinki: clear prices, a cart, and a time to talk."
+  description="Websites, full-stack applications, automation, integration and refactoring by Luara Silva: how I work, prices and booking."
 >
-  <ServicesTop client:load />
-  <!-- under the hero: cream paper in the light theme, like the home page (global.css .home-body) -->
-  <div class="home-body">
-  <div class="page-shell home-sections pf sv">
-
-    <section id="how" class="pf-section" aria-labelledby="sv-how">
-      <h2 id="sv-how" class="section-heading connect-head">How I work</h2>
-      <ol class="pf-notes pf-steps sv-how">
-        {STEPS.map((s) => <li class="pf-note" data-tone="yellow"><b>{s.name}</b><span>{s.text}</span></li>)}
-      </ol>
-    </section>
-
-    <ServiceBuilder client:visible />
-
-    <section id="questions" class="pf-section" aria-labelledby="sv-faq">
-      <h2 id="sv-faq" class="section-heading connect-head">Frequent questions</h2>
-      <div class="sv-faq">
-        {FAQ.map((f) => (
-          <details>
-            <summary>{f.q}<span class="sv-faq-mark" aria-hidden="true"><Plus size={16} /></span></summary>
-            <p class="text-body">{f.a}</p>
-          </details>
-        ))}
-      </div>
-    </section>
+  <ListHero title="What can I help you with" mark="?">
+    <Help client:load projects={examples} />
+  </ListHero>
+  <div class="page-shell home-sections pf">
+    <HowIWork />
+    <Booking client:load />
+    <Questions />
   </div>
-  </div>
-  <RevealOnScroll client:idle selector=".sv :is(#how, #questions) :is(.section-heading, .pf-note, .sv-faq)" />
 </BaseLayout>

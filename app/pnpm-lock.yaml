@@ -35,9 +35,15 @@ importers:
       '@fontsource/kalam':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/old-standard-tt':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/unifrakturcook':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@luarakelly/intrinsic-ui':
-        specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz
-        version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+        specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.5.0/luarakelly-intrinsic-ui-0.5.0.tgz
+        version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.5.0/luarakelly-intrinsic-ui-0.5.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@types/react':
         specifier: ^19.2.14
         version: 19.2.14
@@ -821,6 +827,12 @@ packages:
   '@fontsource/kalam@5.3.1':
     resolution: {integrity: sha512-QpaS1JPtB6h3nSMars+m4XQzTmPFzIjLbpufaRO1V3CuLLbYFkCnw2T75BoHvGsvAveIM/0FMV9K9NnayEDtZw==}
 
+  '@fontsource/old-standard-tt@6.0.1':
+    resolution: {integrity: sha512-zTjrFRwPpWgp9b3yCweGf4bKT34WFxVumDTENjCJSum5FyMUsLIZygYNlYZmr0W2K/V5dhPJSD+AICzfUzTuqQ==}
+
+  '@fontsource/unifrakturcook@6.0.0':
+    resolution: {integrity: sha512-ARm361aP+seSeYLeN1ehIgLWH+1ROkVg5BinJgSI6HK7RltGi4Vb5O4RYm6BeYUozyZ0aR3pKShOpyGftA02dw==}
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -1174,9 +1186,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz':
-    resolution: {integrity: sha512-LVz/K8+hsHcCGoKwDGDuAElxr3b/lgAwX5qDPgROKKzqsoy5H7+KGeCQkIhF3zR1Oc45iphyK/DSRdPuFXaQyA==, tarball: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz}
-    version: 0.4.0
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.5.0/luarakelly-intrinsic-ui-0.5.0.tgz':
+    resolution: {integrity: sha512-TTasoEfgP3RPQ8xrRAt+bo3Inn7px1cBaepllrfQKHyzGYSGgUJb4gMD/BTkbusrcsc+kLNqUn6e2XeWzQhiNQ==, tarball: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.5.0/luarakelly-intrinsic-ui-0.5.0.tgz}
+    version: 0.5.0
     engines: {node: '>=20'}
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
@@ -4398,6 +4410,10 @@ snapshots:
 
   '@fontsource/kalam@5.3.1': {}
 
+  '@fontsource/old-standard-tt@6.0.1': {}
+
+  '@fontsource/unifrakturcook@6.0.0': {}
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -4640,7 +4656,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+  '@luarakelly/intrinsic-ui@https://github.com/luarakelly/intrinsic-ui/releases/download/v0.5.0/luarakelly-intrinsic-ui-0.5.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
       react: 19.2.6
       react-dom: 19.2.6(react@19.2.6)

@@ -2,52 +2,33 @@ import { useState, type FormEvent } from "react";
 
 import { Button, FormField, Grid, Input, Select, Stack, Text, Textarea } from "@luarakelly/intrinsic-ui";
 
-const ACCESS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY;
+import { sendToMe, type SendStatus } from "../../lib/send";
+
 const INQUIRY_TYPES = ["General collaboration", "AI engineering", "Job opportunity", "Technical question", "Other"];
 
-type Status = { kind: "idle" | "sending" | "sent" | "error"; text?: string };
-
-/**
- * Contact form. Messages are emailed to me by Web3Forms (the site is static, there is no server of its own).
- * The access key comes from PUBLIC_WEB3FORMS_KEY; without it the form says so instead of failing silently.
- */
+/** The contact form: it emails me (send.ts). Booking a service has its own steps (services/Booking.tsx). */
 export default function ContactForm() {
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [status, setStatus] = useState<SendStatus>({ kind: "idle" });
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!ACCESS_KEY) {
-      setStatus({ kind: "error", text: "The form isn't connected yet. Please reach me on LinkedIn or GitHub for now." });
-      return;
-    }
     const data = new FormData(form);
     if (data.get("botcheck")) return; // the hidden field only bots fill in
     const topic = String(data.get("topic") ?? "");
     const title = String(data.get("title") ?? "");
     setStatus({ kind: "sending" });
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: ACCESS_KEY,
-          subject: `[${topic}] ${title}`,
-          from_name: "My Workstation contact form",
-          name: data.get("name"),
-          email: data.get("email"),
-          topic,
-          title,
-          message: data.get("message"),
-        }),
-      });
-      const json = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
-      if (!res.ok || !json.success) throw new Error(json.message || `status ${res.status}`);
-      form.reset();
-      setStatus({ kind: "sent", text: "Thanks! Your message is on its way, I'll get back to you by email." });
-    } catch {
-      setStatus({ kind: "error", text: "Sorry, the message couldn't be sent. Please try again in a moment." });
-    }
+    const answer = await sendToMe({
+      subject: `[${topic}] ${title}`,
+      from_name: "My Workstation contact form",
+      name: data.get("name"),
+      email: data.get("email"),
+      topic,
+      title,
+      message: data.get("message"),
+    });
+    if (answer.kind === "sent") form.reset();
+    setStatus(answer);
   }
 
   const sending = status.kind === "sending";
@@ -83,7 +64,7 @@ export default function ContactForm() {
       </FormField>
       <Input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <Stack direction="row" wrap="wrap" align="center" gap="4" className="contact-foot">
-        <Button type="submit" className="btn-cta px-5 rounded-md contact-send" disabled={sending}>
+        <Button type="submit" className="btn-accent btn-clay" disabled={sending}>
           {sending ? "Sending…" : "Send message"}
         </Button>
         {/* one live region for every state, so each new message is announced */}

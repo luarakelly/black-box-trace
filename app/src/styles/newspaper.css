@@ -1,0 +1,83 @@
+/* =========================================================
+   THE ARTICLES ARE NEWSPAPERS (components/home/Clipping.tsx): grey newsprint cut with a toothed knife, folded once, printed in black, on the home page and in
+   the journal. The same by day and in the dark. Each one is dropped there folded, and gets its paper clip (html.motion; else it is there at once).
+========================================================= */
+@import "@fontsource/unifrakturcook/latin-700.css";
+@import "@fontsource/old-standard-tt/latin-400.css";
+@import "@fontsource/old-standard-tt/latin-700.css";
+
+.clippings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.25rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.clipping { z-index: 0; --news: #e3dfd3; --news-ink: #1b1a18; --news-grey: #45423b; --print: "Old Standard TT", "Times New Roman", serif; position: relative; display: grid; color: var(--news-ink); filter: drop-shadow(0 1px 1px rgb(40 34 20 / 0.4)) drop-shadow(0 6px 7px rgb(40 34 20 / 0.26)); transition: translate 200ms ease; }
+/* the light on it: a fold across the middle, and paper that was folded doesn't lie quite flat */
+.clipping > :is(a, div) {
+  display: flex; flex-direction: column; min-height: 25rem; padding: 1.9rem 1.35rem 1.5rem; color: inherit; font-family: var(--print); text-decoration: none;
+  background: url("/paper.webp") var(--at, 0 0) / 640px, linear-gradient(rgb(255 255 255 / 0.28), transparent 22%, rgb(60 50 30 / 0.05) 49.6%, rgb(60 50 30 / 0.12) 50%, rgb(255 255 255 / 0.28) 50.4%, transparent 62%, rgb(60 50 30 / 0.09)), var(--news); background-blend-mode: multiply, normal;
+  --teeth: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 9px 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 9px 51% repeat-x;
+  -webkit-mask: var(--teeth); mask: var(--teeth);
+}
+.news-name { text-align: center; font: 700 2.35rem/1 UnifrakturCook, var(--print); }
+.news-line { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0.7rem 0 1.15rem; padding: 0.36rem 0; border-block: 1px solid var(--news-ink); box-shadow: 0 2px var(--news), 0 3px var(--news-ink); font-size: 0.98rem; line-height: 1.3; white-space: nowrap; } .news-line > :first-child::first-letter { text-transform: uppercase; }
+.news-title { margin: 0; font: 700 1.95rem/1.06 var(--print); letter-spacing: -0.012em; text-wrap: balance; }
+.news-title small { display: block; margin-bottom: 0.4rem; font: 400 1.08rem/1.25 var(--print); letter-spacing: 0; color: var(--news-grey); }
+.news-text { margin: 1rem 0 1.1rem; columns: 2; column-gap: 1.5rem; column-rule: 1px solid rgb(27 26 24 / 0.4); font-size: 1.05rem; line-height: 1.34; hyphens: auto; color: #2b2924; }
+.news-text[data-short] { columns: 1; font-size: 1.3rem; }
+.news-more { margin-top: auto; padding-top: 0.65rem; border-top: 1px solid var(--news-ink); display: flex; align-items: center; justify-content: space-between; font: 600 0.98rem/1.3 var(--font-sans); }
+.news-more svg { transition: translate 200ms ease; }
+.clipping:has(> a):is(:hover, :focus-within) { translate: 0 -3px; } .clipping > a:hover .news-more { text-decoration: underline; text-underline-offset: 4px; } .clipping > a:hover .news-more svg { translate: 4px 0; }
+.clipping > a:focus-visible { outline: 3px solid var(--tube); outline-offset: -9px; }
+
+/* folded in half, on the home page: the fold is its lower edge, round and in shadow, and the back half shows a little under it */
+.clipping.folded > a {
+  min-height: 16.5rem; border-radius: 0 0 5px 5px / 0 0 9px 9px;
+  background: url("/paper.webp") var(--at, 0 0) / 640px, linear-gradient(rgb(255 255 255 / 0.28), transparent 30%, transparent calc(100% - 26px), rgb(255 255 255 / 0.35) calc(100% - 13px), rgb(60 50 30 / 0.12) calc(100% - 6px), rgb(60 50 30 / 0.42)), var(--news);
+  --teeth: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 9px 51% repeat-x, linear-gradient(#000 0 0) bottom / 100% 50% no-repeat;
+}
+.clipping.folded::before { content: ""; position: absolute; z-index: -1; inset: auto 3px -7px 6px; height: 40px; border-radius: 0 0 4px 4px / 0 0 7px 7px; background: linear-gradient(transparent 70%, rgb(60 50 30 / 0.4)), #cfcabc; rotate: 0.35deg; }
+.clippings:has(.folded) { padding-bottom: 7px; }
+
+/* the paper clip, over the upper edge at the left, beside the paper's name */
+.paper-clip { position: absolute; z-index: 3; top: -10px; left: 1.15rem; width: 24px; height: 68px; rotate: 3deg; overflow: visible; pointer-events: none; }
+.clip-dent { stroke: rgb(60 50 30 / 0.16); stroke-width: 2.6; } .clip-shade { stroke: rgb(40 34 20 / 0.35); stroke-width: 2.6; transform: translate(1.2px, 1.8px); }
+.clip-wire { stroke: #6f7672; stroke-width: 2.7; } .clip-shine { stroke: #e9eeeb; stroke-width: 1.1; transform: translate(-0.4px, -0.3px); }
+
+/* on the journal's pile it is bigger. One clip holds the pile: it comes off when the top paper goes, and holds the next one */
+.pile .paper-clip { width: 29px; height: 82px; top: -12px; left: 1.4rem; } @media (max-width: 40rem) { .pile .paper-clip { width: 24px; height: 68px; top: -10px; left: 0.35rem; } } .motion .pile .paper-clip { transition: translate 260ms ease, opacity 200ms ease; }
+.pile .clipping:is(:not([data-place="0"]), [data-falling]) .paper-clip { opacity: 0; translate: 0 -40px; }
+.pile .clipping > div { min-height: 27rem; padding: 2.3rem 1.8rem 1.7rem; }
+.pile .news-name { font-size: 2.9rem; } .pile .news-title { font-size: 2.35rem; } .pile .news-title small { font-size: 1.2rem; } .pile .news-text { font-size: 1.13rem; } .pile .news-text[data-short] { font-size: 1.45rem; } .pile .clipping .pile-link { margin-top: auto; }
+
+/* --- it is dropped, folded: it falls, lands with one small bounce, and the clip is pushed on. A full page unfolds its lower half first.
+   In a list it falls only a little way, so that it doesn't cross what stands above it --- */
+.motion .clipping.arrives, .motion .pile > ul[data-fresh] > .clipping[data-place="0"] { --takes: 1500ms; --when: calc(var(--turn, 0) * 140ms); }
+.motion .clipping.folded.arrives { --takes: 1000ms; }
+.motion .pile > ul[data-fresh] > .clipping[data-place="0"] { --when: 870ms; --from: -340px; animation: none; }
+.motion .clipping.arrives { animation: drop-open var(--takes) var(--when) backwards; } /* scenes.ts waits for this one to end */
+.motion .clipping.folded.arrives { animation-name: drop; }
+.motion .clipping.folded.arrives > .paper-clip { animation: clip-on var(--takes) var(--when) backwards; }
+.motion :is(.clipping.arrives:not(.folded), .pile > ul[data-fresh] > .clipping[data-place="0"]) {
+  > :is(a, div) { animation: unfold var(--takes) var(--when) backwards; }
+  > .news-shade { display: block; animation: shade var(--takes) var(--when) both; }
+  > .paper-clip { animation: clip-on var(--takes) var(--when) backwards; }
+}
+/* on the pile the list item has its own place and turn, so there the paper in it is what falls */
+.motion .pile > ul[data-fresh] > .clipping[data-place="0"] > div { animation: drop-open var(--takes) var(--when) backwards, unfold var(--takes) var(--when) backwards; }
+/* the lower half is dark while it is still turned away from the light */
+.news-shade { display: none; position: absolute; z-index: 1; inset: 50% 0 0; transform-origin: top; pointer-events: none; background: linear-gradient(rgb(40 34 20 / 0.25), rgb(40 34 20 / 0.6)); }
+
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(var(--from, -90px)) rotate(-5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  8% { opacity: 1; }
+  36% { transform: rotate(1.6deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  47% { transform: translateY(-12px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  58%, 85% { transform: none; } 89% { transform: translateY(2px); } 100% { transform: none; }
+}
+@keyframes drop-open {
+  0% { opacity: 0; transform: translateY(var(--from, -90px)) rotate(-5deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  6% { opacity: 1; }
+  28% { transform: rotate(1.6deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  36% { transform: translateY(-12px) rotate(-0.8deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  44%, 85% { transform: none; } 89% { transform: translateY(2px); } 100% { transform: none; }
+}
+@keyframes unfold { 0%, 46% { clip-path: inset(0 -6px 50%); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); } 74%, 100% { clip-path: inset(0 -6px 0); } }
+@keyframes shade { 0%, 46% { opacity: 1; transform: scaleY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1); } 74%, 100% { opacity: 0; transform: none; } }
+@keyframes clip-on { 0%, 70% { opacity: 0; translate: 0 -46px; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1); } 75% { opacity: 1; } 88% { translate: 0 4px; } 95%, 100% { translate: 0; } }

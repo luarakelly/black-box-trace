@@ -1,77 +1,56 @@
 ---
+import { Store } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { DeskHero } from "../components/home/DeskHero";
-import { TechStrap } from "../components/home/TechStrap";
+import { InstallBanner } from "../components/home/InstallBanner";
+import { ToolsStrap } from "../components/home/ToolsStrap";
+import { ShowCases } from "../components/portfolio/ShowCases";
+import { ActionBanner } from "../components/shell/ActionBanner";
 import { WorkAndWriting, type HomeProject } from "../components/home/WorkAndWriting";
 import { ConnectSection } from "../components/home/ConnectSection";
-import { InstallBanner } from "../components/home/InstallBanner";
 import ContactForm from "../components/home/ContactForm";
-import RevealOnScroll from "../components/home/RevealOnScroll";
-import { Showcase } from "../components/home/Showcase";
-import { getPublishedPosts, toPostSummary } from "../lib/content";
+import StrapSpeed from "../components/home/StrapSpeed";
+import { getProjects, getPublishedPosts, toPostSummary } from "../lib/content";
 
 const posts = await getPublishedPosts();
 
-const featured: HomeProject[] = [
-  {
-    title: "Twinora Lab",
-    description: "Scan a plant room, name its equipment and explore it in 3D, with local AI.",
-    relatedHref: "/blog?project=twinora-lab",
-    openHref: "/projects?project=twinora-lab",
-    image: "/projects/twinora.webp",
-    imageAlt: "The scanned boiler room in Twinora: pipes, pumps, a tank and shelving",
-    stack: ["Python", "FastAPI", "React"],
-    live: "https://twinora-lab.onrender.com/facilities/valmet/areas",
-    github: "https://github.com/luarakelly/twinora-lab",
-  },
-  {
-    title: "intrinsic-ui",
-    description: "React layouts that wrap, fit and flow on their own, without breakpoints.",
-    relatedHref: "/blog?project=personal-ui-sdk",
-    openHref: "/projects?project=personal-ui-sdk",
-    image: "/projects/intrinsic-ui.webp",
-    imageAlt: "The intrinsic-ui docs site with a resizable layout demo",
-    stack: ["React", "TypeScript"],
-    live: "https://luarakelly.github.io/intrinsic-ui/",
-    github: "https://github.com/luarakelly/intrinsic-ui",
-  },
-  {
-    title: "Mursu Sushi",
-    description: "A full-stack restaurant ordering platform with real-time order tracking.",
-    relatedHref: "/blog?project=mursu-sushi",
-    openHref: "/projects?project=mursu-sushi",
-    image: "/projects/mursu-sushi.webp",
-    imageAlt: "The Mursu Sushi ordering site, with a bonsai beside the menu",
-    stack: ["React", "Express", "MySQL"],
-    live: "https://mursu-sushi-restaurant.vercel.app/",
-    github: "https://github.com/x-bananer/mursu-sushi-restaurant",
-  },
-];
+// `featured: true` in the project's file puts it here and on top of the projects page: at most three
+const featured: HomeProject[] = (await getProjects())
+  .filter((p) => p.data.featured)
+  .slice(0, 3)
+  .map(({ id, data }) => ({
+    title: data.title,
+    value: data.value,
+    context: data.context,
+    result: data.result,
+    relatedHref: posts.some((post) => post.data.project === id) ? `/blog?project=${id}` : undefined,
+    openHref: `/projects?project=${id}`,
+    image: data.cover,
+    imageAlt: `${data.title} preview`,
+    stack: data.stack,
+    live: data.demo,
+    github: data.github,
+  }));
 
 const latestPosts = posts.slice(0, 3).map(toPostSummary);
 ---
 
-<!-- The portfolio. The hero is on the pegboard; under it (.home-body: cream paper in the light theme) the strap of
-     favorite tools runs across the whole page, and the rest sits in the page's column: my freelance work, projects
-     and articles, the app, about me and a way to get in touch. Things come in as they are scrolled to (RevealOnScroll, global.css "MOTION"). -->
+<!-- The desk fills the first screen; under it the page is paper: the strap of tools runs across the whole page; the rest sits in the
+     page's column. Things come in as they are scrolled to (motion/scenes.ts). -->
 <BaseLayout
   wide
-  description="My Workstation, by Luara Silva: explore my desk in 3D, my projects and my articles. Full-stack systems, local AI, industrial digital twins and automation."
+  description="My Workstation, by Luara Silva: freelance work, projects, articles and background of a full-stack developer in Helsinki. Explore my desk in 3D."
 >
-  <DeskHero />
-  <div class="home-body">
-    <TechStrap />
-    <div class="page-shell home-sections">
-      <Showcase />
-      <WorkAndWriting projects={featured} posts={latestPosts} />
-      <div class="home-install" data-reveal><InstallBanner client:visible /></div>
-      <ConnectSection>
-        <ContactForm slot="form" client:visible />
-      </ConnectSection>
-    </div>
+  <DeskHero client:load />
+  <ToolsStrap />
+  <div class="page-shell home-sections pf">
+    <ShowCases />
+    <ActionBanner icon={Store} title="Want something else?" text="Select the ideal service for you" href="/services#prices" action="Book a service" />
+    <WorkAndWriting projects={featured} posts={latestPosts} />
+    <InstallBanner client:visible />
+    <ConnectSection>
+      <ContactForm slot="form" client:visible />
+    </ConnectSection>
   </div>
-  <RevealOnScroll
-    client:idle
-    selector=".home-sections :is(.section-heading, .section-btn, .project-card, .jcard, .connect-photo, .connect-form, [data-reveal]), .tech .section-heading, .strap"
-  />
+  <StrapSpeed client:idle />
 </BaseLayout>

@@ -2,9 +2,16 @@
 import "@luarakelly/intrinsic-ui/styles.css";
 import { installPromptScript } from "@luarakelly/intrinsic-ui/dom";
 import "../styles/global.css";
+import "../styles/motion.css";
+import "../styles/newspaper.css";
+import "../styles/notebook.css";
+import "../styles/paper.css";
+import "../styles/light.css";
 
 import { AppHeader } from "../components/shell/app-header/AppHeader";
 import { AppFooter } from "../components/shell/app-footer/AppFooter";
+import ComingSoon from "../components/shell/app-footer/ComingSoon";
+import { themeScript } from "../lib/theme";
 import { SITE } from "../lib/site";
 
 type Props = {
@@ -34,7 +41,7 @@ const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.o
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1a3026" />
+    <meta name="theme-color" content="#c6d4bf" />
     <meta name="apple-mobile-web-app-title" content="Workstation" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
@@ -53,16 +60,17 @@ const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.o
       </script>
     )}
 
-    <!-- Apply the saved theme before first paint, so a light-theme visitor never sees a dark flash. -->
+    <!-- Light or dark before the first paint, so nobody sees a flash of the other one (lib/theme.ts). -->
+    <script is:inline set:html={themeScript} />
     <script is:inline>
-      try {
-        const saved = localStorage.getItem("theme");
-        document.documentElement.dataset.theme = saved === "light" ? "light" : "dark";
-      } catch {
-        document.documentElement.dataset.theme = "dark";
-      }
       // things may start hidden and move in when they are scrolled to, only when motion is welcome and this ran
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+      // the opening shot is for the first page of a visit, and for a page that is loaded again
+      try {
+        const again = performance.getEntriesByType("navigation")[0]?.type === "reload";
+        if (document.documentElement.classList.contains("motion") && (again || !sessionStorage.getItem("opened"))) document.documentElement.classList.add("opening");
+        sessionStorage.setItem("opened", "1");
+      } catch { /* no storage: no opening shot */ }
     </script>
   </head>
 
@@ -75,5 +83,14 @@ const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: by ${SITE.o
 
     <!-- static: no client-side state -->
     <AppFooter />
+    <ComingSoon client:idle />
+
+    <script>
+      // downloaded only when motion is welcome
+      if (document.documentElement.classList.contains("motion")) {
+        import("../motion/scenes").then((m) => { m.revealScenes(); m.slideTheMarks(); });
+        import("../motion/light").then((m) => { m.followTheMouse(); m.lightTheHero(); });
+      }
+    </script>
   </body>
 </html>

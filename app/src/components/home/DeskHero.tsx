@@ -1,58 +1,69 @@
+import { useEffect, useState } from "react";
+
 import { Section, Text } from "@luarakelly/intrinsic-ui";
 
 import { ArrowRight, BriefcaseBusiness, Hammer } from "lucide-react";
 
 import { SITE } from "../../lib/site";
+import { Rising } from "../shell/Rising";
+
+const DOORS = [
+  { href: "/services", tone: "yellow", Icon: Hammer, title: "Do you need something built?", text: "Explore what I can help with, and what it costs" },
+  { href: "/about", tone: "green", Icon: BriefcaseBusiness, title: "Are you hiring?", text: "Check my experience, skills and studies in one page" },
+];
 
 /**
- * The hero, on the pegboard: who I am and a door each for clients (the services) and recruiters (about me), beside
- * my laptop on the desk. The laptop's screen shows the 3D workstation and opens it: a page of
- * its own (src/pages/desk.astro), so nothing of the 3D loads here.
+ * The hero: my name, what I do in one sentence, and the two main actions, one for clients and one for recruiters.
+ * Beside them, quietly, my laptop on a wooden board, with a view of the 3D desk (a page of its own, src/pages/desk.astro). All of it is
+ * the link there. Scrolling flies the camera into the laptop until the desk fills the window (motion/cinema.ts); the button on the desk's wooden front lights up once the visitor scrolls, or points at the laptop.
  */
 export function DeskHero() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const look = () => scrollY > 40 && setScrolled(true); // and it stays, also back at the top
+    look();
+    addEventListener("scroll", look, { passive: true });
+    return () => removeEventListener("scroll", look);
+  }, []);
+
   return (
-    <Section className="desk-hero" aria-labelledby="hero-title">
-      <Text as="h1" id="hero-title" className="sr-only">
+    <Section className="desk-hero" aria-label="Introduction">
+      {/* the light: of CSS, and then of Three.js where the computer can do it (motion/light.ts) */}
+      <canvas className="craft" aria-hidden="true" />
+      <span className="light-pool" aria-hidden="true" />
+      <Text as="h1" className="sr-only">
         {SITE.name}: by {SITE.owner}
       </Text>
-      <div className="hero-in page-shell">
-        <div className="hero-intro">
-          <p className="hero-name">
-            Hi, I am <span>{SITE.owner}</span>
+      <div className="hello pf-top page-shell">
+        <div className="pf-top-copy">
+          <p className="pf-name"><Rising>Hi, I am</Rising> <br /><Rising>{SITE.owner}</Rising></p>
+          <p className="pf-lead text-body">
+            <b className="pf-role">Full-stack developer in Helsinki</b>{" "}
+            I help companies build their online presence and automate repetitive manual tasks. <span className="nowrap">Choose where to start:</span>
           </p>
-          <p className="hero-lead text-body">
-            Full-stack developer in Helsinki. Focused on helping companies to build their online presence and automate
-            repetitive manual tasks. Choose where to start:
-          </p>
-        </div>
-        <div className="hero-doors">
-          <a className="hero-door" href="/services" data-tone="paper">
-            <Hammer className="hero-door-icon" aria-hidden="true" />
-            <ArrowRight className="hero-door-arrow" aria-hidden="true" />
-            <b>Need something built</b>
-            <span>Explore what I can help with, and what it costs</span>
-          </a>
-          <a className="hero-door" href="/about" data-tone="green">
-            <BriefcaseBusiness className="hero-door-icon" aria-hidden="true" />
-            <ArrowRight className="hero-door-arrow" aria-hidden="true" />
-            <b>Hiring</b>
-            <span>Check my experience, skills and studies in one page</span>
-          </a>
-        </div>
-
-        {/* the desk's top is level with the doors (global.css .hero-rig): the laptop sits on it */}
-        <div className="hero-rig">
-          <span className="hero-desk" aria-hidden="true" />
-          <div className="hero-laptop">
-            <img src="/desk/items/laptop.webp" alt="" width={1311} height={743} fetchPriority="high" />
-            <a className="hero-screen" href="/desk">
-              {/* the desk by day in the light theme, in the evening in the dark one */}
-              <img className="when-dark" src="/home/screen/desk.webp" alt="" width={900} height={568} />
-              <img className="when-light" src="/home/screen/desk-day.webp" alt="" width={900} height={568} loading="lazy" />
-              <span className="hero-explore">Explore 3D Workstation</span>
-            </a>
+          <div className="hero-doors">
+            {DOORS.map(({ href, tone, Icon, title, text }) => (
+              <a key={href} className="hero-door" href={href} data-tone={tone}>
+                <Icon size={26} aria-hidden="true" />
+                <span><b>{title}</b> <small>{text}</small></span>
+                <ArrowRight size={22} aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
+        <a className="pf-scene" href="/desk" data-ready={scrolled || undefined}>
+          <span className="pf-laptop">
+            <span className="pf-board" />
+            <img src="/desk/items/laptop.webp" alt="" width={1311} height={743} loading="lazy" />
+            <span className="pf-screen">
+              {/* the desk as it looks behind the link: its wall is sage in the light theme, forest green in the dark one */}
+              <img className="screen-day" src="/desk/views/day-desk-screen.webp" alt="" width={1200} height={762} />
+              <img className="screen-evening" src="/desk/views/evening-desk-screen.webp" alt="" width={1200} height={762} loading="lazy" />
+              <span className="hero-3d">Explore 3D Workstation</span>
+            </span>
+          </span>
+        </a>
       </div>
     </Section>
   );

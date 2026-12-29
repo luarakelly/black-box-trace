@@ -1,5 +1,6 @@
 // Shared content queries for the pages, so every page applies the same rules
 // (drafts hidden, newest first, same slug and reading-time logic).
+import type { ProjectCardData } from "../components/projects/ProjectsCard";
 import { getCollection, type CollectionEntry } from "astro:content";
 
 import { isInProgress, readingTime } from "./content-utils";
@@ -13,7 +14,7 @@ export type PostSummary = {
   readTime: number;
   /** the project it belongs to (a projects slug), if any */
   project?: string;
-  /** its number in a series of articles, if it is in one */
+  /** its number, when it is part of a series */
   part?: number;
 };
 
@@ -60,4 +61,31 @@ export function pickFeaturedProject(
     projects.find((p) => p.data.featured && isInProgress(p.data.status)) ??
     projects.find((p) => p.data.featured)
   );
+}
+
+/** What the cards and the big window show of each project, on the projects page and as examples on the services page. */
+export async function getProjectCards(): Promise<ProjectCardData[]> {
+  const posts = await getPublishedPosts();
+  return (await getProjects()).map(({ id, data }) => {
+    const related = posts.filter((post) => post.data.project === id);
+    return {
+      slug: id,
+      title: data.title,
+      description: data.description,
+      value: data.value,
+      context: data.context,
+      result: data.result,
+      story: data.story,
+      status: data.status,
+      stack: data.stack,
+      github: data.github,
+      demo: data.demo,
+      video: data.video,
+      relatedCount: related.length,
+      // one article opens at once; several open as a list
+      relatedHref: related.length === 1 ? `/blog/${related[0].id}` : related.length ? `/blog?project=${id}` : undefined,
+      featured: data.featured,
+      cover: data.cover,
+    };
+  });
 }

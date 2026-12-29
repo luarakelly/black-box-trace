@@ -173,7 +173,7 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
 
   await step();
   /* wall + desk */
-  const wall = mesh(new T.PlaneGeometry(26, 11.7), std(0xffffff, .74, 0, {map: pic(day ? jPegDay : jPeg, 13.2, 5.94, 1), normalMap: pic(jPegN, 13.2, 5.94)}), 0, 4.6, -2.6); S.add(wall, mesh(new T.PlaneGeometry(26, 11.7), new T.MeshBasicMaterial({color: 0x04110b, transparent: true, opacity: day ? .1 : .3, alphaMap: pic(jGrime, 1.6, 1.4), depthWrite: false}), 0, 4.6, -2.592));
+  const wall = mesh(new T.PlaneGeometry(26, 11.7), std(day ? 0xffffff : 0xa6ffff, .74, 0, {map: pic(day ? jPegDay : jPeg, 13.2, 5.94, 1), normalMap: pic(jPegN, 13.2, 5.94)}), 0, 4.6, -2.6); S.add(wall, mesh(new T.PlaneGeometry(26, 11.7), new T.MeshBasicMaterial({color: 0x04110b, transparent: true, opacity: day ? .1 : .3, alphaMap: pic(jGrime, 1.6, 1.4), depthWrite: false}), 0, 4.6, -2.592));
   const desk = mesh(rbox(24, .36, 9.6, .07), std(0xffffff, 1, 0, {map: pic(jWood, 2.2, 1.9, 1), normalMap: pic(jWoodN, 2.2, 1.9), roughnessMap: pic(jWoodR, 2.2, 1.9), normalScale: new T.Vector2(.9, .9)}), 0, -.18, 2.2); S.add(desk); // the desk's front, in the same wood, down past the bottom of the view: the hero ends on wood, not in the dark
   const under = mesh(new T.PlaneGeometry(26, 6), std(0xb8b8b8, 1, 0, {map: pic(jWood, 2.2, .55, 1), normalMap: pic(jWoodN, 2.2, .55)}), 0, -3.3, 6.6); S.add(under);
 
@@ -324,8 +324,8 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
       [['the page', 244], ['the logic', 454], ['the data', 664]].forEach(([q, Y0]) => { ln(4, KH, cx + 122, Y0 + 60, cx + 146, Y0 + 88); tx(q, cx + 134, Y0 + 124, 48, 500, KH, 160); });
       // services
       plans.forEach((p, k) => { const y = 880 + k * 212; if (k) ln(4, K, 60, y, 1340, y); for (let j = 2; j >= 0; j--) plate(154, y + 70 + j * 36, .28, j <= k ? GR : 0, 3.5, j <= k ? '#0a2c1f' : K2, CR);
-        tx(p.n, 280, y + 84, 90, 700); const pw = tx(p.price, 1336, y + 86, 92, 900, GR, 400, 'right', '"Big Shoulders"'); tx('from', 1336 - pw - 16, y + 86, 44, 500, K2, 200, 'right');
-        p.f.forEach((q, i) => tx(q, 282 + (i % 2) * 410, y + 140 + (i >> 1) * 48, 44, 500, K, 388)); tx('care ' + p.careYear, 1336, y + 188, 44, 700, K2, 250, 'right'); });
+        tx(p.n, 280, y + 84, 90, 700, K, p.from ? 480 : 700); const pw = tx(p.price, 1336, y + 86, 92, 900, GR, 400, 'right', '"Big Shoulders"'); if (p.from) tx('from', 1336 - pw - 16, y + 86, 44, 500, K2, 200, 'right');
+        p.f.forEach((q, i) => tx(q, 282 + (i % 2) * 410, y + 140 + (i >> 1) * 48, 44, 500, K, 388)); if (p.care) tx('care ' + p.care, 1336, y + 188, 44, 700, K2, 250, 'right'); });
       ln(4, K, 60, 1516, 1340, 1516); tx('Care is updates, backups and small changes, billed separately from the build.', 62, 1562, 38, 500, K2, 1240);
       // contact and signature
       tx('HAVE A PROJECT IN MIND?', 102, 1704, 96, 900, Y, 800, 'left', '"Big Shoulders"'); tx(SITE.email, 102, 1772, 60, 700, CR); tx('or record a message on the phone', 102, 1826, 46, 500, KH);
@@ -345,10 +345,10 @@ export async function createDesk({canvas, disks, plans, onPick, onHover, still =
     step('02', 'Build & Iterate', 'Weekly demos, transparent updates, and continuous integration.');
     step('03', 'Handover & Docs', 'Clean code, deployment setup, and straightforward documentation.');
     const help = (bg, lines, ic) => note(.645, bg, x => { x.save(); x.translate(130, 150); ic(x, (...p) => { x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); }); x.restore(); x.font = '700 97px Caveat,cursive'; lines.forEach((l, k) => x.fillText(l, 46, 600 - (lines.length - k) * 96 + 50)); });
-    help('#e39a63', ['Automating', 'industrial and', 'company systems'], (x, l) => { l(-78, 66, -78, -8, -34, 22, -34, -8, 10, 22, 10, -60, 50, -60, 50, 66, -78, 66); l(-46, 44, -22, 44); l(4, 44, 28, 44); });
+    help('#e39a63', ['Automating', 'company', 'systems'], (x, l) => { l(-78, 66, -78, -8, -34, 22, -34, -8, 10, 22, 10, -60, 50, -60, 50, 66, -78, 66); l(-46, 44, -22, 44); l(4, 44, 28, 44); });
     help('#a5c08a', ['Websites'], (x, l) => { x.strokeRect(-80, -64, 176, 132); l(-80, -26, 96, -26); l(-50, 6, 20, 6); l(-50, 36, -6, 36); });
     help('#7fb0c4', ['Full-stack', 'applications'], (x, l) => { l(0, -72, 88, -34, 0, 4, -88, -34, 0, -72); l(-88, 2, 0, 40, 88, 2); l(-88, 38, 0, 76, 88, 38); });
-    help('#b08cc4', ['AI', 'integration'], (x, l) => { x.strokeRect(-46, -46, 92, 92); x.beginPath(); x.arc(0, 0, 16, 0, 7); x.fill(); for (const k of [-26, 0, 26]) { l(k, -46, k, -78); l(k, 46, k, 78); l(-46, k, -78, k); l(46, k, 78, k); } });
+    help('#b08cc4', ['Integration or', 'refactoring'], (x, l) => { l(-24, -78, -24, -40); l(24, -78, 24, -40); l(-54, -40, 54, -40); l(-42, -40, -42, 4); l(42, -40, 42, 4); x.beginPath(); x.arc(0, 4, 42, 0, Math.PI); x.stroke(); l(0, 46, 0, 80); });
     const strip = (s, w) => { const m = mesh(new T.PlaneGeometry(w, .2), std(0xffffff, .9, 0, {map: tex(Math.round(w * 640), 128, (x, W1, H1) => { x.fillStyle = '#efe8d2'; x.fillRect(0, 0, W1, H1); x.fillStyle = '#0c3a2b'; x.textAlign = 'center'; x.font = '700 104px Caveat,cursive'; x.fillText(s, W1 / 2, 92); })})); m.position.z = .02; g.add(m); return m; }, h1 = strip('How I work', .86), h2 = strip('What I can help with', 1.36);
     layNotes = t => { const o = O.notes, R0 = [.03, -.025, .02, -.03, .025, -.02, .03], X = .45; let w = 2.78, h = 2.12;
       if (t) { w = 1.86; h = 4.36; const r = [1.42, .52]; [[-X, r[0]], [X, r[0]], [-X, r[1]], [-X, -.72], [X, -.72], [-X, -1.62], [X, -1.62]].forEach(([a, b], i) => all[i].position.set(a, b, 0)); h1.position.set(-.45, 2.04, .02); h2.position.set(0, -.1, .02); all[2].position.x = 0; }

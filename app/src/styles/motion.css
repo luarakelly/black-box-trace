@@ -1,0 +1,106 @@
+/* =========================================================
+   CINEMATIC MOTION, laid over the pages without changing their layout. All of it needs html.motion, which BaseLayout sets before the first paint
+   unless the visitor prefers less motion; then everything is simply there. motion/scenes.ts tells what has been scrolled to.
+   1 the opening · 2 depth · 3 the scenes · 4 the lamp, from page to page, marks · 5 what is pressed · 6 film
+========================================================= */
+:root { --calm: cubic-bezier(0.22, 0.8, 0.3, 1); }
+
+/* --- 1. The opening: the wall first, then the words, then what can be chosen, and the picture settles on its shadow. The wall has a layer of its own, so it can
+   move by itself; it fades in only with the first page of a visit (html.opening), not again from page to page --- */
+:is(.desk-hero, .list-hero) { position: relative; isolation: isolate; overflow: clip; background: var(--wall); }
+:is(.desk-hero, .list-hero)::before { content: ""; position: absolute; z-index: -1; inset: -200px 0 0; pointer-events: none; background: var(--wall-image) center top / 200px 200px; }
+.opening :is(.desk-hero, .list-hero)::before { animation: wall-in 900ms var(--calm) backwards; }
+/* a title's words rise from behind their line, one after another, as on the garage's site: in the heroes and on the banners */
+.rising { display: inline-block; overflow: clip; padding: 0.12em 0.06em 0.22em; margin: -0.12em -0.06em -0.22em; vertical-align: bottom; } .rising > span { display: inline-block; }
+.motion .rising > span { animation: word-up 900ms var(--calm) calc(var(--start, 150ms) + var(--word, 0) * 70ms) backwards; }
+.motion .waits .rising > span { animation: none; } .motion .install-banner .rising { --start: 220ms; }
+.motion .install-banner:not(.waits) .install-copy > :last-child { animation: rise 700ms var(--calm) 560ms backwards; }
+.motion :is(.pf-name, .page-title)::before { animation: anchor 300ms ease var(--start, 0ms) backwards; }
+@keyframes word-up { from { transform: translateY(115%); } }
+@keyframes anchor { from { opacity: 0; } }
+.motion :is(.pf-lead, .pile-names, .pile-beside) { animation: rise 700ms var(--calm) 400ms backwards; }
+.motion .hero-door { animation: slide-in 650ms var(--calm) 400ms backwards; } .motion .hero-door + .hero-door { animation-delay: 470ms; }
+/* the piles: the cards are dropped one by one, the lowest first, and the pile gives a little under each. It waits until it is seen (.held, motion/scenes.ts) */
+.motion .pile > ul[data-fresh] > li[data-place] { --when: calc(300ms + (3 - var(--nth)) * 190ms); --from: -340px; animation: land 760ms var(--when) backwards; }
+.pile > ul > [data-place="0"] { --nth: 0; } .pile > ul > [data-place="1"] { --nth: 1; --spin: 9deg; } .pile > ul > [data-place="2"] { --nth: 2; } .pile > ul > [data-place="3"] { --nth: 3; --spin: 8deg; }
+.motion .pile > ul[data-fresh] { animation: give 190ms 700ms ease-out 4; }
+.motion .pile-next { animation: rise 500ms var(--calm) 1200ms backwards; }
+.motion .pile.held :is(ul, ul[data-fresh] > li[data-place], ul[data-fresh] > li[data-place] *, .pile-next) { animation: none; } .motion .pile.held { opacity: 0; }
+@keyframes land {
+  0% { opacity: 0; transform: translateY(var(--from)) rotate(var(--spin, -8deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  12% { opacity: 1; }
+  52% { transform: rotate(calc(var(--spin, -8deg) * -0.2)); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  72% { transform: translateY(-10px) rotate(calc(var(--spin, -8deg) * 0.1)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  100% { transform: none; }
+}
+@keyframes give { 30% { translate: 0 3px; } }
+/* home: the table with the computer is pushed in from the left. The words wait until it has passed their place */
+.motion .pf-scene { animation: push-in 1100ms backwards; }
+@media (min-width: 56.01rem) and (min-aspect-ratio: 1/1) { .motion .desk-hero .pf-name { --start: 560ms; } .motion .desk-hero .pf-lead { animation-delay: 740ms; } .motion .desk-hero .hero-door { animation-delay: 840ms; } .motion .desk-hero .hero-door + .hero-door { animation-delay: 910ms; } }
+@keyframes wall-in { from { opacity: 0; scale: 1.02; } }
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+@keyframes slide-in { from { opacity: 0; translate: -18px 0; } }
+@keyframes push-in { 0% { translate: -100vw 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.25, 1); } 82% { translate: 7px 0; animation-timing-function: ease-in-out; } 100% { translate: 0; } }
+
+/* --- 2. Depth: the wall is a little further away than what is pinned on it, so it passes 10% slower; the piles and the framed portrait drift. (Where the browser
+   can't tie this to the scroll, it stands still) --- */
+@supports (animation-timeline: scroll()) {
+  .motion :is(.desk-hero, .list-hero)::before { animation: wall-far linear both; animation-timeline: scroll(root); animation-range: 0 1000px; }
+  .opening :is(.desk-hero, .list-hero)::before { animation: wall-in 900ms var(--calm) backwards, wall-far linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 1000px; }
+  .motion .pile { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 600px; }
+  .motion .connect-me { animation: pass-by linear both; animation-timeline: view(); }
+}
+@keyframes wall-far { to { transform: translateY(100px); } }
+@keyframes drift { to { transform: translateY(18px); } }
+@keyframes pass-by { from { transform: translateY(12px); } to { transform: translateY(-12px); } }
+
+/* --- 3. The scenes. A heading comes up from slightly below, the cards are pinned one after another, and the dividers open to both sides --- */
+.waits { opacity: 0; }
+.arrives { --after: calc(var(--turn, 0) * 70ms); animation: rise 600ms var(--calm) var(--after) backwards; }
+.fades { animation: anchor 600ms ease calc(var(--turn, 0) * 70ms) backwards; }
+.arrives:is(.project-card, .pf-plan, .pf-facts, .steps > li) { animation: pin-up 560ms var(--calm) var(--after) backwards; }
+.arrives:is(.action-banner, .install-banner, .strap) { animation: open-out 900ms var(--calm) backwards; }
+/* the freelance work: put on the wall, then taped, corner after corner */
+.motion .pf-work:not(.waits) .tapes i { animation: tape-on 260ms cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--turn, 0) * 70ms + 380ms + var(--corner, 0ms)) backwards; }
+.tapes i:nth-child(2) { --corner: 90ms; } .tapes i:nth-child(4) { --corner: 180ms; } .tapes i:nth-child(3) { --corner: 270ms; }
+@keyframes tape-on { from { opacity: 0; scale: 1.5; translate: 0 -10px; } }
+/* the end of the home page: About me comes from the left, Let's Connect from the right */
+main:has(.connect) { overflow-x: clip; }
+.arrives:is(.connect-photo, .connect-side) { --side: -60vw; animation: from-the-side 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--turn, 0) * 120ms) backwards; } .arrives.connect-side { --side: 60vw; }
+@keyframes from-the-side { from { opacity: 0; transform: translateX(var(--side)); } }
+@keyframes pin-up { from { opacity: 0; translate: 0 -12px; scale: 1.025; } }
+@keyframes open-out { from { opacity: 0; clip-path: inset(-20px 6% -20px 6%); translate: -14px 0; } 30% { opacity: 1; } to { clip-path: inset(-20px 0 -20px 0); } }
+@media print { .waits { opacity: 1; } }
+
+/* --- 4. The lamp: the new theme opens as a circle from the button (ThemeToggle in HeaderControls.tsx gives its place) --- */
+.lamp-flip .site-header, .lamp-flip .nav-line { view-transition-name: none; }
+.lamp-flip::view-transition-old(root) { animation: none; }
+.lamp-flip::view-transition-new(root) { animation: lamp-opens 750ms cubic-bezier(0.45, 0, 0.25, 1) both; mix-blend-mode: normal; }
+@keyframes lamp-opens { from { clip-path: circle(0 at var(--lamp-x) var(--lamp-y)); } to { clip-path: circle(var(--lamp-r) at var(--lamp-x) var(--lamp-y)); } }
+
+/* from page to page: a short crossfade. The header stands still, and the line under the menu glides to the new page's name */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: header; } .nav-line { view-transition-name: nav-line; }
+  ::view-transition-group(header) { z-index: 2; } ::view-transition-group(nav-line) { z-index: 3; animation-duration: 380ms; animation-timing-function: var(--calm); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+}
+
+/* the mark of what is chosen glides there */
+.slides { position: relative; isolation: isolate; }
+.slides::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--mark-w); translate: var(--mark-x); background: var(--tube); transition: translate 320ms var(--calm), width 320ms var(--calm); }
+.filter-choice.slides button[aria-pressed="true"] { background: none; }
+.sv-steps.slides::before { top: auto; height: 3px; background: var(--ink-yellow); z-index: 1; } .sv-steps.slides [aria-current] { border-color: transparent; }
+
+/* --- 5. What is pressed goes in a little, and an answer unfolds --- */
+.motion :is(.hero-door, .btn-accent, .pill, .pile-next):active { transform: translateY(2px); transition-duration: 60ms; }
+@supports selector(::details-content) {
+  .motion .sv-questions { interpolate-size: allow-keywords; }
+  .motion .sv-questions details::details-content { height: 0; overflow: clip; transition: height 320ms var(--calm), content-visibility 320ms allow-discrete; }
+  .motion .sv-questions details[open]::details-content { height: auto; }
+}
+
+/* --- 6. Film: a faint grain that doesn't move, over everything; and in the evening the edges of the window are a little darker, as under a lamp. It is a print,
+   not a motion, so it is there for everybody --- */
+body::after { content: ""; position: fixed; z-index: 9000; inset: 0; pointer-events: none; background: url("/grain.webp") 0 0 / 144px; opacity: 0.03; }
+[data-theme="dark"]::after { content: ""; position: fixed; z-index: 9000; inset: 0; pointer-events: none; background: radial-gradient(ellipse 98% 98% at 50% 48%, transparent 62%, rgb(2 9 6 / 0.34)); }

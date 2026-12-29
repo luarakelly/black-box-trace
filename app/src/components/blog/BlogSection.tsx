@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { ArrowRight } from "lucide-react";
+import { Section, step, useHookCollection } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../lib/content";
-import { formatDate } from "../../lib/content-utils";
-import { JournalCard } from "../home/JournalCard";
-import { HeroStack } from "../shell/hero-stack/HeroStack";
-import { ListingBar, ListingEmpty, ListingHead } from "../shell/listing-bar/ListingBar";
+import { Clipping, ClippingOnPile } from "../home/Clipping";
+import { SectionTitle } from "../home/WorkAndWriting";
+import { ListHero } from "../shell/ListHero";
+import { Pile } from "../shell/Pile";
+import { FilterBar, FilterMenu, SEARCH_FROM } from "../shell/filter-bar/FilterBar";
 
 type Props = {
   posts: PostSummary[];
@@ -14,112 +15,80 @@ type Props = {
   projects?: { value: string; label: string }[];
 };
 
-/** how many of the latest articles the hero's pile holds */
-const HERO_COUNT = 3;
+const LATEST = 3;
 
 /**
- * The journal: the latest articles as a pile of torn pages on the pegboard, then a bar to search the articles and
- * filter them by project and topic, and the list. With no search or filter the list shows the older articles; with
- * one it shows every article that matches, the latest ones too.
- * The project filter lives in the URL (?project=<slug>), so a project's "Related articles" link opens the journal
- * already filtered, and the filtered list can be shared.
+ * The journal, built like the projects page: the latest articles in a pile, under them all the others, on the home page's
+ * papers with their description, and the same bar to search and filter them. While something is searched or
+ * filtered, every match is shown together, the latest ones too.
  */
 export function BlogSection({ posts, projects = [] }: Props) {
-  const hero = posts.slice(0, HERO_COUNT);
+  const list = useHookCollection(posts, {
+    project: step.filter({ key: "project", mode: "or" }),
+    search: step.search({ keys: ["title", "description", "tags"] }),
+    tags: step.filter({ key: "tags", mode: "or" }),
+  });
+  const { project, search, tags } = list;
+  const activeProjects = project.active.join(",");
+  const asked = [search.query, activeProjects, tags.active].join("|");
 
-  const [query, setQuery] = useState("");
-  const [project, setProject] = useState("");
-  const [topic, setTopic] = useState("");
-  const topics = useMemo(
-    () => [...new Set(posts.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b)).map((t) => ({ value: t, label: t })),
-    [posts],
-  );
-  const filtering = query.trim() !== "" || project !== "" || topic !== "";
-  const shown = useMemo(() => {
-    if (!filtering) return posts.slice(HERO_COUNT);
-    const q = query.trim().toLowerCase();
-    return posts.filter(
-      (p) =>
-        (!project || p.project === project) &&
-        (!topic || p.tags.includes(topic)) &&
-        (!q || [p.title, p.description, ...p.tags].some((s) => s.toLowerCase().includes(q))),
-    );
-  }, [posts, filtering, query, project, topic]);
-  const reset = () => {
-    setQuery("");
-    setProject("");
-    setTopic("");
+  const searching = search.query.trim() !== "" || project.hasActive || tags.hasActive;
+  const found = searching ? list.results : posts.slice(LATEST);
+  const clear = () => {
+    search.setQuery("");
+    project.clear();
+    tags.clear();
   };
 
+  // the project filter lives in the URL (?project=<slug>, several with commas between them), so a project's "Related articles" link opens
+  // the journal already filtered, and the filtered list can be shared. Read once on load, then kept in step.
   const urlRead = useRef(false);
+  const setProject = project.set;
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("project");
-    if (slug && projects.some((p) => p.value === slug)) setProject(slug);
+    if (urlRead.current) return; // once: the hook's setter is a new function on every render
+    const slugs = (new URLSearchParams(window.location.search).get("project") ?? "").split(",").filter((slug) => projects.some((p) => p.value === slug));
+    if (slugs.length) setProject(slugs);
     urlRead.current = true;
-  }, [projects]);
+  }, [projects, setProject]);
   useEffect(() => {
     if (!urlRead.current) return;
     const url = new URL(window.location.href);
-    if (project) url.searchParams.set("project", project);
+    if (activeProjects) url.searchParams.set("project", activeProjects);
     else url.searchParams.delete("project");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [project]);
+  }, [activeProjects]);
 
   return (
     <>
-      <HeroStack
-        variant="article"
-        label="The latest articles"
-        legend
-        legendTitle="Latest Articles"
-        items={hero.map((p) => ({ id: p.slug, label: p.title }))}
-        intro={
-          <h1 className="ph-title">
-            Writing &amp; Insights<span className="ph-dot">.</span>
-          </h1>
-        }
-        renderCard={(i) => {
-          const p = hero[i];
-          return (
-            <article className="hs-article">
-              <span className="hs-pin" aria-hidden="true" />
-              <div className="hs-kicker">
-                <span>{p.part ? `Part ${p.part}` : (p.tags[0]?.replaceAll("-", " ") ?? "The Journal")}</span> · <time dateTime={p.date}>{formatDate(p.date)}</time>
-              </div>
-              <h2>{p.title}</h2>
-              <p>{p.description}</p>
-              <div className="hs-foot">
-                <a href={`/blog/${p.slug}`}>
-                  Read the article <ArrowRight size={16} aria-hidden="true" />
-                  <span className="sr-only">: {p.title}</span>
-                </a>
-                <span>{p.readTime} min</span>
-              </div>
-            </article>
-          );
-        }}
-      />
+      <ListHero title="Writing & Insights">
+        <Pile heading="Latest Articles" items={posts.slice(0, LATEST).map((p) => ({ key: p.slug, name: p.title, className: "clipping", content: <ClippingOnPile post={p} /> }))} />
+      </ListHero>
 
-      <div className="home-body">
-        <section className="page-shell listing" aria-labelledby="articles-list">
-          <ListingBar
-            search={{ value: query, onChange: setQuery, label: "Search articles" }}
-            selects={[
-              ...(projects.length > 0 ? [{ label: "Project", allLabel: "All projects", value: project, options: projects, onChange: setProject }] : []),
-              { label: "Topic", allLabel: "All topics", value: topic, options: topics, onChange: setTopic },
-            ]}
-          />
-          <ListingHead id="articles-list" title={filtering ? "Found" : "More articles"} count={shown.length} noun="article" />
-          {shown.length > 0 ? (
-            <ul className="jcards listing-grid">
-              {shown.map((post) => (
-                <JournalCard key={post.slug} post={post} details />
-              ))}
-            </ul>
-          ) : filtering ? (
-            <ListingEmpty onReset={reset} resetLabel="Show all articles" />
-          ) : null}
-        </section>
+      <div className="page-shell list-rest" data-searching={searching || undefined}>
+        {posts.length >= SEARCH_FROM && (
+          <FilterBar what="articles" query={search.query} onQuery={search.setQuery} asked={asked}>
+            <FilterMenu label="Project" all="All projects" many="projects" active={project.active} onChange={project.set} options={projects} />
+            <FilterMenu
+              label="Topic"
+              all="All topics"
+              many="topics"
+              active={tags.active}
+              onChange={tags.set}
+              options={[...tags.options].sort().map((t) => ({ value: t, label: t === "ci-cd" ? "ci/cd" : t.replaceAll("-", " ") }))}
+            />
+          </FilterBar>
+        )}
+
+        {(searching || found.length > 0) && (
+          <Section className="pf-section" aria-labelledby="more">
+            <SectionTitle id="more" title={searching ? "Found" : "More articles"} label={`${found.length} ${found.length === 1 ? "article" : "articles"}`} />
+            {found.length > 0 ? (
+              <ul className="clippings">{found.map((p) => <Clipping key={p.slug} post={p} />)}</ul>
+            ) : (
+              <p className="list-none">Nothing matches that. <button type="button" className="pill" onClick={clear}>Show all articles</button></p>
+            )}
+          </Section>
+        )}
       </div>
     </>
   );

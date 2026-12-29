@@ -1,0 +1,67 @@
+/* =========================================================
+   MY PATH IS AN OPEN SPIRAL NOTEBOOK (MyPath in components/portfolio/About.tsx), scrolled sideways: the scroll turns its pages (motion/notebook.ts gives --p, how far it
+   is scrolled, in pages). Every line of text is --line tall, so the words sit on the ruled lines.
+========================================================= */
+.notebook { --line: 1.75rem; --ring: 2.3rem; --p: 0; }
+.nb-scroll { container-type: inline-size; margin: -3.5rem calc(var(--gutter) * -0.5) 0; border-radius: 1rem; outline-offset: -4px; } .nb-scroll:focus-visible { outline: 3px solid var(--tube); }
+.nb-book { box-sizing: border-box; width: 100%; padding: 3.5rem calc(var(--gutter) * 0.5) 3.4rem; }
+/* the cover shows all around, with the edges of the pages under the two that are open */
+.nb-cover { position: relative; padding: 0.55rem 0.7rem 0.8rem; border-radius: 0.9rem; background: #1d4b3a; box-shadow: 0 2px 0 #0f2c21, 0 9px 12px -3px rgb(30 24 12 / 0.45), 0 22px 34px -12px rgb(30 24 12 / 0.45); }
+.nb-pages { position: relative; display: grid; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; border-radius: 0.5rem; box-shadow: 0 1px 0 #cbbfa4, 0 2px 0 #f6efdf, 0 3px 0 #bfb294, 0 4px 0 #f1e8d4, 0 5px 0 #c9bd9f, 1px 3px 0 #e9dfc8, -1px 3px 0 #e9dfc8, 2px 4px 0 #bfb294, -2px 4px 0 #bfb294; }
+.nb-page { --spine: 2.9rem; --edge: clamp(1.1rem, 3vw, 2.4rem); position: relative; min-width: 0; padding: var(--line) var(--edge) calc(var(--line) * 1.5) var(--spine); border-radius: 0.5rem;
+  background: url("/paper.webp") var(--at, 0 0) / 640px, linear-gradient(to right, rgb(60 48 20 / 0.32), rgb(60 48 20 / 0.08) 2.2rem, transparent 5rem, transparent 75%, rgb(90 70 30 / 0.1)), linear-gradient(transparent calc(100% - 1px), rgb(70 105 130 / 0.24) 0) 0 -0.25rem / 100% var(--line), #fffaf0; background-blend-mode: multiply, normal; }
+.nb-page:nth-child(2) { --at: 210px 90px; } .nb-page:nth-child(3) { --at: 380px 40px; } .nb-page:nth-child(4) { --at: 90px 260px; }
+
+.nb-page .notebook-title { margin: 0; font: 700 3.4rem/calc(var(--line) * 2) Caveat, cursive; letter-spacing: 0; color: var(--foreground); rotate: -1.5deg; transform-origin: left; }
+/* the years stand on one line that goes from page to page: the path */
+.nb-when { position: relative; display: flex; margin-bottom: calc(var(--line) / 2); padding-top: calc(var(--line) / 2); } .nb-when::before { content: ""; position: absolute; left: calc(var(--spine) * -1); right: calc(var(--edge) * -1); bottom: calc(var(--line) / 2 - 1px); height: 2px; background: rgb(18 74 49 / 0.45); }
+.nb-when time { position: relative; padding-inline: 0.75rem; background: var(--ink); color: var(--ink-yellow); border-radius: var(--corner-control); font: 600 1rem/var(--line) var(--font-mono); white-space: nowrap; }
+.nb-gave { width: fit-content; margin: 0 0 var(--line); padding: calc(var(--line) / 4) 1.1rem; background: #f0db82; color: #17251f; font: 700 1.6rem/var(--line) Caveat, cursive; rotate: -0.8deg; box-shadow: 0 2px 4px rgba(70, 56, 30, 0.3); text-wrap: balance; }
+.nb-step + .nb-step { margin-top: var(--line); } .nb-step :is(h3, p, small) { margin: 0; line-height: var(--line); }
+.nb-step small { display: block; font: 500 0.88rem/var(--line) var(--font-mono); text-transform: uppercase; letter-spacing: -0.01em; color: #1c5842; } .nb-page .nb-step h3 { font: 700 1.8rem/var(--line) Caveat, cursive; letter-spacing: 0; text-wrap: balance; }
+.nb-step p { font: 450 1.02rem/var(--line) var(--font-sans); color: var(--foreground-muted); } .nb-step .nb-did { color: var(--foreground); text-wrap: pretty; max-width: 58ch; }
+
+/* two lines tall, so what follows is still on the ruled lines */
+.nb-step .nb-links { display: flex; flex-wrap: wrap; gap: 0 0.7rem; } .nb-links a { display: inline-flex; align-items: center; gap: 0.5rem; height: calc(var(--line) * 1.6); margin-block: calc(var(--line) * 0.2); padding-inline: 1rem; border-radius: var(--corner-control); border: 1.5px solid var(--ink); color: var(--ink); background: #fffdf5; font: 600 1rem/1.2 var(--font-sans); text-decoration: none; transition: background 150ms ease, color 150ms ease; } .nb-links a:first-child { background: var(--ink); color: #f1ead6; } .nb-links a:hover { background: #1b6242; color: #f1ead6; } .nb-links a:focus-visible { outline: 3px solid var(--tube); outline-offset: 2px; }
+
+/* the spiral */
+.nb-rings { position: absolute; z-index: 3; top: 1.6rem; bottom: 1.6rem; left: 0; width: 4.2rem; translate: -52%; background: url("/about/ring-side.svg") 0 0 / 100% var(--ring) repeat round; pointer-events: none; }
+.nb-cover { margin-left: 1.3rem; }
+
+/* turning the pages */
+.nb-arrow { display: none; }
+[data-live] {
+  .nb-scroll { overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .nb-scroll::-webkit-scrollbar { display: none; }
+  .nb-track { position: relative; width: 400cqw; } .nb-track > i { position: absolute; top: 0; left: calc(var(--n) * 100cqw); width: 100cqw; height: 1px; scroll-snap-align: start; }
+  .nb-book { position: sticky; left: 0; width: 100cqw; } .nb-cover { perspective: 2600px; } .nb-pages { transform-style: preserve-3d; }
+  .nb-page { grid-area: 1 / 1; transform-origin: left; backface-visibility: hidden; -webkit-backface-visibility: hidden; --t: clamp(0, var(--p) - var(--n), 1); transform: translateZ(calc((3 - var(--n)) * 0.5px)) rotateY(calc(var(--t) * -180deg)); } .nb-page:last-child { --t: 0; }
+  /* it is darker while it is turned from the light */
+  .nb-page::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: #1b1408; opacity: calc(var(--t) * (1 - var(--t)) * 0.7); }
+}
+/* the buttons on the outer edges of the pages: from the cover's edge to where the words begin, so they cover none. Only the one that goes on shows its arrow: it beats once when
+   the notebook comes (data-beat), and is seen while the pages are turned (data-arrows) and under the mouse. The way back shows an arrow only to the Tab key; both can always be pressed */
+.nb-arrow { all: unset; position: absolute; z-index: 4; top: 50%; right: 0; width: calc(0.7rem + clamp(1.1rem, 3vw, 2.4rem)); height: 9rem; translate: 0 -50%; place-items: center; color: var(--ink); cursor: pointer; opacity: 0; transition: opacity 350ms ease; -webkit-tap-highlight-color: transparent; }
+.nb-arrow:first-of-type { right: auto; left: 0; } .nb-arrow:first-of-type:not(:focus-visible) svg { visibility: hidden; } .nb-arrow svg { width: 2.1rem; height: 2.1rem; stroke-width: 2.4; transition: translate 200ms ease; } [data-live] .nb-arrow { display: grid; } .nb-arrow.nb-arrow:disabled { display: none; }
+:is([data-arrows] .nb-arrow, .nb-arrow:focus-visible) { opacity: 1; } .nb-arrow:focus-visible { outline: 3px solid var(--tube); outline-offset: -3px; border-radius: 0.5rem; }
+@media (hover: hover) { .notebook:hover .nb-arrow { opacity: 1; } .nb-arrow:hover svg { translate: 3px 0; } }
+.motion [data-beat] .nb-arrow svg { animation: nb-beat 1100ms 500ms ease-in-out; } @keyframes nb-beat { 40% { transform: translateX(3px) scale(1.55); } }
+/* one page at a time: the spiral is at the left, so that button stands between it and the words */
+@media (max-width: 59.99rem) { .nb-arrow svg { width: 1.7rem; height: 1.7rem; } .nb-arrow:last-of-type svg { translate: -0.3rem 0; } .nb-arrow:first-of-type { left: 0.9rem; width: 2.95rem; justify-items: end; } }
+
+/* a wide screen: two pages side by side, and the leaf between them has the second page on its front and the third on its back */
+@media (min-width: 60rem) {
+  .nb-cover { margin-left: 0; background: linear-gradient(90deg, transparent calc(50% - 2.2rem), rgb(0 0 0 / 0.35) 50%, transparent calc(50% + 2.2rem)), #1d4b3a; } .nb-rings { left: 50%; translate: -50%; } .nb-pages { grid-template-columns: 1fr 1fr; }
+  .nb-page:nth-child(odd) { padding-inline: var(--edge) var(--spine); background-image: url("/paper.webp"), linear-gradient(to left, rgb(60 48 20 / 0.32), rgb(60 48 20 / 0.08) 2.2rem, transparent 5rem, transparent 75%, rgb(90 70 30 / 0.1)), linear-gradient(transparent calc(100% - 1px), rgb(70 105 130 / 0.24) 0); } .nb-page:nth-child(odd) .nb-when::before { left: calc(var(--edge) * -1); right: calc(var(--spine) * -1); }
+  .nb-page { padding-top: calc(var(--line) * 3); } .nb-page:first-child { padding-top: var(--line); }
+  [data-live] {
+    .nb-track { width: 200cqw; } .nb-track > i:nth-of-type(n + 3) { display: none; }
+    .nb-page { --t: 0; grid-area: 1 / 1; transform: none; } .nb-page:nth-child(even) { grid-area: 1 / 2; }
+    .nb-page:nth-child(2) { --t: clamp(0, var(--p), 1); transform-origin: left; transform: translateZ(0.5px) rotateY(calc(var(--t) * -180deg)); }
+    .nb-page:nth-child(3) { --t: clamp(0, var(--p), 1); transform-origin: right; transform: translateZ(0.5px) rotateY(calc((1 - var(--t)) * 180deg)); }
+  }
+}
+/* it is pushed onto the table from the right, open, and then its page lifts a little (motion/notebook.ts) */
+main:has(.notebook) { overflow-x: clip; }
+.arrives.notebook { animation: slide-open 1100ms backwards; }
+@keyframes slide-open { 0% { opacity: 0; transform: translateX(70vw) rotate(5deg); animation-timing-function: cubic-bezier(0.16, 0.8, 0.3, 1); } 20% { opacity: 1; } 80% { transform: translateX(-8px) rotate(-0.4deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+@media print { .nb-rings, .nb-arrow { display: none; } .nb-page { break-inside: avoid; } }
