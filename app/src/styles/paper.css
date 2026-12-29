@@ -1,0 +1,36 @@
+/* =========================================================
+   REAL PAPER: what is pinned or taped to the wall, the sticky notes and the pins. paper.webp has the fibres and the soft dents of a sheet that was handled; it is
+   multiplied into the colour under it. The light comes from the upper left, as everywhere on the site.
+========================================================= */
+/* --- a sheet on the wall: the card itself is empty, ::before is the paper and ::after the shadow under its loose lower corners --- */
+:is(.project-card, .pf-plan, .pf-facts):has(> :is(.pin, .tapes)) { isolation: isolate; position: relative; border-color: transparent; background: none; box-shadow: none; }
+:is(.project-card, .pf-plan, .pf-facts):has(> :is(.pin, .tapes))::before {
+  content: ""; position: absolute; z-index: -1; inset: -1px; pointer-events: none; border-radius: 2px 3px 46% 54% / 2px 3px 0.42rem 0.3rem;
+  background: url("/paper.webp") var(--at, 0 0) / 640px, radial-gradient(5.5rem 2.6rem at 50% 0.4rem, rgb(80 64 30 / 0.15), transparent 70%), radial-gradient(15rem 8rem at 100% 100%, rgb(80 64 30 / 0.13), rgb(255 255 255 / 0.5) 45%, transparent 75%), radial-gradient(11rem 6rem at 0% 100%, rgb(80 64 30 / 0.1), transparent 70%), linear-gradient(105deg, rgb(255 255 255 / 0.7), transparent 40%, rgb(80 64 30 / 0.06)), #fffcf4;
+  background-blend-mode: multiply, normal; box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.9), inset -1px -1px 0 rgb(90 72 36 / 0.2), 0 0 1px rgb(60 46 18 / 0.5), 0 1px 2px rgb(60 46 18 / 0.3);
+}
+:is(.project-card, .pf-plan, .pf-facts):has(> :is(.pin, .tapes))::after {
+  content: ""; position: absolute; z-index: -2; inset: 40% 0.5rem 0.55rem; pointer-events: none; border-radius: 50% / 0 0 1rem 1rem; --cast: rgb(50 38 14 / 0.42);
+  box-shadow: -0.2rem 0.75rem 0.6rem -0.15rem var(--cast), 0.35rem 0.8rem 0.75rem -0.1rem var(--cast);
+}
+[data-theme="dark"] :is(.project-card, .pf-plan, .pf-facts, .sticker):is(:has(> :is(.pin, .tapes)), .sticker)::after { --cast: rgb(0 0 0 / 0.65); }
+/* no two sheets are cut or lie the same */
+:is(.project-card, .pf-plan):nth-child(2n):has(> :is(.pin, .tapes))::before, li:nth-child(2n) > .project-card:has(> .pin)::before { border-radius: 3px 2px 58% 42% / 3px 2px 0.28rem 0.5rem; --at: 210px 130px; }
+:is(.project-card, .pf-plan):nth-child(3n):has(> :is(.pin, .tapes))::before, li:nth-child(3n) > .project-card:has(> .pin)::before { border-radius: 2px 2px 40% 60% / 2px 2px 0.5rem 0.36rem; --at: 430px 370px; }
+/* taped at all four corners it lies flat, only the tape pulls at it */
+.pf-work.project-card.project-card::before { border-radius: 2px 3px 2px 3px; } .pf-work.project-card.project-card::after { inset: 40% 1.6rem 0.35rem; }
+.pf-plan[data-on]::before { box-shadow: 0 0 0 2px var(--tube), 0 2px 4px rgb(60 46 18 / 0.4); }
+
+/* --- a sticky note: glued flat along its top, it bends away from the wall under the glue, and its lower edge curls up into the light --- */
+.sticker.sticker::after {
+  border-radius: 1px 2px 60% 40% / 1px 2px 0.75rem 0.35rem;
+  background: url("/paper.webp") var(--at, 0 0) / 640px, linear-gradient(transparent 0 15%, rgb(70 50 0 / 0.1) 17.5%, rgb(255 255 255 / 0.16) 24%, transparent 44%), radial-gradient(12rem 6.5rem at 100% 100%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2) 38%, rgb(70 50 0 / 0.09) 62%, transparent 84%), linear-gradient(transparent 60%, rgb(70 50 0 / 0.09) 84%, rgb(255 255 255 / 0.3) 97%), linear-gradient(100deg, rgb(255 255 255 / 0.16), transparent 45%, rgb(70 50 0 / 0.07)), var(--note);
+  background-blend-mode: multiply, normal; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset -1px 0 0 rgb(255 255 255 / 0.25), 0 1px 1px rgb(50 38 14 / 0.4);
+}
+.sticker.sticker::before { inset: 55% 0.9rem 0.75rem 0.7rem; border-radius: 50% / 0 0 1rem 1rem; --cast: rgb(50 38 14 / 0.5); box-shadow: -0.1rem 0.8rem 0.55rem -0.1rem var(--cast), 0.75rem 1.05rem 0.8rem -0.1rem var(--cast); }
+[data-theme="dark"] .sticker.sticker::before, .list-hero .sticker.sticker::before { --cast: rgb(8 16 10 / 0.6); }
+.sticker.sticker:nth-child(even)::after { border-radius: 2px 1px 42% 58% / 2px 1px 0.4rem 0.7rem; --at: 250px 90px; } .sticker.sticker:nth-child(3n)::after { --at: 90px 420px; }
+
+/* --- the pin: a turned steel head, seen a little from below: a rim, a flat top that catches the lamp, and its shadow on the paper --- */
+.pin.pin { width: 19px; height: 19px; background: radial-gradient(circle at 50% 50%, transparent 0 62%, rgb(0 0 0 / 0.35) 71%), conic-gradient(from 300deg, #fbfcfa, #b4bab5 14%, #6d746f 32%, #474d49 46%, #7d8480 58%, #c9cec9 74%, #8f9691 86%, #fbfcfa); box-shadow: 1px 2px 1px rgb(40 30 10 / 0.45), 3px 6px 5px -1px rgb(40 30 10 / 0.45); }
+.pin.pin::after { inset: 3.5px; background: radial-gradient(circle at 34% 28%, #fff 0 9%, transparent 32%), linear-gradient(140deg, #e3e7e3, #9aa19c 55%, #7a817c); box-shadow: 0 0 0 0.6px rgb(30 34 32 / 0.55), inset 0 -1px 1px rgb(0 0 0 / 0.25); }

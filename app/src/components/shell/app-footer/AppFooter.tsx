@@ -1,27 +1,50 @@
 import { ChevronUp } from "lucide-react";
 
-import { Button, Footer, Navigation, Text } from "@luarakelly/intrinsic-ui";
+import { Button, Footer, Text } from "@luarakelly/intrinsic-ui";
 
 import { SITE } from "../../../lib/site";
 
-/** The same footer on every page, on one row: where to find me, who runs the site, and back to top. */
+const PLACES = [
+  { name: "Portfolio", href: "/" }, // the site itself
+  { name: "Email", href: `mailto:${SITE.email}` },
+  { name: "LinkedIn", href: SITE.linkedin },
+  { name: "GitHub", href: SITE.github },
+  { name: "YouTube", href: SITE.youtube },
+];
+
+/**
+ * The same footer on every page, in one line. First where to find me, first the portfolio itself (in the header only the logo
+ * leads there); a place without an address yet is a button that says
+ * "Coming soon" (ComingSoon, an island). Then who runs the site and back to top.
+ */
 export function AppFooter() {
   const year = new Date().getFullYear();
   return (
-    <Footer className="site-footer px-4">
+    <Footer className="site-footer">
       <div className="footer-find">
-        <Navigation aria-label="Where to find me" gap="1" wrap="wrap">
-          <Button as="a" className="footer-link" href="/">Portfolio</Button>
-          <Button as="a" className="footer-link" href={`mailto:${SITE.email}`}>Email</Button>
-          <Button as="a" className="footer-link" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</Button>
-          <Button as="a" className="footer-link" href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</Button>
-          {SITE.youtube && (
-            <Button as="a" className="footer-link" href={SITE.youtube} target="_blank" rel="noopener noreferrer">YouTube</Button>
-          )}
-        </Navigation>
+        <ul aria-label="Where to find me">
+          {PLACES.map(({ name, href }) => (
+            <li key={name}>
+              {href ? (
+                <a
+                  className="footer-link text-sm"
+                  href={href}
+                  {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                >
+                  {name}
+                </a>
+              ) : (
+                <button type="button" className="footer-link text-sm" data-soon>
+                  <span className="footer-soon"><span>{name}</span><span role="status" /></span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="footer-base">
-        <Text className="text-muted">© {year} {SITE.owner} · {SITE.name}</Text>
+
+      <div className="footer-end">
+        <Text className="text-sm text-muted">© {year} {SITE.owner} · {SITE.name}</Text>
         <Button as="a" className="footer-link footer-top" href="#top" aria-label="Back to top">
           <ChevronUp size={18} aria-hidden="true" />
         </Button>

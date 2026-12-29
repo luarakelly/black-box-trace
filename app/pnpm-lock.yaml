@@ -35,6 +35,12 @@ importers:
       '@fontsource/kalam':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/old-standard-tt':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/unifrakturcook':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@luarakelly/intrinsic-ui':
         specifier: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz
         version: https://github.com/luarakelly/intrinsic-ui/releases/download/v0.4.0/luarakelly-intrinsic-ui-0.4.0.tgz(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -820,6 +826,12 @@ packages:
 
   '@fontsource/kalam@5.3.1':
     resolution: {integrity: sha512-QpaS1JPtB6h3nSMars+m4XQzTmPFzIjLbpufaRO1V3CuLLbYFkCnw2T75BoHvGsvAveIM/0FMV9K9NnayEDtZw==}
+
+  '@fontsource/old-standard-tt@6.0.1':
+    resolution: {integrity: sha512-zTjrFRwPpWgp9b3yCweGf4bKT34WFxVumDTENjCJSum5FyMUsLIZygYNlYZmr0W2K/V5dhPJSD+AICzfUzTuqQ==}
+
+  '@fontsource/unifrakturcook@6.0.0':
+    resolution: {integrity: sha512-ARm361aP+seSeYLeN1ehIgLWH+1ROkVg5BinJgSI6HK7RltGi4Vb5O4RYm6BeYUozyZ0aR3pKShOpyGftA02dw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4397,6 +4409,10 @@ snapshots:
   '@fontsource/caveat@5.3.1': {}
 
   '@fontsource/kalam@5.3.1': {}
+
+  '@fontsource/old-standard-tt@6.0.1': {}
+
+  '@fontsource/unifrakturcook@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

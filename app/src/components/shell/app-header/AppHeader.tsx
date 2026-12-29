@@ -5,14 +5,13 @@ import { Button, Header, Navigation, Stack, Text, useElementSize } from "@luarak
 import { Monitor } from "lucide-react";
 
 import { SITE } from "../../../lib/site";
-import { HeaderControls } from "./HeaderControls";
+import { HeaderControls, LangToggle, ThemeToggle } from "./HeaderControls";
 import { MobileMenu } from "./MobileMenu";
 
 type Props = {
   currentPath: string;
 };
 
-// the logo goes to the portfolio, the home page
 const navLinks = [
   { href: "/services", label: "Services" },
   { href: "/blog", label: "Journal" },
@@ -21,7 +20,10 @@ const navLinks = [
 ];
 
 export function AppHeader({ currentPath }: Props) {
-  const isActive = (href: string) => currentPath.startsWith(href);
+  function isActive(href: string) {
+    if (href === "/") return currentPath === "/";
+    return currentPath.startsWith(href);
+  }
 
   // Header publishes --sticky-top (its height, 0px while it is away) for things that stick under it.
   // --header-h is always its height: the scroll margin of headings an in-page link jumps to.
@@ -41,7 +43,7 @@ export function AppHeader({ currentPath }: Props) {
       wrap="wrap"
     >
       {/* LEFT / BRAND */}
-      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, portfolio`}>
+      <Button as="a" href="/" className="brand gap-3" aria-label={`${SITE.name} by ${SITE.owner}, home`}>
         <Monitor className="text-accent" size={28} strokeWidth={1.6} aria-hidden="true" />
         {/* not an h1: each page has its own h1, a page should have exactly one */}
         <Text className="brand-name">
@@ -60,6 +62,7 @@ export function AppHeader({ currentPath }: Props) {
             className="nav-link hide md:show-flex text-sm px-3 py-2"
           >
             {label}
+            {isActive(href) && <span className="nav-line" />}
           </Button>
         ))}
       </Navigation>
@@ -70,7 +73,13 @@ export function AppHeader({ currentPath }: Props) {
           <HeaderControls />
         </div>
 
-        <MobileMenu navLinks={navLinks} />
+        {/* on small screens these two are always there, at the left of the menu's button */}
+        <div className="bar-controls">
+          <LangToggle variant="mobile" />
+          <ThemeToggle variant="mobile" />
+        </div>
+
+        <MobileMenu navLinks={navLinks} isActive={isActive} />
       </Stack>
     </Header>
   );

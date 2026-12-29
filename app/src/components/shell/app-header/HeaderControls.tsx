@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Download, Moon, Sun } from "lucide-react";
 
 import { Button, Stack } from "@luarakelly/intrinsic-ui";
@@ -22,13 +22,13 @@ type Theme = "dark" | "light";
 const THEME_EVENT = "bbt:theme-change";
 
 function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function ThemeToggle({ variant = "desktop" }: { variant?: Variant }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
 
-  // The inline script in BaseLayout already applied the saved theme before paint;
+  // The inline script in BaseLayout (lib/theme.ts) already set the theme before paint;
   // read it here, and stay in sync with the other toggle (desktop header <-> mobile menu).
   useEffect(() => {
     setTheme(currentTheme());
@@ -37,24 +37,37 @@ export function ThemeToggle({ variant = "desktop" }: { variant?: Variant }) {
     return () => window.removeEventListener(THEME_EVENT, onChange);
   }, []);
 
+  // the new theme opens as a circle from the button that was pressed (motion.css, "the lamp")
+  function flip({ currentTarget }: MouseEvent<HTMLElement>) {
+    const root = document.documentElement;
+    if (!document.startViewTransition || !root.classList.contains("motion")) return toggle();
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    root.style.setProperty("--lamp-x", `${x}px`);
+    root.style.setProperty("--lamp-y", `${y}px`);
+    root.style.setProperty("--lamp-r", `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.classList.add("lamp-flip");
+    document.startViewTransition(toggle).finished.finally(() => root.classList.remove("lamp-flip"));
+  }
+
   function toggle() {
     const next: Theme = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem("theme", next);
     } catch {
-      // storage unavailable (private mode): the theme still applies for this page
+      window.themeNow = () => next; // storage unavailable (private mode): the choice still holds for this page
     }
-    window.dispatchEvent(new Event(THEME_EVENT));
+    window.showTheme(); // lib/theme.ts: it tells the other toggle too
   }
 
   return (
     <Button
-      onClick={toggle}
+      onClick={flip}
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       className={`${visibility(variant, "hide md:show-flex")} rounded-md text-muted`}
     >
-      {theme === "dark" ? (
+      {/* what a press gives: the moon for the dark theme, the sun for the light one */}
+      {theme === "light" ? (
         <Moon size={18} strokeWidth={1.75} />
       ) : (
         <Sun size={18} strokeWidth={1.75} />
@@ -95,29 +108,22 @@ export function LangToggle({ variant = "desktop" }: { variant?: Variant }) {
   );
 }
 
-//
-// CONTROLS COMPOSITION
-//
-
-export function HeaderControls({ variant = "desktop" }: { variant?: Variant }) {
+export function CvButton({ variant = "desktop" }: { variant?: Variant }) {
   return (
-    <Stack
-      direction="row"
-      align="center"
-    >
-      <LangToggle variant={variant} />
+    <Button as="a" href={SITE.cv} download className={`${visibility(variant, "hide md:show-flex")} btn-outline-accent gap-2 px-4 rounded-md`}>
+      Download CV
+      <Download size={15} strokeWidth={2} aria-hidden="true" />
+    </Button>
+  );
+}
 
-      <ThemeToggle variant={variant} />
-
-      <Button
-        as="a"
-        href={SITE.cv}
-        download
-        className={`${visibility(variant, "hide md:show-flex")} btn-outline-accent gap-2 px-4 rounded-md`}
-      >
-        Download CV
-        <Download size={15} strokeWidth={2} aria-hidden="true" />
-      </Button>
+/** the language, the theme and the CV in a row; on small screens the CV is in the menu, and the other two stand beside the menu's button */
+export function HeaderControls() {
+  return (
+    <Stack direction="row" align="center">
+      <LangToggle />
+      <ThemeToggle />
+      <CvButton />
     </Stack>
   );
 }

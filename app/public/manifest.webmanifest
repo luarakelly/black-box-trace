@@ -16,6 +16,6 @@
   ],
   "shortcuts": [
     { "name": "Projects", "url": "/projects/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Blog", "url": "/blog/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Journal", "url": "/blog/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
