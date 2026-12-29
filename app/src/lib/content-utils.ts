@@ -1,3 +1,5 @@
+import { lang, locale } from "./i18n";
+
 // Pure helpers for content data (no astro:content import, so they are unit-testable).
 
 /** Statuses that count as "in progress" everywhere on the site. */
@@ -8,9 +10,9 @@ export function isInProgress(status: string): boolean {
 }
 
 /** Reading time in whole minutes at ~200 words/minute; never less than 1. */
-/** A post's date as it is shown on the site: "14 Dec 2026". */
+/** A post's date as it is shown on the site: "14 Dec 2026", "14.12.2026". */
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(iso).toLocaleDateString(locale(), { day: lang() === "fi" ? "numeric" : "2-digit", month: lang() === "fi" ? "numeric" : "short", year: "numeric" });
 }
 
 export function readingTime(body: string | undefined): number {

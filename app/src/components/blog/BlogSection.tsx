@@ -8,6 +8,7 @@ import { SectionTitle } from "../home/WorkAndWriting";
 import { ListHero } from "../shell/ListHero";
 import { Pile } from "../shell/Pile";
 import { FilterBar, FilterMenu, SEARCH_FROM } from "../shell/filter-bar/FilterBar";
+import { tr } from "../../lib/i18n";
 
 type Props = {
   posts: PostSummary[];
@@ -60,32 +61,32 @@ export function BlogSection({ posts, projects = [] }: Props) {
 
   return (
     <>
-      <ListHero title="Writing & Insights">
-        <Pile heading="Latest Articles" items={posts.slice(0, LATEST).map((p) => ({ key: p.slug, name: p.title, className: "clipping", content: <ClippingOnPile post={p} /> }))} />
+      <ListHero title={tr("Writing & Insights")}>
+        <Pile heading={tr("Latest Articles")} items={posts.slice(0, LATEST).map((p) => ({ key: p.slug, name: p.title, className: "clipping", content: <ClippingOnPile post={p} /> }))} />
       </ListHero>
 
       <div className="page-shell list-rest" data-searching={searching || undefined}>
         {posts.length >= SEARCH_FROM && (
           <FilterBar what="articles" query={search.query} onQuery={search.setQuery} asked={asked}>
-            <FilterMenu label="Project" all="All projects" many="projects" active={project.active} onChange={project.set} options={projects} />
+            <FilterMenu label={tr("Project")} all={tr("All projects")} many={tr("projects")} active={project.active} onChange={project.set} options={projects} />
             <FilterMenu
-              label="Topic"
-              all="All topics"
-              many="topics"
+              label={tr("Topic")}
+              all={tr("All topics")}
+              many={tr("topics")}
               active={tags.active}
               onChange={tags.set}
-              options={[...tags.options].sort().map((t) => ({ value: t, label: t === "ci-cd" ? "ci/cd" : t.replaceAll("-", " ") }))}
+              options={tags.options.map((t) => ({ value: t, label: tr(t === "ci-cd" ? "ci/cd" : t.replaceAll("-", " ")) })).sort((a, b) => a.label.localeCompare(b.label))}
             />
           </FilterBar>
         )}
 
         {(searching || found.length > 0) && (
           <Section className="pf-section" aria-labelledby="more">
-            <SectionTitle id="more" title={searching ? "Found" : "More articles"} label={`${found.length} ${found.length === 1 ? "article" : "articles"}`} />
+            <SectionTitle id="more" title={searching ? tr("Found") : tr("More articles")} label={found.length === 1 ? tr("1 article") : tr("{n} articles", { n: found.length })} />
             {found.length > 0 ? (
               <ul className="clippings">{found.map((p) => <Clipping key={p.slug} post={p} />)}</ul>
             ) : (
-              <p className="list-none">Nothing matches that. <button type="button" className="pill" onClick={clear}>Show all articles</button></p>
+              <p className="list-none">{tr("Nothing matches that.")} <button type="button" className="pill" onClick={clear}>{tr("Show all articles")}</button></p>
             )}
           </Section>
         )}

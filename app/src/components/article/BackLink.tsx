@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 
 import { Button, useReturn } from "@luarakelly/intrinsic-ui";
+import { link, tr } from "../../lib/i18n";
 
 const BLOG = "/blog/";
 
@@ -8,7 +9,7 @@ const BLOG = "/blog/";
 function cameFromBlog() {
   try {
     const from = new URL(document.referrer);
-    return from.origin === window.location.origin && /^\/blog\/?$/.test(from.pathname) && window.history.length > 1;
+    return from.origin === window.location.origin && /^(\/fi)?\/blog\/?$/.test(from.pathname) && window.history.length > 1;
   } catch {
     return false;
   }
@@ -19,10 +20,10 @@ function cameFromBlog() {
  * scroll position; from anywhere else (home, a search engine, a shared link) it opens the blog.
  */
 export function BackLink() {
-  const back = useReturn({ fallback: BLOG, canGoBack: cameFromBlog });
+  const back = useReturn({ fallback: link(BLOG), canGoBack: cameFromBlog });
   return (
     <Button as="a" href={back.href} onClick={back.onClick} className="article-back">
-      <ArrowLeft size={16} aria-hidden="true" /> Back to all articles
+      <ArrowLeft size={16} aria-hidden="true" /> {tr("Back to all articles")}
     </Button>
   );
 }

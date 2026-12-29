@@ -1,6 +1,7 @@
 import { Section, Text } from "@luarakelly/intrinsic-ui";
 
 import { Plus } from "lucide-react";
+import { tr } from "../../lib/i18n";
 
 const STEPS = [
   { name: "Discovery and scope", text: "We find the real problem and the smallest version that solves it." },
@@ -23,13 +24,13 @@ const QUESTIONS = [
 export function HowIWork() {
   return (
     <Section id="how" className="pf-section" aria-labelledby="sv-how">
-      <Text as="h2" id="sv-how" className="section-heading">How I work</Text>
+      <Text as="h2" id="sv-how" className="section-heading">{tr("How I work")}</Text>
       <ol className="cards-2 cards-3 steps">
         {STEPS.map((s, i) => (
           <li key={s.name} className="sticker" data-tone="yellow">
             <b>0{i + 1}</b>
-            <h3>{s.name}</h3>
-            <p>{s.text}</p>
+            <h3>{tr(s.name)}</h3>
+            <p>{tr(s.text)}</p>
           </li>
         ))}
       </ol>
@@ -40,12 +41,12 @@ export function HowIWork() {
 export function Questions() {
   return (
     <Section id="questions" className="pf-section" aria-labelledby="sv-questions">
-      <Text as="h2" id="sv-questions" className="section-heading">Frequent questions</Text>
+      <Text as="h2" id="sv-questions" className="section-heading">{tr("Frequent questions")}</Text>
       <div className="sv-questions">
         {QUESTIONS.map(({ q, a }) => (
           <details key={q}>
-            <summary>{q} <i><Plus size={18} aria-hidden="true" /></i></summary>
-            <p>{a}</p>
+            <summary>{tr(q)} <i><Plus size={18} aria-hidden="true" /></i></summary>
+            <p>{tr(a)}</p>
           </details>
         ))}
       </div>

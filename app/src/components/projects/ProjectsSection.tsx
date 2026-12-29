@@ -10,6 +10,7 @@ import { FilterBar, FilterMenu } from "../shell/filter-bar/FilterBar";
 import { ProjectCard } from "../shell/project-card/ProjectCard";
 import { toCardInfo, type ProjectCardData } from "./ProjectsCard";
 import { PROJECT_DETAILS_TITLE_ID, ProjectDetails } from "./ProjectDetails";
+import { tr } from "../../lib/i18n";
 
 type Props = { projects: ProjectCardData[] };
 
@@ -78,31 +79,31 @@ export function ProjectsSection({ projects }: Props) {
   }, [openSlug]);
 
   const card = (p: ProjectCardData, openLabel?: string) => (
-    <ProjectCard key={p.slug} openLabel={openLabel} project={{ ...toCardInfo(p, () => setOpenSlug(p.slug)), badges: isInProgress(p.status) ? [{ label: "In progress", tone: "progress" }] : undefined }} />
+    <ProjectCard key={p.slug} openLabel={openLabel} project={{ ...toCardInfo(p, () => setOpenSlug(p.slug)), badges: isInProgress(p.status) ? [{ label: tr("In progress"), tone: "progress" }] : undefined }} />
   );
 
   return (
     <>
-      <ListHero title="Projects & Experiments">
-        <Pile heading="Featured Projects" items={featured.map((p) => ({ key: p.slug, name: p.title, className: "on-pile", content: card(p, "See the project") }))} />
+      <ListHero title={tr("Projects & Experiments")}>
+        <Pile heading={tr("Featured Projects")} items={featured.map((p) => ({ key: p.slug, name: p.title, className: "on-pile", content: card(p, tr("See the project")) }))} />
       </ListHero>
 
       <div className="page-shell list-rest" data-searching={searching || undefined}>
         <FilterBar what="projects" query={search.query} onQuery={search.setQuery} asked={asked}>
-          <div className="filter-choice" role="group" aria-label="Status">
+          <div className="filter-choice" role="group" aria-label={tr("Status")}>
             {STATUSES.map(({ label, value }) => {
               const on = value === null ? !status.hasActive : status.isActive(value);
               return (
                 <button key={label} type="button" aria-pressed={on} onClick={() => (value === null ? status.clear() : status.set([value]))}>
-                  {label} <small>{value === null ? all.length : all.filter((p) => p.statusGroup === value).length}</small>
+                  {tr(label)} <small>{value === null ? all.length : all.filter((p) => p.statusGroup === value).length}</small>
                 </button>
               );
             })}
           </div>
           <FilterMenu
-            label="Technology"
-            all="All technologies"
-            many="technologies"
+            label={tr("Technology")}
+            all={tr("All technologies")}
+            many={tr("technologies")}
             active={tech.active}
             onChange={tech.set}
             options={[...tech.options].sort().map((t) => ({ value: t, label: t }))}
@@ -111,11 +112,11 @@ export function ProjectsSection({ projects }: Props) {
 
         {(searching || found.length > 0) && (
           <Section className="pf-section" aria-labelledby="more">
-            <SectionTitle id="more" title={searching ? "Found" : "More projects"} label={`${found.length} ${found.length === 1 ? "project" : "projects"}`} />
+            <SectionTitle id="more" title={searching ? tr("Found") : tr("More projects")} label={found.length === 1 ? tr("1 project") : tr("{n} projects", { n: found.length })} />
             {found.length > 0 ? (
               <div className="cards-2 cards-3">{found.map((p) => card(p))}</div>
             ) : (
-              <p className="list-none">Nothing matches that. <button type="button" className="pill" onClick={clear}>Show all projects</button></p>
+              <p className="list-none">{tr("Nothing matches that.")} <button type="button" className="pill" onClick={clear}>{tr("Show all projects")}</button></p>
             )}
           </Section>
         )}

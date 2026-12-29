@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Button, FormField, Grid, Input, Select, Stack, Text, Textarea } from "@luarakelly/intrinsic-ui";
 
 import { sendToMe, type SendStatus } from "../../lib/send";
+import { tr } from "../../lib/i18n";
 
 const INQUIRY_TYPES = ["General collaboration", "AI engineering", "Job opportunity", "Technical question", "Other"];
 
@@ -37,24 +38,24 @@ export default function ContactForm() {
   return (
     <Stack as="form" gap="4" className="contact-form" onSubmit={onSubmit}>
       <Grid minColumnWidth="min(100%, 12rem)" gap="4" className="contact-row">
-        <FormField gap="2" label="Name" className="field">
+        <FormField gap="2" label={tr("Name")} className="field">
           <Input name="name" type="text" required autoComplete="name" maxLength={100} />
         </FormField>
-        <FormField gap="2" label="Email" className="field">
+        <FormField gap="2" label={tr("Email")} className="field">
           <Input name="email" type="email" required autoComplete="email" maxLength={200} />
         </FormField>
       </Grid>
       <Grid minColumnWidth="min(100%, 12rem)" gap="4" className="contact-row">
-        <FormField gap="2" label="Inquiry Type" className="field">
+        <FormField gap="2" label={tr("Inquiry Type")} className="field">
           <Select name="topic" required defaultValue={INQUIRY_TYPES[0]}>
-            {INQUIRY_TYPES.map((s) => <option key={s}>{s}</option>)}
+            {INQUIRY_TYPES.map((s) => <option key={s} value={s}>{tr(s)}</option>)}
           </Select>
         </FormField>
-        <FormField gap="2" label="Subject" className="field">
+        <FormField gap="2" label={tr("Subject")} className="field">
           <Input name="title" type="text" required maxLength={150} />
         </FormField>
       </Grid>
-      <FormField gap="2" label="Message" className="field">
+      <FormField gap="2" label={tr("Message")} className="field">
         <Textarea
           name="message"
           required
@@ -65,11 +66,11 @@ export default function ContactForm() {
       <Input type="checkbox" name="botcheck" className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <Stack direction="row" wrap="wrap" align="center" gap="4" className="contact-foot">
         <Button type="submit" className="btn-accent btn-clay" disabled={sending}>
-          {sending ? "Sending…" : "Send message"}
+          {sending ? tr("Sending…") : tr("Send message")}
         </Button>
         {/* one live region for every state, so each new message is announced */}
         <Text as="p" className={`contact-status text-sm ${status.kind === "error" ? "is-error" : ""}`} role="status" aria-live="polite">
-          {status.text ?? "Usually replies within 24h"}
+          {status.text ?? tr("Usually replies within 24h")}
         </Text>
       </Stack>
     </Stack>

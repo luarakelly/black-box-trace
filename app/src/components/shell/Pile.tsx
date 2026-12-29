@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { tr } from "../../lib/i18n";
 
 /** one thing in the pile: its name in the list beside it, the class that gives it its look, and what stands on it */
 export type PileItem = { key: string; name: string; tone?: string; className: string; content: ReactNode };
@@ -92,7 +93,7 @@ export function Pile({ items, heading, beside }: { items: PileItem[]; heading?: 
         </ul>
         {items.length > 1 && (
           <button type="button" className="pile-next" onClick={() => next()}>
-            <span className="by-mouse">Click for more</span><span className="by-hand">Swipe or tap for more</span>
+            <span className="by-mouse">{tr("Click for more")}</span><span className="by-hand">{tr("Swipe or tap for more")}</span>
             <b aria-live="polite">{top + 1} / {items.length}</b>
           </button>
         )}

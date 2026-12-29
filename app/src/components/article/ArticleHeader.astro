@@ -1,8 +1,8 @@
 ---
 // Top of an article: back link, title, subtitle, date, reading time, author.
+import { locale, tr } from "../../lib/i18n";
 import { CalendarDays, Clock, User } from "lucide-react";
 
-import { SITE } from "../../lib/site";
 import { BackLink } from "./BackLink";
 
 type Props = {
@@ -22,10 +22,10 @@ const { title, subtitle, date, readTime } = Astro.props;
     <li>
       <CalendarDays size={15} aria-hidden="true" />
       <time datetime={date.toISOString()}>
-        {date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+        {date.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })}
       </time>
     </li>
-    <li><Clock size={15} aria-hidden="true" /> {readTime} min read</li>
-    <li><User size={15} aria-hidden="true" /> By {SITE.owner}</li>
+    <li><Clock size={15} aria-hidden="true" /> {tr("{n} min read", { n: readTime })}</li>
+    <li><User size={15} aria-hidden="true" /> {tr("By Luara Silva")}</li>
   </ul>
 </header>

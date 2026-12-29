@@ -1,4 +1,5 @@
 import type { ProjectCardInfo } from "../shell/project-card/ProjectCard";
+import { tr } from "../../lib/i18n";
 
 export type ProjectCardData = {
   slug: string;
@@ -39,11 +40,11 @@ export function toCardInfo(project: ProjectCardData, onOpen?: () => void): Proje
     relatedHref: project.relatedHref,
     onOpen,
     image: project.cover,
-    imageAlt: `${project.title} preview`,
+    imageAlt: tr("{name} preview", { name: project.title }),
     stack: project.stack,
     live: project.demo,
     video: project.video,
     github: project.github,
-    badges: STATUS_BADGE[project.status],
+    badges: STATUS_BADGE[project.status]?.map((b) => ({ ...b, label: tr(b.label) })),
   };
 }

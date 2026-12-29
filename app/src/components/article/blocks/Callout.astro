@@ -1,5 +1,6 @@
 ---
 // :::note[Optional title], :::tip, :::warning — a side remark in a muted box.
+import { tr } from "../../../lib/i18n";
 import Icon from "./Icon.astro";
 
 type Props = { tone?: "note" | "tip" | "warning"; title?: string };
@@ -8,10 +9,10 @@ const ICON = { note: "info", tip: "lightbulb", warning: "triangle-exclamation-po
 const LABEL = { note: "Note", tip: "Tip", warning: "Warning" } as const;
 ---
 
-<aside class:list={["ab-callout", `is-${tone}`]} aria-label={title ?? LABEL[tone]}>
+<aside class:list={["ab-callout", `is-${tone}`]} aria-label={title ?? tr(LABEL[tone])}>
   <Icon name={ICON[tone]} size={20} class="ab-callout-icon" />
   <div>
-    <p class="ab-callout-title">{title ?? LABEL[tone]}</p>
+    <p class="ab-callout-title">{title ?? tr(LABEL[tone])}</p>
     <slot />
   </div>
 </aside>
