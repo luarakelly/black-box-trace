@@ -2,7 +2,7 @@
 
 Articles live in `src/content/blog/` as `.mdx` files. They hold **content only**: the words, the data
 and which kind of block each part is. How it looks lives in the article page
-(`src/pages/blog/[slug].astro`), its components (`src/components/article/`) and
+(`src/pages/[...lang]/blog/[slug].astro`), its components (`src/components/article/`) and
 `src/styles/article.css`. Restyle those and every article follows.
 
 ## Frontmatter
@@ -22,6 +22,23 @@ draft: false
 ```
 
 `subtitle` falls back to `description` when there is none.
+
+## In Finnish
+
+Every published article also has its Finnish text, in the file with the same name in `src/content/fi/blog/`. Without it
+the build stops, so write both before you take away `draft: true`. The Finnish file holds only the words:
+
+```yaml
+---
+title: "intrinsic-ui"
+subtitle: "Käyttöliittymäkirjasto, jonka lähtökohta on rakenne, ei tyyli."   # optional
+description: "Blogin listaa ja hakukoneita varten."
+series: "Projektikehyksen suunnittelu"   # when the English one has a series
+---
+```
+
+The date, tags, project and part come from the English file. The blocks and icons are written the same way; a link to
+another article starts with `/fi/blog/`. A new tag needs its Finnish in `src/lib/i18n/fi.ts`.
 
 ## The page
 
