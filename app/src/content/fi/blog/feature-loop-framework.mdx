@@ -1,0 +1,225 @@
+---
+title: "Projektikehyksen suunnittelu: ominaisuussilmukka"
+subtitle: "Ominaisuuden ideasta valmiiseen pystysiivuun ja takaisin alkuun seuraavaa varten."
+description: "Silmukka, joka sitoo sarjan yhteen: määrittele ominaisuus haastattelemalla, kirjoita sen viisi asiakirjaa ja sopimukset ja rakenna se yksi pystysiivu kerrallaan jokaisen kerroksen läpi. Valmiin määritelmä on selkeä, ja asiakirjat kertovat, mitä todella tapahtui."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Missä kerrokset kohtaavat
+
+Aiemmat osat käsittelivät kukin yhtä kerrosta: [käyttöliittymää](/fi/blog/frondend-dev-framework),
+[palvelinta](/fi/blog/backend-server-framework), [tietokantaa](/fi/blog/database-framework) ja
+[julkaisuputkea](/fi/blog/ci-cd-framework). Oikea ominaisuus kulkee niiden kaikkien läpi yhtä aikaa. Tämä osa on silmukka, joka
+rakentaa sellaisen, ja se toistuu jokaisen ominaisuuden kohdalla, kunnes projekti on valmis:
+
+:::pipeline[Ominaisuussilmukka]
+::step[Määrittele]{icon="messages-square" items="haastattelu, sitten rajaus ja siivut"}
+::step[Dokumentoi]{icon="file-text" items="viisi asiakirjaa ominaisuutta kohti"}
+::step[Sovi]{icon="file-braces" items="skeemat, polut, portit"}
+::step[Rakenna]{icon="hammer" items="yksi pystysiivu kerrallaan"}
+::step[Kirjaa]{icon="notebook-pen" items="mitä todellisuus muutti"}
+:::
+
+Jokainen esimerkki on oikea, Twinora Labin **Areas**-ominaisuudesta: teollisuuslaitoksen huoneet, joita insinööri listaa, hakee, luo ja
+muokkaa ja joiden 3D-skannaus käsitellään taustalla.
+
+---
+
+## 1 · Määrittele: haastattelu, ei määrittelydokumentti
+
+Ominaisuus alkaa lauseena. Ensimmäinen vaihe muuttaa sen päätöksiksi, ja se tekee sen kysymällä eikä kirjoittamalla määrittelyä
+tyhjästä.
+
+### Lue ennen kuin kysyt
+
+Älä kysy sitä, minkä voit lukea. Lue ennen yhtäkään kysymystä:
+
+- sovelluksen rajaussääntö, ”ei kuulu tähän” ‑lista ja rakennusjärjestys
+- arkkitehtuuri ja tiedostojärjestelmä, jotta tiedät, mihin asiat kuuluvat
+- sopimusten README: käytännöt, virhekoodit ja olemassa olevat portit
+- **yksi valmis ominaisuus mallina** syvyydestä ja muodosta
+- muista ominaisuuksista vain ne osat, joihin tämä koskee
+- mallikuvat, kuvattuina osa osalta
+
+### Kysy sitten muutama kysymys kerrallaan
+
+Enintään neljä kysymystä kierrosta kohti, kussakin kahdesta neljään konkreettista vaihtoehtoa ja yksi suositus. Avoin ”mitä haluat?” saa
+epämääräisen vastauksen. ”Pitäisikö haun olla osoitteessa? (Suositus: kyllä, jotta jaettu linkki näyttää saman listan)” saa päätöksen.
+Haastattelu kattaa:
+
+| Aihe | Kysymykset |
+|---|---|
+| **Kuka ja miksi** | mitkä roolit käyttävät sitä, minkä ongelman se ratkaisee, miltä ”valmis” näyttää heille |
+| **Rajaus** | mitä kuuluu mukaan ja mitä nimenomaan ei; luoko, muokkaako tai poistaako sovellus tässä vai katseleeko se vain (verrataan rajaussääntöön) |
+| **Näkymät ja reitit** | sivut, osoitteet, mitä osoitteessa on, sisäänkäynnit, tyhjä-, lataus- ja virhetilat |
+| **Mallikuvan osat** | kustakin: rakennetaanko nyt vai näytetäänkö pois käytöstä tekstillä ”Coming soon”, koska se kuuluu myöhempään ominaisuuteen? |
+| **Data** | entiteetit, suhteet olemassa oleviin tauluihin, tilat ja siirtymät, lasketaanko vai tallennetaanko |
+| **Taustatyö** | tarvitaanko käsittelyketjun vaihetta, työtä, työprosessia tai tapahtumia? |
+| **Säännöt ja reunatapaukset** | tarkistukset, ainutkertaisuus, ristiriidat, oikeudet, mitä poistettaessa tapahtuu |
+| **Riippuvuudet** | mitkä siivut pitää olla olemassa ensin, mitä muiden ominaisuuksien on muutettava |
+
+Haastattelu päättyy yhteenvetoon: rajaus viidestä kymmeneen kohdassa, reitit, päätökset ja ehdotetut siivut. Mitään ei kirjoiteta ennen kuin
+yhteenveto on hyväksytty.
+
+---
+
+## 2 · Dokumentoi: viisi tiedostoa ominaisuutta kohti
+
+Osa 1 esitteli viisi asiakirjaa. Tässä ne ovat järjestyksessä, koska jokainen ruokkii seuraavaa:
+
+:::layers{note="Jokainen asiakirja kirjoitetaan yläpuolella olevasta, ja siivuissa ne kaikki kohtaavat."}
+::layer[use-cases.md]{icon="users" items="kuka tekee mitä: kaavio ja sitten taulukko kuluista"}
+::layer[user-stories.md]{icon="list-checks" items="hyväksymiskriteerit, joista tulee testejä"}
+::layer[data-model.md]{icon="database" items="ER-kaavio, taulut, tilakoneet, DTO ↔ taulu"}
+::layer[architecture.md]{icon="drafting-compass" items="komponentit, sekvenssit, päätökset"}
+::layer[vertical-slices.md]{icon="layers" items="rakennussuunnitelma: yksi taulukko siivua kohti"}
+:::
+
+### Käyttötapaukset
+
+Kaavio toimijoista ja käyttötapauksista, sitten yksi rivi käyttötapausta kohti. Twinoran Areas-ominaisuudessa on kaksi toimijaa: **insinööri**
+ja **käsittelijä** (Processing worker), joka on järjestelmätoimija. Käyttötapauksia on kaksitoista, UC-A1 *Selaa alueita* – UC-A12 *Valitse
+tunnistusasetukset*, ja suhteet, jotka kaavio näyttää parhaiten: alueen luominen *sisältää* sen laiteluettelon tuonnin, ja skannauksen lataaminen
+*laajentaa* alueen luomista.
+
+### Käyttäjätarinat
+
+Yksi tarina käyttötapausta tai sen osaa kohti. Kullakin on prioriteetti ja hyväksymiskriteerit, jotka on kirjoitettu niin, että jokaisesta rivistä
+voi tulla testi. Ne ovat sopimus tulevan itsesi kanssa siitä, mitä ”valmis” tarkoittaa.
+
+### Tietomalli ja arkkitehtuuri
+
+Tietomalli (osa 4) muuttaa tarinoiden substantiivit tauluiksi. Arkkitehtuuriasiakirja kertoo, miten osat puhuvat keskenään: sekvenssikaavio
+jokaisesta kiinnostavasta kulusta ja päätöstaulukko, johon kirjataan jokainen valinta syineen.
+
+---
+
+## 3 · Sovi: sopimus ensin
+
+Ennen yhtäkään koodiriviä muodot kirjoitetaan sopimuksiin (osa 3): JSON-skeemat jokaiselle rungolle, OpenAPI-polut, virhekoodit ja käsin
+kirjoitetut portit. Sitten niistä luodaan asiakasohjelman TypeScript-tyypit ja palvelimen mallit.
+
+Sopimuksen muutos on oma committinsa ja oma pull requestinsa ennen sitä käyttävää koodia. Silloin katselmoinnissa on yksinkertainen kysymys:
+*onko tämä se sopimus, jonka haluamme?*, ilman toteutuksen kohinaa.
+
+---
+
+## 4 · Rakenna: yksi pystysiivu kerrallaan
+
+### Mikä siivu on
+
+Siivu on ominaisuuden ohuin osa, joka toimii päästä päähän: sopimus, taulu, sääntö, palvelu, adapteri, reitti, näkymä ja sen testit. Se on
+laajuudeltaan ohut mutta kulkee jokaisen kerroksen läpi.
+
+Siivuilla on tunnukset, ja järjestys on kiinteä:
+
+| Siivu | Mitä se todistaa |
+|---|---|
+| **S0** kävelevä luuranko | jokainen kerros yhdistyy: yksi pyyntö näytöltä tietokantaan ja takaisin |
+| **SH** sovelluksen kuori | asettelu, navigointi ja virheenkäsittely, jotka ovat kaikille sivuille yhteisiä |
+| **A1, A2…** ominaisuuden siivut | yksi palanen arvoa käyttäjälle kukin, siinä järjestyksessä kuin tarinat niitä tarvitsevat |
+
+### Siivun taulukko
+
+Jokainen siivu saa `vertical-slices.md`-tiedostoon taulukon, jossa on rivi kerrosta kohti. Tämä on Twinoran ensimmäinen Areas-siivu sellaisena
+kuin se suunniteltiin:
+
+| Kerros | Työ |
+|---|---|
+| Sopimus | `GET /facilities/{facilityId}/areas` → `AreaListResponse`. `area.schema.json` (+ enumit, luvut, kunto) |
+| Migraatio | `0002_areas.sql`: `area`, `asset` (toistaiseksi tyhjä) |
+| Domain | `Area`-entiteetti, `AreaStatus`-enum |
+| Palvelu / portit | `ListAreas` → `services/areas/list_areas.py`. `AreaRepository.list_views` (luvut `GROUP BY`-kyselyllä) |
+| Asiakasohjelma | `features/areas/hooks/use-areas` (reitin lataaja). Komponentit `areas-list/`, `area-card/`, `header/` |
+| Testit | DAO: luvut täsmäävät. API: 200, tuntematon laitos → 404. Vitest: haku. Playwright: esimerkkialueet näkyvät |
+
+Jos jokin rivi on tyhjä, siivu ei joko ole pystysuora tai sitä ei tarvita.
+
+### Rakennusjärjestys
+
+Siivun sisällä järjestys ei koskaan muutu. Jokaisella vaiheella on testi, joka todistaa sen:
+
+:::pipeline
+::step[Sopimus]{icon="file-braces" items="luo tyypit uudelleen"}
+::step[Migraatio]{icon="database" items="tämän siivun taulut"}
+::step[Domain + palvelu]{icon="cog" items="testit, oikealla jos voi"}
+::step[Adapteri]{icon="plug" items="integraatiotesti, oikea tietokanta"}
+::step[Reitti]{icon="route" items="API-testi"}
+::step[Asiakasohjelma]{icon="layout-dashboard" items="hook, komponentit, sivu"}
+::step[Testit]{icon="test-tube" items="Vitest + yksi Playwright"}
+:::
+
+Palvelimella edetään sisältä ulospäin, joten jokainen kerros rakentuu sellaisen päälle, jonka testit menevät jo läpi. Sitten tehdään
+asiakasohjelma palvelinta vasten, joka jo toimii. Jokainen vaihe on niin pieni, että kun testi epäonnistuu, syy on viimeksi kirjoittamassasi
+koodissa.
+
+### Valmis tarkoittaa
+
+Siivu ei ole valmis silloin, kun se toimii minun koneellani. Se on valmis, kun:
+
+- `just check` ja `just e2e` menevät läpi, ja testien määrät on kerrottu.
+- **Jokainen siivun tarinoiden hyväksymiskriteeri on katettu testillä.**
+- Asiakirjat on päivitetty kaikkialla, missä todellisuus poikkeaa suunnitelmasta. Tiedostossa `docs/filesystem.md` merkiksi vaihdetaan ✅
+  niille tiedostoille, jotka ovat nyt olemassa.
+- Sopimusten README-tiedoston taulukko ”portit → toteutukset” on päivitetty.
+
+### Siivun git-puoli
+
+- Uusi haara, `feat/<slice-ids>-<topic>`, ajantasaisesta `main`-haarasta. Ei koskaan committia `main`-haaraan.
+- Ryhmitellyt, sovitulla tavalla nimetyt commitit (sopimukset, palvelin, asiakasohjelma, testit, asiakirjat). Tiedostot lisätään polku
+  kerrallaan ja tarkistetaan komennolla `git diff --cached --name-only` ennen committia.
+- Pull request, joka kertoo, mitä siivu tekee, mitkä päätökset kannattaa tarkistaa, miten sitä testataan käsin (komennot ja napsautukset) ja
+  mitkä tarkistukset ajettiin. Sitten seurataan CI:tä, kunnes se on vihreä.
+
+---
+
+## 5 · Kirjaa: mitä todellisuus muutti
+
+Suunnitelmat ovat aina väärässä pienissä asioissa. Kehys ei yritä estää sitä. Se kirjaa sen siivun asiakirjaan heti, kun siivu on valmis. Tämän
+Twinoran A1 kirjasi otsikon **”Rakentamisen aikana tehdyt päätökset”** alle (lyhennetty):
+
+```md
+**Status: ✅ done.** Decisions made while building it:
+
+- No contract change. The repository method is `list_views` (the contract name), not `list_by_facility`.
+- `SqliteAreaRepository` implements the whole `AreaRepository` port (also `get`, `name_taken`,
+  `insert`, `update`, `delete`), so the composition root type-checks against the port.
+  A unique-name violation becomes `Conflict(area_name_taken)` in the DAO.
+- `latestJob` and `thumbnailUrl` are always `null` until migration 0003 (A3) adds
+  `processing_job` and `scene`. The DTO mapping for both already exists and is unit-tested.
+- Search, view and a status filter are in the URL: `?q=`, `?view=list`, `?status=ready`.
+  Routes skip their loaders when only the query string changes, so typing never refetches.
+- Add area, Open 3D, Assets and the ⋯ menu are shown disabled with "Coming soon".
+```
+
+Jokainen rivi vastaa kysymykseen, jonka joku esittää myöhemmin: *miksi tämä on null? miksi haku ei käy palvelimella? miksi tuo painike on pois
+käytöstä?* Ilman listaa vastaus on yhden ihmisen muistissa ja sitten ei missään.
+
+Vielä yksi kohta samasta asiakirjasta näyttää, miksi listalla on merkitystä ajan myötä: listanäkymä oli ensin taulukko, ja se poistettiin
+yhdessä ruudukko/lista-valitsimen kanssa (D-47), joten alueet ovat aina kortteja. Päätös peruttiin, ja siivun asiakirja kertoo sen ja viittaa
+päätökseen.
+
+---
+
+## Sitten seuraava siivu
+
+Silmukka palaa vaiheeseen 4 ominaisuuden seuraavaa siivua varten ja vaiheeseen 1 seuraavaa ominaisuutta varten. Joka kierroksella se on hieman
+nopeampi: malliominaisuus on olemassa, sopimuksilla on käytännöt, esimerkkidata on rikkaampaa, ja kysymykset on kysytty jo
+aiemmin.
+
+Viimeinen kohta on se, mihin kehys on menossa seuraavaksi. Twinoran haastattelukehotteet, PantryLedgerin pelikirja ja aegentin taitoluettelo ovat
+kolme versiota samasta ajatuksesta: **prosessin pitäisi muistaa, mitä päätin.** Rakennan sitä
+[groundworkiin](https://github.com/luarakelly/groundwork), komentorivityökaluun, joka kysyy vaiheet ja tämän silmukan kysymyksinä, kirjoittaa
+asiakirjat mallipohjista ja tallentaa oppimansa. Jos valitsen tiedostorakenteen laskeutumissivulle ja sanon ”tallenna se”, se on ehdotus ensi
+kerralla. Jos pystytän teknologiapinon, jota se ei tuntenut, se lisää pinon luetteloonsa.
+
+:::takeaways
+1. **Määrittele ominaisuus haastattelemalla.** Lue ensin, kysy sitten muutama konkreettinen kysymys kerrallaan ja anna suositus, ja hyväksytä yhteenveto ennen kuin kirjoitat mitään.
+2. **Viisi asiakirjaa, järjestyksessä.** Käyttötapaukset ruokkivat tarinoita, tarinat tietomallia, ja siivuissa kaikki kohtaa.
+3. **Sopimus on oma pull requestinsa.** Katselmoi sopimus ennen toteutusta.
+4. **Siivu kulkee jokaisen kerroksen läpi kiinteässä järjestyksessä.** Palvelimella sisältä ulospäin, sitten asiakasohjelma, ja jokainen vaihe todistetaan testillä ennen seuraavaa.
+5. **Valmis tarkoittaa, että jokaisella hyväksymiskriteerillä on testi ja asiakirjat vastaavat todellisuutta.**
+6. **Kirjaa, mikä muuttui rakentamisen aikana.** Lyhyen, siivukohtaisen listan ansiosta projektin voi selittää vielä kuukausien päästä.
+:::
+
+Tämä on toistaiseksi sarjan viimeinen osa. Päivitän osia, kun kehys muuttuu ja kun groundwork tekee siitä työkalun.

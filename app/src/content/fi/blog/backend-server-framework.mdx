@@ -1,0 +1,367 @@
+---
+title: "Projektikehyksen suunnittelu: palvelin"
+subtitle: "Heksagonaaliset kerrokset, sopimukset ensin ja ydin, joka ei koskaan kohtaa sovelluskehystä."
+description: "Miten rakennan nyt jokaisen taustajärjestelmän: sopimukset ennen kumpaakaan puolta, portit ja adapterit, yksi tehtävä kerrosta kohti, virheet koodeineen ja testit, jotka toimivat ilman tietokantaa. Mukana oikeaa koodia Python- ja Rust-palvelimesta."
+series: "Projektikehyksen suunnittelu"
+---
+
+## Sopimusten toinen puoli
+
+[Osa 2](/fi/blog/frondend-dev-framework) rakensi käyttöliittymän tyypitettyä rajapintaa vasten, jota se ei koskaan
+näe: vain `shared/api` tietää, että verkko on olemassa. Tämä osa rakentaa sen, mitä on toisessa päässä.
+
+Jokaisella rakentamallani taustajärjestelmällä on nyt sama muoto kielestä riippumatta: **heksagonaaliset
+kerrokset**, joita kutsutaan myös porteiksi ja adaptereiksi. Liiketoiminnan ydin on keskellä eikä tiedä mitään
+HTTP:stä, tietokannoista tai sovelluskehyksistä. Kaikki ulkopuolinen puhuu sille porttien kautta.
+
+Esimerkit ovat kahdesta oikeasta palvelimesta:
+- **Twinora Lab:** Python ja FastAPI. Sen Areas-ominaisuus listaa, luo ja muokkaa teollisuuslaitoksen
+  huoneita.
+- **PantryLedger:** Rust ja PostgreSQL. Jokainen kerros on oma cratensa.
+
+Sama rakenne kahdella kielellä on koko asian ydin. Osa 1 näytti, miten kukin kerros vastaa muita pinoja, myös
+Node.js:ää Expressin kanssa ja Javaa.
+
+---
+
+## Vaihe 3 · Arkkitehtuuri: sopimukset ensin
+
+Ennen kuin kumpaakaan puolta on olemassa, kirjoita muistiin muodot, jotka kulkevat niiden välillä. Twinorassa
+päätös on kirjattu sen ensimmäiseksi ADR:ksi, *Language-neutral contracts (JSON Schema + OpenAPI), generated code*.
+Tausta yhdellä lauseella: jos muodot kirjoitetaan käsin kahteen kertaan, ne ajautuvat erilleen, ja virhe näkyy vasta
+ajon aikana.
+
+Päätös:
+
+- **Sopimukset ryhmitellään ominaisuuden mukaan** kansioon `apps/lab/lab_contracts/<feature>/`, ja lisäksi on `shared/`.
+- **Pyyntöjen ja vastausten rungot ovat JSON-skeemoja** kansiossa `<feature>/dtos/`.
+- **Päätepisteet ovat OpenAPI 3.1:tä,** yksi `paths.yaml` ominaisuutta kohti, ja `openapi.yaml` luettelee ne kaikki.
+- **Koodi luodaan automaattisesti:** TypeScript-tyypit asiakasohjelmalle (openapi-typescript) ja Pydantic-mallit
+  palvelimelle (datamodel-code-generator) kansioon `generated/`, jonka git ohittaa.
+- **Portit kirjoitetaan käsin** Pythonin `Protocol`-luokkina. Vain palvelin toteuttaa ne, joten niiden ei tarvitse
+  olla kielestä riippumattomia.
+- **Palvelin testataan sopimusta vasten:** Schemathesis ajetaan rajapintaa vasten ja todistaa, että se vastaa
+  tiedostoa `openapi.yaml`. FastAPI:n itse luoma OpenAPI ei ole totuuden lähde.
+
+```txt
+apps/lab/lab_contracts/
+  openapi.yaml               index only: lists every feature's paths and schemas
+  shared/
+    dtos/                    problem.schema.json (errors), envelopes
+    ports/                   errors.py, platform.py (clock, ids, events), storage.py
+  areas/
+    dtos/                    area.schema.json, area-list-response.schema.json …
+    http/                    paths.yaml, components.yaml
+    ports/                   inbound.py, outbound/ (records, persistence, equipment)
+    events/
+  codegen/                   gen.mjs: bundle → types → models
+  generated/                 git-ignored
+```
+
+Hyöty: sopimuksen muutos on yksi muokkaus ja uudelleen luominen, ja tyyppivirheet kummallakin puolella näyttävät
+jokaisen kohdan, jonka pitää muuttua. Hinta: JSON-skeemasta voi käyttää vain sitä osaa, jonka molemmat generaattorit
+hallitsevat hyvin, joten `if/then/else` ei käy ja `oneOf` käy vain erottelukentän kanssa.
+
+### Virheet ovat osa sopimusta
+
+Jokainen virhe lähtee palvelimelta samassa muodossa: `application/problem+json` (RFC 9457), jossa on koneluettava
+`code`. Asiakasohjelma ei koskaan jäsennä virheilmoitusta. Se toimii koodin (`code`) mukaan: `area_not_found`,
+`area_name_taken`, `validation_failed`. Koodien luettelo on sopimusten README-tiedostossa skeemojen vieressä.
+
+---
+
+## Kerrokset oikeassa koodissa
+
+Tässä on yksi käyttötapaus, *listaa laitoksen alueet*, Twinoran palvelimen jokaisen kerroksen läpi.
+
+:::pipeline[Yksi pyyntö jokaisen kerroksen läpi]
+::step[Reitti]{icon="plug" items="api/routes/areas.py"}
+::step[Sisääntuleva portti]{icon="cable" items="ListAreas (Protocol)"}
+::step[Palvelu]{icon="cog" items="AreaQueries"}
+::step[Ulosmenevä portti]{icon="cable" items="AreaRepository"}
+::step[Adapteri]{icon="database" items="SqliteAreaRepository"}
+:::
+
+### Sisääntuleva portti: mitä ydin tarjoaa
+
+Käyttötapaus on sopimuksissa oleva rajapinta. Sen docstringissä ovat HTTP-reitti ja virheet, joita se voi
+aiheuttaa:
+
+```python
+class ListAreas(Protocol):
+    """GET /facilities/{facility_id}/areas
+
+    Raises: NotFound(facility_not_found)
+    """
+
+    def list_areas(self, facility_id: str) -> AreaListResponse: ...
+```
+
+### Ulosmenevä portti: mitä ydin tarvitsee
+
+Palvelu tarvitsee alueet jostakin. Se kertoo tarpeen rajapinnalla eikä koskaan saa tietää, mistä ne tulevat:
+
+```python
+class AreaRepository(Protocol):
+    def list_views(self, facility_id: str) -> Sequence[AreaView]:
+        """Areas of a facility with stats, latest job and thumbnail key; sorted by lower(name)."""
+        ...
+
+    def get(self, area_id: str) -> AreaRecord | None: ...
+
+    def name_taken(self, facility_id: str, name: str, *, except_area_id: str | None = None) -> bool:
+        """Case-insensitive; `except_area_id` lets an area keep its own name on update."""
+        ...
+
+    def insert(self, area: AreaRecord) -> None: ...
+```
+
+### Palvelu: itse käyttötapaus
+
+Palvelu toteuttaa sisääntulevan portin ja käyttää vain ulosmeneviä portteja ja domainia:
+
+```python
+class AreaQueries(ListAreas, GetArea):
+    def __init__(self, areas: AreaRepository, facilities: FacilityRepository) -> None:
+        self._areas = areas
+        self._facilities = facilities
+
+    def list_areas(self, facility_id: str) -> AreaListResponse:
+        """Sorted by name, case-insensitive (the repository's order). Search is client-side (MVP)."""
+        require_facility(self._facilities, facility_id)
+        return AreaListResponse(
+            facility_id=facility_id, items=[area_to_dto(view) for view in self._areas.list_views(facility_id)]
+        )
+```
+
+`area_to_dto` muuttaa jokaisen tietueen ensin domainin entiteetiksi ja sitten DTO:ksi. Sen docstring kertoo syyn:
+tietue → entiteetti (tarkistaa domainin säännöt) → DTO. Data ei koskaan pääse asiakasohjelmalle kulkematta
+domainin sääntöjen läpi.
+
+### Domain: säännöt eikä mitään muuta
+
+`Area`-entiteetti ja sen arvo-oliot ovat tavallisia dataclasseja. Niissä ovat ominaisuuden tietomallin säännöt, ja ne
+tuovat vain vakiokirjastoa:
+
+```python
+NAME_MAX_LENGTH = 80
+DESCRIPTION_MAX_LENGTH = 500
+ROOM_TYPES = frozenset(
+    {"mechanical", "electrical", "process", "utility", "control", "storage", "office", "other"}
+)
+
+@dataclass(frozen=True)
+class AreaStats:
+    """Counts over the area's assets. The three conditions add up to the asset count."""
+    asset_count: int = 0
+    healthy: int = 0
+    attention: int = 0
+    unknown: int = 0
+    # … __post_init__ rejects negative counts and conditions that don't add up
+```
+
+### Ohjaava adapteri: HTTP sisään, portti ulos
+
+Reitti tuntee HTTP:n ja sisääntulevan portin eikä mitään muuta. Se ei koskaan tuo palvelua: portti saapuu
+riippuvuuksien injektoinnin kautta.
+
+```python
+@router.get(
+    "/facilities/{facilityId}/areas",
+    operation_id="listAreas",
+    summary="All areas of a facility (with stats and latest job)",
+)
+def list_areas(
+    facility_id: FacilityId, port: Annotated[ListAreas, Depends(list_areas_port)]
+) -> AreaListResponse:
+    return port.list_areas(facility_id)
+```
+
+### Kokoamispiste: ainoa paikka, joka tuntee kaiken
+
+`dependencies/container.py` rakentaa oikeat adapterit, antaa ne palveluille ja tarjoaa palvelut portteina
+(lyhennetty):
+
+```python
+areas = SqliteAreaRepository(open_db)
+area_queries = AreaQueries(areas, facilities)
+# …
+return Container(
+    list_areas=area_queries,
+    get_area=area_queries,
+    create_area=area_commands,
+    # …
+)
+```
+
+SQLiten vaihtaminen PostgreSQL:ään muuttaa täällä yhden rivin ja yhden adapterin, ei mitään muuta. Osa 4 tekee juuri
+sen.
+
+---
+
+## Riippuvuussäännöt
+
+Nämä ovat Twinoran säännöt ja vakio jokaisessa palvelimessa:
+
+| Kerros | Saa tuoda | Ei saa tuoda |
+|---|---|---|
+| `<app>_contracts/` | luodut DTO:t, vakiokirjasto | mitään kansiosta `src/` |
+| `domain/` | vakiokirjasto, yhteiset ydinpaketit | palveluja, adaptereita, api-kansiota, kehyksiä |
+| `services/` | domain, ominaisuuden portit, luodut DTO:t | adaptereita, api-kansiota |
+| `adapters/outbound/` | ulosmenevät portit, yhteiset portit, ulkoiset SDK:t | palveluja, api-kansiota |
+| `api/` | sisääntulevat portit, luodut DTO:t | palveluja, adaptereita (ne saapuvat kansion `dependencies/` kautta) |
+| `dependencies/`, `main.py` | kaikki | — |
+
+Sääntö, jota ei tarkisteta, on ehdotus. Pythonissa portit tarkistetaan komennolla `mypy --strict` ja tuonnit
+import-linterillä. Rustissa sen tekee kääntäjä.
+
+### Samat kerrokset Rustilla
+
+PantryLedger jakaa palvelimensa crateihin, joten jokainen sääntö on rivi `Cargo.toml`-tiedostossa:
+
+| Crate | Rooli | Saa riippua |
+|---|---|---|
+| `pantry-business` | entiteetit, säännöt, portit, palvelut | ei mistään projektin sisällä |
+| `pantry-infrastructure` | adapterit, jotka toteuttavat portit | `business` |
+| `pantry-api-types` | palvelimen ja työpöytäsovelluksen yhteiset JSON-tyypit | ei mistään projektin sisällä |
+| `pantry-api` | HTTP-rajapinta (axum) ja kokoamispiste | `business`, `infrastructure`, `api-types` |
+
+Portti on trait business-cratessa:
+
+```rust
+/// Port: can a dependency (the database) be reached right now?
+#[async_trait]
+pub trait HealthProbe: Send + Sync {
+    async fn check(&self) -> Result<(), ProbeError>;
+}
+```
+
+Ja infrastructure-craten adapteri toteuttaa sen oikealla teknologialla:
+
+```rust
+#[async_trait]
+impl HealthProbe for PgHealthProbe {
+    async fn check(&self) -> Result<(), ProbeError> {
+        sqlx::query("SELECT 1")
+            .execute(&self.pool)
+            .await
+            .map(|_| ())
+            .map_err(|error| ProbeError(error.to_string()))
+    }
+}
+```
+
+Jos business-crate joskus yrittäisi käyttää `sqlx`-kirjastoa, se ei kääntyisi: cratella ei ole sitä riippuvuutta.
+
+---
+
+## Työ, joka ei mahdu pyyntöön
+
+Osa työstä on liian hidasta yhteen pyyntöön. Twinora muuttaa ladatut skannaukset 3D-näkymiksi, ja se kestää
+minuutteja. Rakenteessa on sille paikka:
+
+| Polku | Käynnistäjä | Sijainti |
+|---|---|---|
+| **Nopea polku** | pyyntö tai reaaliaikainen data (MQTT, websocketit) | `api/` ja viestiadapterit |
+| **Hidas polku** | lataus tai muutos: jonoon ja sitten taustakäsittelyyn | `background_workers/` ja `pipelines/<stage>/`, yksi aloituspiste vaihetta kohti |
+
+Pyyntö vain lisää työn jonoon ja palaa. Työprosessi ajaa vaiheet, joista jokainen on välimuistissa syötteensä tiivisteen
+mukaan, ja kirjaa etenemisen tietokantaan. Asiakasohjelma kysyy työn tilaa säännöllisesti. Jokainen vaihe on erillinen
+kansio, jolla on yksi aloituspiste, joten vaiheen voi ajaa, testata ja ajaa uudelleen yksinään.
+
+---
+
+## Kerrosten testaaminen
+
+Kerrosten ansiosta jokaista voi testata erikseen. Oletukseni on testata oikeaa asiaa vasten: oikea palvelu, oikea
+adapteri, oikea tietokanta. Sijaiset ovat varasuunnitelma, eivät suunnitelma.
+
+| Mikä | Miten testataan | Nopeus |
+|---|---|---|
+| **Domain** | tavalliset yksikkötestit | millisekunteja |
+| **Palvelut** | testit oikeiden adapterien ja oikean testitietokannan läpi. Sijainen vain, kun oikeaa ei voi vielä käyttää. | millisekunneista sekunteihin |
+| **Adapterit** | integraatiotestit oikeaa asiaa vasten: oikea tietokanta, oikeat väliaikaiskansiot | sekunteja |
+| **Reitit** | API-testit HTTP-kerroksen läpi: tilakoodit, virhekoodit | sekunteja |
+| **Koko rajapinta** | Schemathesis tiedostoa `openapi.yaml` vasten | sekunneista minuutteihin |
+
+### Ensin oikea, sijainen vain pakosta
+
+Testi oikeaa palvelua vasten todistaa, että koodi toimii. Testi sijaista vasten todistaa, että se toimii sijaisen
+kanssa. Siksi testaan oikealla palvelulla aina, kun se voi toimia testissä.
+
+Joskus se ei voi, ei ainakaan vielä:
+- **Sitä ei ole vielä olemassa.** Palvelu tai adapteri tulee myöhemmässä siivussa, ja sitä käyttävä koodi pitäisi
+  testata nyt.
+- **Se on projektin ulkopuolella.** Maksullinen rajapinta, laite, GPU-käsittelyketju: jotain, mitä testi ei voi kutsua
+  vapaasti.
+- **Sitä ei saa tunnettuun tilaan.** Kello, satunnaiset tunnisteet, virhe, jota on vaikea aiheuttaa oikeasti.
+
+Näihin tapauksiin PantryLedgerin testausstrategia vetää rajan, jota noudatan:
+
+- **Tynkä (stub)** on portti, jolla on valmiit vastaukset (`StubProbe`). Sillä ei ole omaa toimintaa.
+- **Jäljitelmä (fake)** on palvelu, jolla on yksinkertainen logiikka tynkäporttien päällä. `FakeHealthService` kysyy
+  luotaimeltaan ja muuntaa vastauksen.
+- **Sopimustesti** (myös portin vaatimustenmukaisuustestit) on yksi joukko sääntöjä rajapinnalle, ja se ajetaan jokaista
+  toteutusta vasten.
+
+Sopimustesti tekee sijaisesta turvallisen. PantryLedger tarvitsi jäljitelmiä, koska sen palvelut rakennettiin ennen kuin
+tietokantaa oli olemassa: säännöt ajettiin ensin jäljitelmää, sitten oikeaa palvelua ja lopuksi oikeita adaptereita
+vasten. Oikeasta erkaantuva jäljitelmä kompastuu samoihin sääntöihin, jotka oikea läpäisee. Sääntöjä ei koskaan ajeta
+tyngille: tynkä sanoo vain sen, mitä testi käski sen sanoa, joten sen päällä ajettu sääntö ei tarkistaisi mitään. Ja kun
+oikea toteutus on olemassa, testit käyttävät sitä.
+
+```txt
+tests_base/src/
+├── stubs/      stub_probe.rs ...          canned ports
+├── fakes/      fake_health_service.rs     service contracts with simple logic, built on stubs
+└── contracts/  health_service.rs          the rules
+```
+
+---
+
+## Siivun rakentaminen palvelimella
+
+Jokainen pystysiivu (osa 6) kulkee palvelimen läpi samassa järjestyksessä:
+
+:::pipeline
+::step[Sopimus]{icon="file-braces" items="skeema, polut, portit; luo uudelleen"}
+::step[Migraatio]{icon="database" items="siivun tarvitsemat taulut"}
+::step[Domain + palvelu]{icon="cog" items="testit, oikeaa vasten aina kun voi"}
+::step[Adapteri]{icon="plug" items="integraatiotesti, oikea tietokanta"}
+::step[Reitti]{icon="route" items="virheet virhekoodeina"}
+:::
+
+Sopimuksen muutos viedään erillisenä committina ennen sitä käyttävää koodia, joten pull request näyttää ensin
+sopimuksen.
+
+## Vaihe 4 · Perusta
+
+| Tehtävä | Python | Rust |
+|---|---|---|
+| Työtila | uv-työtila (hatchling) | Cargo-työtila |
+| Lint | ruff | clippy |
+| Muotoilu | ruff format | rustfmt |
+| Tyypit ja rajat | mypy `--strict`, import-linter | kääntäjä, cratejen riippuvuudet |
+| Testit | pytest, Schemathesis | cargo test |
+
+Jokainen on `just`-resepti (`just lint`, `just typecheck`, `just test`), ja `just check` ajaa ne kaikki samalla tavalla
+omalla koneella ja CI:ssä (osa 5).
+
+### Asetukset ja salaisuudet
+
+Kaikki asetukset tulevat ympäristömuuttujista. Ne luetaan yhdessä `config`-moduulissa käynnistyksessä ja välitetään
+eteenpäin kokoamispisteen kautta. Mikään muu ei lue ympäristöä. Salaisuudet ovat vain `.env`-tiedostossa, jonka git
+ohittaa, ja versionhallinnassa on `.env.example`, joka luettelee jokaisen muuttujan ilman arvoa. Virheilmoituksessa tai
+lokirivillä ei koskaan ole tunnuksia: PantryLedgerin `ProbeError` sanoo sen dokumentaatiokommentissaan.
+
+:::takeaways
+1. **Kirjoita sopimukset ennen kumpaakaan puolta.** Yksi muokkaus, luo uudelleen, ja kääntäjä näyttää kummallekin puolelle, mikä muuttui.
+2. **Ydin ei koskaan kohtaa sovelluskehystä.** Domain ja palvelut tuovat vain vakiokirjaston ja portit, joten ne testataan millisekunneissa ja ne kestävät kehyksen vaihtumisen.
+3. **Yksi paikka tuntee kaiken.** Kokoamispiste kytkee portit adaptereihin; tietokannan vaihto koskee yhtä adapteria ja yhtä riviä.
+4. **Virheet ovat osa sopimusta.** Kun problem+json-muotoja on yksi ja siinä on koodi, asiakasohjelma käsittelee virheet koodin mukaan eikä tekstiä jäsentämällä.
+5. **Tarkista säännöt työkalulla.** Pythonissa mypy ja import-linter, Rustissa cratejen riippuvuudet. Sääntö, jota kukaan ei tarkista, rapautuu.
+6. **Testaa ensin oikealla.** Tynkiä ja jäljitelmiä vain, kun oikeaa ei voi vielä käyttää, ja silloin samat sopimustestit molemmille, jottei sijainen pääse hiljaa valehtelemaan.
+:::
+
+Seuraavaksi [osa 4](/fi/blog/database-framework) kytkee oikean tietokannan ulosmeneviin portteihin: PostgreSQL vai
+SQLite, tietomalli, migraatiot ja repositoriot.

@@ -1,0 +1,115 @@
+---
+title: "intrinsic-ui"
+subtitle: "Käyttöliittymäkirjasto, jonka lähtökohta on rakenne, ei tyyli."
+description: "Oma käyttöliittymäkirjasto, joka perustuu rakenteeseen, koostamiseen ja ajatukseen, että ongelman ratkaiseminen kerran riittää."
+---
+
+## Johdanto
+
+Joka kerta, kun aloitin uuden projektin, huomasin rakentavani samoja asioita uudelleen: responsiivisia säiliöitä, haku- ja suodatuslogiikkaa, sivutusta — työtä, joka tuntuu tuottavalta mutta on oikeasti vain toistoa.
+
+Kokeilin valmiita käyttöliittymäkehyksiä ja komponenttikirjastoja, mutta niillä oli usein liian vahvoja mielipiteitä ulkoasusta, tai jouduin taistelemaan niitä vastaan saadakseni haluamani toiminnan. Useimmissa on myös satoja komponentteja ja lukemattomia asetuksia — enemmän päätöksiä kuin haluan tehdä projektin alussa.
+
+Ajan myötä tajusin, että ”paremman” ratkaisun etsimiseen kuluvan energian voisi käyttää oman rakentamiseen, sellaisen, joka vastaa tapaani ajatella käyttöliittymiä.
+
+::::compare
+:::side[Ongelma]{tone="problem" subtitle="Aloitetaan aina alusta"}
+- Responsiivinen asettelu
+- Hakulogiikka
+- Sivutus
+- Suodatus
+:::
+:::side[Lähestymistapa]{tone="approach" subtitle="Rakennetaan uudelleenkäytettävä perusta"}
+- Asettelun perusosat
+- Semanttiset kääreet
+- Uudelleenkäytettävät toimintamallit
+- Yhteiset hookit
+:::
+::::
+
+Tavoitteena ei koskaan ollut suuri komponenttiluettelo. Tavoitteena oli pieni, rajattu joukko perusosia ja semanttisia kääreitä, jotka tekevät käyttöliittymien kehittämisestä ennakoitavaa ja helppoa hahmottaa — perusta, joka tukee monia eri ulkoasuja muuttumatta itse. Komponenttien rinnalle rakensin uudelleenkäytettäviä hookeja, joten vuorovaikutteisia toimintamalleja voi koostaa yhtä helposti kuin asettelun perusosia.
+
+## Arkkitehtuuri
+
+Jaoin intrinsic-ui:n neljään kerrokseen, joilla kullakin on selkeä vastuu:
+
+:::layers{note="Jokainen kerros rakentuu alemman päälle."}
+::layer[Toimintamallit]{items="StepItem · Dropdown · Pagination · useSearch"}
+::layer[Semanttiset kääreet]{items="Header · Section · Card · Article"}
+::layer[Perusosat]{items="Flex · Stack · Grid · Button · Input · Text"}
+::layer[CSS-tokenit]{items="Välistys · Typografia · Pyöristys · Nollaus"}
+:::
+
+### CSS-tokenit
+
+Tokenit määrittävät ulkoasun sanaston: välistyksen, typografian asteikon, pyöristykset, selaimen oletustyylien nollauksen ja muut perusarvot. Kaikki muu järjestelmässä viittaa näihin tokeneihin. Näin koko käyttöliittymä pysyy yhtenäisenä, ja visuaalisen teeman voi vaihtaa koskematta komponentteihin.
+
+### Perusosat
+
+Perustavat rakennuspalikat: `Flex`, `Stack`, `Grid`, `Button`, `Input`, `Text`. Ne hoitavat vain asettelun ja perustoiminnan eivätkä ota kantaa ulkoasuun — ne ovat ennakoitavia, joustavia ja käytettävissä missä tahansa.
+
+### Semanttiset kääreet
+
+`Header`, `Footer`, `Section`, `Card`, `Aside`, `Steps`, `List`, `Navigation` ja `Article` kuvaavat merkitystä, eivät ulkonäköä. Ne on rakennettu `Stack`- tai `Grid`-komponentin päälle, joten asettelun propit, kuten `gap`, `direction` ja `align`, toimivat kaikkialla samalla tavalla.
+
+### Toimintamallit
+
+Ylin kerros yhdistää muita ratkaistakseen toistuvia ongelmia:
+
+- **Staattiset mallit**, kuten `StepItem`, hoitavat toistuvat rakenteelliset asettelut.
+- **Vuorovaikutteiset mallit**, kuten `Dropdown` ja `Pagination`, hallitsevat käyttöliittymän toimintaa.
+- **Hookit**, kuten `useSearch`, `useFilter` ja `usePagination`, hoitavat yhteisen tilallisen logiikan dataan perustuvissa käyttöliittymissä.
+
+Tämän sivuston blogi on rakennettu näin. Sen lista ketjuttaa kolme hookia — ensin haku, sitten aihesuodattimet, sitten sivut:
+
+```tsx
+const search = useSearch({
+  items: posts,
+  keys: ["title", "description", "tags"],
+});
+
+const filter = useFilter({
+  items: search.results,
+  key: "tags",
+  mode: "and",
+});
+
+const pagination = usePagination({
+  items: filter.results,
+  perPage: POSTS_PER_PAGE,
+});
+```
+
+## Suunnitteluperiaatteet
+
+:::cards
+::card[Uudelleenkäytettävyys]{icon="refresh-cw" text="Ratkaise ongelma kerran, älä koskaan uudelleen: jokainen komponentti ja hook siirtyy projektista toiseen muuttumattomana."}
+::card[Yhtenäisyys]{icon="circle-check" text="Asettelu ja välistys pysyvät ennakoitavina yhteisten perusosien ja tokenien ansiosta, eivät itsekurin varassa."}
+::card[Responsiivisuus]{icon="scaling" text="Asettelut mukautuvat oletuksena saamaansa tilaan: Gridissä on responsiveColumns, Stack ei tarvitse asetuksia."}
+::card[Koostaminen]{icon="puzzle" text="Pienistä, rajatuista palikoista syntyy luontevasti suurempia käyttöliittymiä."}
+::card[Erottelu]{icon="layers" text="Asettelu on komponenteissa, ulkoasu tokeneissa; inline-tyylejä käytetään vain erikoistapauksissa."}
+::card[Kehittäjäkokemus]{icon="code-xml" text="Rajapinta, johon voin palata kuukausien päästä ja jonka ymmärrän heti."}
+:::
+
+## Haaste
+
+Suurin haaste oli vastustaa liiallista abstrahointia — ja löytää tasapaino siihen, kuinka paljon suunnitella ennen kokeilemista. Tiesin jo, ettei kannata ylisuunnitella ennen kuin on kokeillut, mutta jonkin verran suunnittelua tarvitaan ennen kuin tekee mitään, ja sopivan kohdan löytäminen näiden väliltä on vaikeaa.
+
+Jossain vaiheessa aloin lisätä liikaa kerroksia: slotteja kaikkialle, builder-tyylisiä rajapintoja ja syvälle säädettäviä komponentteja. Jokaiseen komponenttiin kertyi proppeja, ja kognitiivinen kuorma kasvoi niiden mukana. Lopulta tajusin, ettei jokainen abstraktio ole tarpeen: sen sijaan, että olisin kysynyt, kuinka säädettävä jokin voisi olla, aloin kysyä, mikä sen vastuun pitäisi olla.
+
+## Mitä opin
+
+:::takeaways
+1. **Rajapintojen suunnittelu vaatii monta kierrosta.** Teoriassa tyylikäs rajapinta voi olla käytännössä hankala käyttää.
+2. **Yksinkertaisuus syntyy ideoita hiomalla, ei niitä lisäämällä.** Useammat abstraktiot eivät tee järjestelmästä joustavampaa.
+3. **Jokainen uudelleenkäytettävä komponentti tarvitsee selkeän ja kapean vastuun.**
+4. **Saavutettavuus kuuluu alkuun, sitä ei lisätä jälkikäteen.**
+5. **Responsiivinen suunnittelu helpottuu paljon, kun asettelut ovat luonnostaan joustavia.**
+6. **Rajapinnan kognitiivinen kuorma on yhtä tärkeä kuin käyttöliittymä, jonka se tuottaa.**
+:::
+
+## Lopuksi
+
+Ironista kyllä, tämä kirjasto on olemassa, koska halusin ajatella käyttöliittymäarkkitehtuuria vähemmän. Käytännössä siitä tuli yksi opettavaisimmista projekteistani: se sai minut ajattelemaan syvällisesti komponenttien suunnittelua, koostamista, saavutettavuutta ja järjestelmiä kokonaisuuksina.
+
+Se ei yritä korvata olemassa olevia käyttöliittymäkehyksiä eikä kattaa jokaista käyttötapausta. Se määrittää perustan — jäsennellyn kerroksen perusosia, koostamista ja semantiikkaa, joka tekee käyttöliittymien kehittämisestä helpompaa hahmottaa. Kun rakenne on kunnossa, kehitystyö siirtyy arkkitehtuuripäätöksistä varsinaiseen ongelmanratkaisuun.
