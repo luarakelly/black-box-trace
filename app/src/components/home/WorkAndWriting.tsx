@@ -4,45 +4,39 @@ import { Section, Text } from "@luarakelly/intrinsic-ui";
 
 import type { PostSummary } from "../../lib/content";
 import { ProjectCard, type ProjectCardInfo } from "../shell/project-card/ProjectCard";
-import { JournalCard } from "./JournalCard";
+import { Clipping } from "./Clipping";
 
 /** a featured project on the home page */
 export type HomeProject = ProjectCardInfo;
 
-/** a section's title, with a button to the whole list on the right */
-export function SectionTitle({ id, title, href, linkLabel }: { id: string; title: string; href: string; linkLabel: string }) {
+/** a section's title, and on the other end of the line the way to all of it, or a few words */
+export function SectionTitle({ id, title, href, label }: { id: string; title: string; href?: string; label: string }) {
   return (
-    <div className="section-head">
-      <Text as="h2" id={id} className="section-heading">
-        {title}
-      </Text>
-      <a href={href} className="section-btn">
-        {linkLabel} <ArrowRight size={16} aria-hidden="true" />
-      </a>
+    <div className="section-line">
+      <Text as="h2" id={id} className="section-heading">{title}</Text>
+      {href ? (
+        <a href={href} className="pill">{label} <ArrowRight size={15} aria-hidden="true" /></a>
+      ) : (
+        <span className="pill">{label}</span>
+      )}
     </div>
   );
 }
 
-/** Featured projects, hung on the wall in a row, then the latest articles, pinned pages of the journal in a row. */
+/** Featured projects, three cards pinned up, and under them the latest articles, three newspapers in a row. */
 export function WorkAndWriting({ projects, posts }: { projects: HomeProject[]; posts: PostSummary[] }) {
   return (
     <>
-      <Section aria-labelledby="featured-projects" className="home-row">
-        <SectionTitle id="featured-projects" title="Featured Projects" href="/projects" linkLabel="View all projects" />
-        <ul className="home-projects">
-          {projects.map((p) => (
-            <li key={p.title}>
-              <ProjectCard project={p} compact />
-            </li>
-          ))}
-        </ul>
+      <Section className="pf-section" aria-labelledby="featured-projects">
+        <SectionTitle id="featured-projects" title="Featured Projects" href="/projects" label="View all projects" />
+        <div className="cards-2 cards-3">
+          {projects.map((p) => <ProjectCard key={p.title} project={p} />)}
+        </div>
       </Section>
-      <Section aria-labelledby="latest-articles" className="home-row">
-        <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" linkLabel="View all articles" />
-        <ul className="jcards">
-          {posts.map((post) => (
-            <JournalCard key={post.slug} post={post} />
-          ))}
+      <Section className="pf-section" aria-labelledby="latest-articles">
+        <SectionTitle id="latest-articles" title="Latest Articles" href="/blog" label="View all articles" />
+        <ul className="clippings">
+          {posts.map((post) => <Clipping key={post.slug} post={post} folded />)}
         </ul>
       </Section>
     </>
