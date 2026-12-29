@@ -10,11 +10,10 @@ const projects = await getProjectsWithPosts();
 ---
 
 <BaseLayout
-  title="Journal"
   wide
+  title="Journal"
   description="Engineering notes from my workstation: building systems, full-stack architecture and tools."
 >
   <BlogSection client:load posts={posts} projects={projects} />
-  <!-- take the journal along: install the site as an app -->
-  <div class="home-body"><div class="page-shell journal-install"><InstallBanner client:visible /></div></div>
+  <div class="page-shell"><InstallBanner client:visible /></div>
 </BaseLayout>
